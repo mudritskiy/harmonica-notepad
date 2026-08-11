@@ -27,4 +27,5 @@ class AppNavigationModel {
     var favoriteRouter = FavoritesRouter()
 
     var selectedTab: ContentTab = .songs
+    var incomingBackupFileURL: URL?
 }

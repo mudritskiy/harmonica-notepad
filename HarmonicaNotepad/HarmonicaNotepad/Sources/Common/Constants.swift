@@ -9,4 +9,8 @@ import Foundation
 
 enum Constants {
     static let melodyActionButtonSize: CGFloat = 24
+
+    enum Backup {
+        static let fileNamePrefix = "harpnote"
+    }
 }

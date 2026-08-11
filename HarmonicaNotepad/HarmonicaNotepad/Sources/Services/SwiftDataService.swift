@@ -95,6 +95,8 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
         if let cachedConfiguration = _cachedConfiguration {
             configuration = cachedConfiguration
         } else {
+            // iCloud sync (README roadmap) would pass `cloudKitDatabase:` here; models must drop
+            // `@Attribute(.unique)` and get defaults/optional relationships first.
             configuration = ModelConfiguration(schema: schema, url: url, allowsSave: true)
             _cachedConfiguration = configuration
         }
