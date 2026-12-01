@@ -12,6 +12,8 @@ Useful for learning play on harmonica.
 -   **Configurable Layout**  — Lets users adjust harmonica type, key, and display preferences
 -   **Persistent Storage**  — All songs and tabs saved locally via SwiftData
 -   **Tab Navigation**  — Isolated per-tab navigation stacks with scoped routers
+-   **Backup & Restore**  — Export everything to a `.hnbak` file (plain JSON), share it,
+    and restore from Files, Mail or AirDrop
 
 <table>
   <tr>
@@ -63,6 +65,16 @@ HarmonicaNotepad/
 -   [MusicTheory](https://github.com/cemolcay/MusicTheory)  — Swift music theory library for note, scale, and chord representation
 
 All other functionality uses native Apple frameworks only.
+
+## 🗺 Roadmap
+
+-   **Backup/restore merge** — compare a backup file against the current on-device
+    state and merge (rather than fully replace) songs and lists on restore
+-   **iCloud sync** — SwiftData + CloudKit (`ModelConfiguration(cloudKitDatabase:)`) so songs follow
+    the user across devices. Prerequisites: drop `@Attribute(.unique)` from model ids (CloudKit has
+    no unique constraints) and dedupe in code instead; give every stored property a default or make
+    it optional; make relationships optional; decide how the custom store encryption coexists with
+    CloudKit's. The `.hnbak` export stays as the user-held copy.
 
 ## 📄 License
 

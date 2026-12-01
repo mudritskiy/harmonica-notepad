@@ -71,6 +71,10 @@ struct ContentCoordinatorView: View {
                                         switch route {
                                             case .showSong(let song):
                                                 SongScreenView(song: song)
+                                            case .settings:
+                                                SettingsView()
+                                            case .backupRestore:
+                                                BackupRestoreView()
                                         }
                                     }
                                     .modifier(SongScreenDestinations())
@@ -103,5 +107,16 @@ struct ContentCoordinatorView: View {
         .fontDesign(.rounded)
         .environment(\.currentTab, $appNavigation.selectedTab)
         .modelContainer(_viewModel.container)
+        .onOpenURL(perform: _openIncomingBackupFile)
+    }
+
+    // MARK: - Private
+    private func _openIncomingBackupFile(_ fileURL: URL) {
+        guard fileURL.isFileURL else { return }
+        _appNavigation.incomingBackupFileURL = fileURL
+        _appNavigation.selectedTab = .songs
+        _appNavigation.mainRouter.popToRoot()
+        _appNavigation.mainRouter.navigate(to: SongListRoute.settings)
+        _appNavigation.mainRouter.navigate(to: SongListRoute.backupRestore)
     }
 }
