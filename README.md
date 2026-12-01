@@ -78,4 +78,7 @@ All other functionality uses native Apple frameworks only.
 
 ## 📄 License
 
-MIT License — see  [LICENSE](LICENSE)  for details.
+Copyright (c) 2024–2026 Volodymyr Mudrytskyi. All rights reserved.
+
+Source is visible for reference only; no permission is granted to use, copy, modify or distribute it.
+See [LICENSE](LICENSE).
