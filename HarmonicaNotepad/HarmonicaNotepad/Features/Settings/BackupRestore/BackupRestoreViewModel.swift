@@ -13,7 +13,7 @@ final class BackupRestoreViewModel {
     // MARK: - Properties
     var exportFileURL: URL?
     private(set) var exportFileName = Constants.Backup.fileNamePrefix
-    var onRestoreCompleted: (() -> Void)?
+    var onRestoreCompleted: Action?
     var showAlert = false
     private(set) var alertInfo: AlertInfo = .empty()
     var showRestoreConfirmation = false
@@ -49,7 +49,7 @@ final class BackupRestoreViewModel {
         do {
             let backupData = try Data(contentsOf: fileURL)
             _pendingRestorePayload = try _backupService.decode(backupData)
-            restoreConfirmation = .restoreConfirmation(
+            restoreConfirmation = _makeRestoreConfirmation(
                 onCancel: { [weak self] in self?._pendingRestorePayload = nil },
                 onReplace: { [weak self] in self?._restorePendingBackup() }
             )
@@ -90,16 +90,13 @@ final class BackupRestoreViewModel {
     }
 
     private func _showError(_ error: Error) {
-        alertInfo = .backupError(message: error.localizedDescription)
+        alertInfo = _makeBackupError(message: error.localizedDescription)
         showAlert = true
     }
-}
 
-// MARK: - Alerts
-extension AlertInfo {
-    fileprivate static func restoreConfirmation(
-        onCancel: @escaping () -> Void,
-        onReplace: @escaping () -> Void
+    private func _makeRestoreConfirmation(
+        onCancel: @escaping Action,
+        onReplace: @escaping Action
     ) -> AlertInfo {
         AlertInfo(
             title: "Replace all songs and lists with this backup?",
@@ -111,7 +108,7 @@ extension AlertInfo {
         )
     }
 
-    fileprivate static func backupError(message: String) -> AlertInfo {
+    private func _makeBackupError(message: String) -> AlertInfo {
         AlertInfo(
             title: "Backup Error",
             message: message,

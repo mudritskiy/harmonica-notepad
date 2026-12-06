@@ -15,7 +15,6 @@ struct BackupRestoreView: View {
         __viewModel = State(initialValue: viewModel)
     }
 
-    // MARK: - Render
     var body: some View {
         List {
             _exportSection()
@@ -99,16 +98,5 @@ struct BackupRestoreView: View {
         _appNavigation.favoriteRouter.popToRoot()
         _appNavigation.searchList.popToRoot()
         _appNavigation.selectedTab = .songs
-    }
-}
-
-// `fileExporter` with a bare `URL` item saves an empty file; without `suggestedFileName` it crashes in
-// `NSFileWrapper.setPreferredFilename` (both seen on the iOS 26.5 simulator).
-private struct ExportableBackupFile: Transferable {
-    let url: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .harmonicaBackup) { SentTransferredFile($0.url) }
-            .suggestedFileName { $0.url.deletingPathExtension().lastPathComponent }
     }
 }
