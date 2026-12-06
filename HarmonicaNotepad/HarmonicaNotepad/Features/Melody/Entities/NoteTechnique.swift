@@ -37,7 +37,8 @@ nonisolated enum NoteTechnique: Equatable, Codable, Identifiable {
         switch self {
             case .natural: .empty
             case .bend(let level): String(repeating: .apostrophe, count: level.rawValue)
-            case .overblow, .overdraw: .degree
+            case .overblow,
+                 .overdraw: .degree
         }
     }
 }

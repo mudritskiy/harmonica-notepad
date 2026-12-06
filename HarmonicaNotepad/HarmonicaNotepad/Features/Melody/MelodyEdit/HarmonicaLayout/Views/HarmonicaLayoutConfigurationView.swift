@@ -82,7 +82,7 @@ private struct CheckboxView: View {
 
                 Spacer()
             }
-            .contentShape(Rectangle())   // makes whole row tappable
+            .contentShape(Rectangle()) // makes whole row tappable
         }
         .buttonStyle(.plain)
     }
@@ -96,6 +96,7 @@ private struct BendButtonView: View {
     var borderColor: Color {
         isSelected ? Theme.colors.text.secondary.color : .clear
     }
+
     var body: some View {
         Button {
             onTap()

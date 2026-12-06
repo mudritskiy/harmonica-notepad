@@ -5,8 +5,8 @@
 //  Created by Volodymyr Mudrik on 28.05.2025.
 //
 
-import AVFoundation
 import AudioToolbox
+import AVFoundation
 
 class MidiNotePlayer {
     private var audioEngine: AVAudioEngine!
@@ -66,10 +66,12 @@ class MidiNotePlayer {
             // Try different loading approaches
 
             // Method 1: Load specific instrument
-            try samplerNode.loadSoundBankInstrument(at: soundFontURL,
-                                                    program: 0,
-                                                    bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
-                                                    bankLSB: UInt8(kAUSampler_DefaultBankLSB))
+            try samplerNode.loadSoundBankInstrument(
+                at: soundFontURL,
+                program: 0,
+                bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
+                bankLSB: UInt8(kAUSampler_DefaultBankLSB)
+            )
             print("SoundFont loaded successfully with Method 1")
 
         } catch {

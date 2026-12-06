@@ -25,11 +25,11 @@ struct SongsListsView: View {
     var sortedLists: [SongsList] {
         switch sortOption {
             case .name:
-                return songsLists.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                songsLists.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             case .count:
-                return songsLists.sorted { $0.songsData.count > $1.songsData.count }
+                songsLists.sorted { $0.songsData.count > $1.songsData.count }
             case .lastAdded:
-                return songsLists.sorted {
+                songsLists.sorted {
                     let date1 = $0.songsData.max(by: { $0.addedDate < $1.addedDate })?.addedDate ?? $0.createdDate
                     let date2 = $1.songsData.max(by: { $0.addedDate < $1.addedDate })?.addedDate ?? $1.createdDate
                     return date1 > date2
@@ -52,11 +52,11 @@ struct SongsListsView: View {
             .navigationTitle("My Harmonica Lists")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
-                        NavigationLink(destination: SongsListDetailsView()) {
-                            Image(systemName: "plus")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                        }
+                    NavigationLink(destination: SongsListDetailsView()) {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                    }
 
 //                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -74,7 +74,6 @@ struct SongsListsView: View {
                     }
                 }
             }
-
         }
     }
 

@@ -13,8 +13,7 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
     // MARK: - Public
     func parseNotes(from text: String, baseNotes: [HarmonicaNote]) -> [MelodyNote] {
         let normalizedText = _parseText(text)
-        let notes = _parseNotes(from: normalizedText, baseNotes: baseNotes)
-        return notes
+        return _parseNotes(from: normalizedText, baseNotes: baseNotes)
     }
 
     // MARK: - Parse Text
@@ -29,9 +28,7 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
             .minimizingWhitespaces()
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let parseSegments = _parseSegments(parsedText)
-
-        return parseSegments
+        return _parseSegments(parsedText)
     }
 
     private func _parseSegments(_ text: String) -> [String] {
@@ -41,7 +38,7 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
 
         func commitCurrent() {
             if !current.isEmpty {
-                if current.contains(where: { $0.isNumber }) {
+                if current.contains(where: \.isNumber) {
                     result.append(current)
                 }
                 current = ""
@@ -104,8 +101,8 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
               let technique = _technique(from: remaining, direction: direction),
               let harmonicaNote = baseNotes.first(where: {
                   $0.hole == hole &&
-                  $0.direction == direction &&
-                  $0.technique == technique
+                      $0.direction == direction &&
+                      $0.technique == technique
               })
         else { return nil }
 

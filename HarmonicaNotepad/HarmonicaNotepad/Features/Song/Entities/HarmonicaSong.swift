@@ -33,7 +33,7 @@ extension HarmonicaSongProperties {
 }
 
 @Model
-nonisolated final class HarmonicaSong: HarmonicaSongProperties {
+final nonisolated class HarmonicaSong: HarmonicaSongProperties {
     @Attribute(.unique) var id: SongId
 
     var title: String

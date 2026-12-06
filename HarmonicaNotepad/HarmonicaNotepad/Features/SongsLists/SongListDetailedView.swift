@@ -16,7 +16,9 @@ struct SongListDetailedView: View {
     @State private var sortOption: SortOption = .addedDate
 
     enum SortOption: String, CaseIterable, Identifiable {
-        case name = "Song Name", addedDate = "Added Date", artist = "Artist"
+        case name = "Song Name"
+        case addedDate = "Added Date"
+        case artist = "Artist"
         var id: Self { self }
     }
 
@@ -45,11 +47,11 @@ struct SongListDetailedView: View {
         .sorted { left, right in
             switch sortOption {
                 case .name:
-                    return left.song.title.localizedCaseInsensitiveCompare(right.song.title) == .orderedAscending
+                    left.song.title.localizedCaseInsensitiveCompare(right.song.title) == .orderedAscending
                 case .artist:
-                    return left.song.artist.localizedCaseInsensitiveCompare(right.song.artist) == .orderedAscending
+                    left.song.artist.localizedCaseInsensitiveCompare(right.song.artist) == .orderedAscending
                 case .addedDate:
-                    return left.addedDate > right.addedDate
+                    left.addedDate > right.addedDate
             }
         }
     }

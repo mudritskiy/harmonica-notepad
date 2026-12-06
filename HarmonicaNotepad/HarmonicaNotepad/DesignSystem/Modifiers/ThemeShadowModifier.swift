@@ -27,7 +27,6 @@ enum ThemeShadowStyle {
     }
 }
 
-
 private struct ThemeShadowModifier: ViewModifier {
     struct Props {
         let radius: CGFloat
@@ -36,8 +35,8 @@ private struct ThemeShadowModifier: ViewModifier {
 
     let props: Props
     let radius: CGFloat = 2
-    let offset: CGPoint = CGPoint(x: 2, y: 2)
-    
+    let offset = CGPoint(x: 2, y: 2)
+
     func body(content: Content) -> some View {
         content
             .shadow(

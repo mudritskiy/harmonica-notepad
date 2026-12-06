@@ -40,11 +40,12 @@ final class PlayerService: PlayerServiceState {
     private var _currentlyPlayingNote: MelodyNote?
 
     #warning("Should be removed all that staff ")
-    @Published var isPlayingMelody: Bool = false {
+    @Published var isPlayingMelody = false {
         didSet {
             _isPlayingMelodyContinuation?.yield(isPlayingMelody)
         }
     }
+
     private var _isPlayingMelodyContinuation: AsyncStream<Bool>.Continuation?
     var isPlayingMelodyStream: AsyncStream<Bool> {
         AsyncStream { [weak self] continuation in
@@ -108,7 +109,8 @@ final class PlayerService: PlayerServiceState {
                     case .normal:
                         await playNote(note, with: tempo)
 
-                    case .silence, .newLine:
+                    case .silence,
+                         .newLine:
                         let duration = tempo.duration(of: note.value)
                         try? await Task.sleep(for: .seconds(duration))
                 }

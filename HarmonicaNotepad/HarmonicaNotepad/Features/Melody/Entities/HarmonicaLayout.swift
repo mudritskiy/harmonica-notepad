@@ -18,7 +18,12 @@ nonisolated struct HarmonicaLayout {
     }
 
     // Immutable after init; MusicTheory types are not Sendable
-    nonisolated(unsafe) static let baseLayout: [(hole: Int, direction: BreathDirection, technique: NoteTechnique, pitch: Pitch)] = [
+    nonisolated(unsafe) static let baseLayout: [(
+        hole: Int,
+        direction: BreathDirection,
+        technique: NoteTechnique,
+        pitch: Pitch
+    )] = [
         // Hole 1
         (1, .blow, .natural, Pitch(key: Key(type: .c), octave: 4)),
         (1, .draw, .natural, Pitch(key: Key(type: .d), octave: 4)),
@@ -83,7 +88,7 @@ nonisolated struct HarmonicaLayout {
     private static func generateNotes(for key: Key) -> [HarmonicaNote] {
         // For C key, we can use the base layout directly
         if key.type == .c && key.accidental == .natural {
-            return Self.baseLayout.map { layout in
+            return baseLayout.map { layout in
                 HarmonicaNote(
                     hole: layout.hole,
                     direction: layout.direction,
@@ -104,21 +109,20 @@ nonisolated struct HarmonicaLayout {
         let semitoneDifference = targetSemitones - baseSemitones
 
         // Use static interval constants
-        let interval: Interval
-        switch semitoneDifference {
-            case 0: interval = Interval.P1
-            case 1: interval = Interval.A1
-            case 2: interval = Interval.M2
-            case 3: interval = Interval.m3
-            case 4: interval = Interval.M3
-            case 5: interval = Interval.P4
-            case 6: interval = Interval.A4
-            case 7: interval = Interval.P5
-            case 8: interval = Interval.m6
-            case 9: interval = Interval.M6
-            case 10: interval = Interval.m7
-            case 11: interval = Interval.M7
-            default: interval = Interval.P1 // fallback
+        let interval = switch semitoneDifference {
+            case 0: Interval.P1
+            case 1: Interval.A1
+            case 2: Interval.M2
+            case 3: Interval.m3
+            case 4: Interval.M3
+            case 5: Interval.P4
+            case 6: Interval.A4
+            case 7: Interval.P5
+            case 8: Interval.m6
+            case 9: Interval.M6
+            case 10: Interval.m7
+            case 11: Interval.M7
+            default: Interval.P1 // fallback
         }
 
         return Self.baseLayout.map { layout in

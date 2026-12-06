@@ -17,7 +17,7 @@ final class SongEditScreenViewModel {
     }
 
     // MARK: - Properties
-    var modelContext: ModelContext? = nil
+    var modelContext: ModelContext?
     var songId: SongId
     var melody: Melody
     var songProperties: HarmonicaSongProperties
@@ -26,7 +26,7 @@ final class SongEditScreenViewModel {
 
     // MARK: - Init
     init(song: HarmonicaSong? = nil) {
-        if let song = song {
+        if let song {
             self.songProperties = SongEditableProperties(with: song)
             self.songId = song.id
             self.melody = song.melody.value

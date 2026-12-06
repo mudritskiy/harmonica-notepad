@@ -108,7 +108,7 @@ extension Palette {
 
         neutral10: UIColor(hex: "1C1C1C"),
         neutral20: UIColor(hex: "2C2C2C"),
-        sand30: UIColor(hex: "7B6A53"), //2E2A14
+        sand30: UIColor(hex: "7B6A53"), // 2E2A14
         clay40: UIColor(hex: "6F3D2F"),
 
         draw: UIColor(hex: "2e416f"),

@@ -22,7 +22,8 @@ final class SongsListsServiceImpl: SongsListsService {
     func isInList(songId: SongId, in context: ModelContext) -> Bool {
         let descriptor = FetchDescriptor<SongsList>(
             predicate: #Predicate { $0.songsData.contains(where: { $0.songId == songId })
-            })
+            }
+        )
         let records = try? context.fetchCount(descriptor)
         return records ?? 0 > 0
     }

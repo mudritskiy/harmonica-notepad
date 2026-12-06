@@ -52,8 +52,8 @@ extension AppColors {
         background: Background(
             primary: .from(light: \.neutral10, dark: \.neutral10),
             primaryTinted: .from(light: \.neutral20, dark: \.neutral20),
-            secondary: .from(light: \.sand30, dark: \.sand30), //sand20
-            accent: .from(light: \.clay40, dark: \.clay40), //sand60
+            secondary: .from(light: \.sand30, dark: \.sand30), // sand20
+            accent: .from(light: \.clay40, dark: \.clay40), // sand60
             highlight: .from(light: \.slate50, dark: \.slate50),
             draw: .from(light: \.draw, dark: \.draw),
             blow: .from(light: \.blow, dark: \.blow),

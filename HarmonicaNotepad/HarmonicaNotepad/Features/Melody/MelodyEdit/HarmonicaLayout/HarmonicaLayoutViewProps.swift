@@ -42,7 +42,7 @@ struct HarmonicaLayoutViewProps: Equatable {
             events: serviceKeyboardEvents
         )
 
-        var systemKeyboardRowsCount: Int = 2
+        var systemKeyboardRowsCount = 2
         let drawRowsCount = notesGrid.rowsCount - notesGrid.holesRowIndex
         if drawRowsCount == 4 {
             systemKeyboardRowsCount = 0
@@ -64,11 +64,11 @@ struct HarmonicaLayoutViewProps: Equatable {
 
     static func == (lhs: HarmonicaLayoutViewProps, rhs: HarmonicaLayoutViewProps) -> Bool {
         lhs.notesGrid == rhs.notesGrid &&
-        lhs.systemKeyboardRowsCount == rhs.systemKeyboardRowsCount &&
-        lhs.keySize == rhs.keySize &&
-        lhs.font == rhs.font &&
-        lhs.fontColor.color == rhs.fontColor.color &&
-        lhs.backgroundColor.color == rhs.backgroundColor.color &&
-        lhs.serviceKeyboardProps == rhs.serviceKeyboardProps
+            lhs.systemKeyboardRowsCount == rhs.systemKeyboardRowsCount &&
+            lhs.keySize == rhs.keySize &&
+            lhs.font == rhs.font &&
+            lhs.fontColor.color == rhs.fontColor.color &&
+            lhs.backgroundColor.color == rhs.backgroundColor.color &&
+            lhs.serviceKeyboardProps == rhs.serviceKeyboardProps
     }
 }

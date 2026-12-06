@@ -26,10 +26,9 @@ extension ContentTab {
         let isSelected: Bool = selectedTab == self
         return switch self {
             case .songs: isSelected ? "house.fill" : "house"
-            case .lists: isSelected ? "list.bullet.rectangle": "list.bullet"
+            case .lists: isSelected ? "list.bullet.rectangle" : "list.bullet"
             case .favorites: isSelected ? "bookmark.fill" : "bookmark"
-            case .search:  "magnifyingglass"
+            case .search: "magnifyingglass"
         }
     }
 }
-

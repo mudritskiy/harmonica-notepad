@@ -37,4 +37,3 @@ extension AppRouter {
 final class AppRouterImpl<Scope>: AppRouter {
     var path = NavigationPath()
 }
-

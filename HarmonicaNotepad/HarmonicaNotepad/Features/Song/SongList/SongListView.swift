@@ -16,7 +16,7 @@ enum SongListRoute: Hashable, Equatable {
 
 @Observable
 final class SongListViewModel {
-    var modelContext: ModelContext? = nil
+    var modelContext: ModelContext?
     var songs: [HarmonicaSong] = []
 
     func fetchSongs() {
@@ -95,7 +95,6 @@ struct SongListView: View {
                     Text("Add")
                 }
             }
-
         }
         .environment(_router)
     }

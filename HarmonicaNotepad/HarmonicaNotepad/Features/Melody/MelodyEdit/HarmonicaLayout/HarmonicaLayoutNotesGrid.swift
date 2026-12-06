@@ -8,7 +8,7 @@
 struct HarmonicaLayoutNotesGrid: Equatable {
     private let notes: [[HarmonicaNote?]]
     let holesRowIndex: Int
-    var rowsCount: Int { notes.count}
+    var rowsCount: Int { notes.count }
     let holesRange: ClosedRange<Int> = 1...10
 }
 
@@ -35,7 +35,7 @@ extension HarmonicaLayoutNotesGrid {
         let columns = holeRange.count
         let rows = maxBlowNotesPerHole + 1 + maxDrawNotesPerHole
 
-        var grid = Array(repeating: Array<HarmonicaNote?>(repeating: nil, count: columns), count: rows)
+        var grid = Array(repeating: [HarmonicaNote?](repeating: nil, count: columns), count: rows)
 
         for notes in groupedNotes {
             guard let hole = notes.first?.hole else { continue }
@@ -62,15 +62,14 @@ extension HarmonicaLayoutNotesGrid {
 extension HarmonicaLayout {
     func layoutGrid(with configuration: HarmonicaLayoutConfiguration) -> HarmonicaLayoutNotesGrid {
         let notes = _notes(by: configuration)
-        let notesGrid = HarmonicaLayoutNotesGrid(with: notes)
-        return notesGrid
+        return HarmonicaLayoutNotesGrid(with: notes)
     }
 
     private func _notes(by configuration: HarmonicaLayoutConfiguration) -> [HarmonicaNote] {
-        let notes = self.notes.filter { note in
+        self.notes.filter { note in
             if note.technique == .overdraw || note.technique == .overblow {
                 return configuration.isOverbandsOn
-            } else if case let .bend(level) = note.technique {
+            } else if case .bend(let level) = note.technique {
                 guard level <= configuration.bendsLevel else { return false }
                 if level > .none {
                     if !configuration.isBlowBendsOn, note.direction == .blow {
@@ -84,6 +83,5 @@ extension HarmonicaLayout {
             }
             return true
         }
-        return notes
     }
 }

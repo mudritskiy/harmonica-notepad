@@ -12,9 +12,9 @@ enum SearchListRoute: Hashable {
     case showSong(HarmonicaSong)
 
     static func == (lhs: SearchListRoute, rhs: SearchListRoute) -> Bool {
-        switch(lhs, rhs) {
-            case let (.showSong(lhsSong), .showSong(rhsSong)):
-                return lhsSong == rhsSong
+        switch (lhs, rhs) {
+            case (.showSong(let lhsSong), .showSong(let rhsSong)):
+                lhsSong == rhsSong
         }
     }
 

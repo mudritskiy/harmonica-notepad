@@ -30,7 +30,6 @@ enum SwiftDataServiceError: Error {
     case failedToRecreateStore(storeError: Error, recreationError: Error)
 }
 
-
 protocol SwiftDataCoreService {
     func container() -> ModelContainer
     func previewContainer() -> ModelContainer
@@ -74,8 +73,7 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
         do {
             let schema = try _schema()
             let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-            let container = try ModelContainer(for: schema, configurations: [configuration])
-            return container
+            return try ModelContainer(for: schema, configurations: [configuration])
         } catch {
             fatalError("Could not configure preview container: \(error)")
         }
@@ -125,8 +123,7 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
             throw SwiftDataServiceError.noModelRegistered
         }
 
-        let schema = Schema(_models)
-        return schema
+        return Schema(_models)
     }
 
     private func _removeOldStoreFiles(at url: URL) {

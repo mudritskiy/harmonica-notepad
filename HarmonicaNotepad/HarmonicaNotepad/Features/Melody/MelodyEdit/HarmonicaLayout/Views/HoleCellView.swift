@@ -53,8 +53,8 @@ struct HoleCell: View {
 }
 
 // MARK: - HarmonicaNote Color
-private extension HarmonicaNote {
-    var layoutColor: Color {
+extension HarmonicaNote {
+    fileprivate var layoutColor: Color {
         switch self.technique {
             case .natural:
                 switch self.direction {
@@ -66,7 +66,8 @@ private extension HarmonicaNote {
                     case .blow: Theme.colors.background.blow.color.opacity(0.7)
                     case .draw: Theme.colors.background.draw.color.opacity(0.7)
                 }
-            case .overblow, .overdraw: Theme.colors.text.tertiary.color
+            case .overblow,
+                 .overdraw: Theme.colors.text.tertiary.color
         }
     }
 }

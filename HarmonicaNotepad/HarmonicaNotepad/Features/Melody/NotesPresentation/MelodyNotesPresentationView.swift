@@ -145,7 +145,7 @@ struct MelodyNotesPresentationView: View {
 
     private func _isCursorVisible(at index: Int, isRowBeginning: Bool) -> Bool {
         guard let cursorIndex else { return false }
-        
+
         let isCurrent = index == cursorIndex
         let isBeforeRowStart = isRowBeginning && cursorIndex == index - 1
 

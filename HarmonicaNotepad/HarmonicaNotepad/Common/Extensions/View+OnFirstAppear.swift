@@ -5,7 +5,6 @@
 //  Created by Volodymyr Mudrik on 05.07.2025.
 //
 
-
 import SwiftUI
 
 private struct OnFirstAppear: ViewModifier {
@@ -25,13 +24,13 @@ private struct OnFirstAppear: ViewModifier {
     }
 }
 
-public extension View {
-    func onFirstAppear(action: @escaping () -> Void) -> some View {
+extension View {
+    public func onFirstAppear(action: @escaping () -> Void) -> some View {
         modifier(OnFirstAppear(action: action))
     }
 
     @ViewBuilder
-    func `if`<Content: View>(_ conditional: Bool, content: (Self) -> Content) -> some View {
+    public func `if`<Content: View>(_ conditional: Bool, content: (Self) -> Content) -> some View {
         if conditional {
             content(self)
         } else {

@@ -1,5 +1,5 @@
-import Testing
 @testable import HarmonicaNotepad
+import Testing
 
 @Suite("Song extra data")
 struct SongExtraDataTests {

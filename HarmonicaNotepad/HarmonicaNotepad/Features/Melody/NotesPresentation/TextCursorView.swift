@@ -13,7 +13,7 @@ struct TextCursorView: View {
     let height: CGFloat = 16
     let tailWidth: CGFloat = 6
     let tailHeight: CGFloat = 2
-    let blinkDuration: Double = 0.8
+    let blinkDuration = 0.8
 
     @State private var isVisible = true
 
@@ -38,7 +38,7 @@ struct TextCursorView: View {
         .onAppear {
             withAnimation(
                 .easeOut(duration: blinkDuration)
-                .repeatForever(autoreverses: true)
+                    .repeatForever(autoreverses: true)
             ) {
                 isVisible.toggle()
             }

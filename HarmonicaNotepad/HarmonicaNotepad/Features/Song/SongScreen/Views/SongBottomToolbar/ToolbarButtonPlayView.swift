@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ToolbarButtonPlayView: View {
     // MARK: - State
-    @State private var isAnimating: Bool = false
+    @State private var isAnimating = false
 
     // MARK: - Properties
     let isPlaying: Bool
@@ -40,7 +40,7 @@ struct ToolbarButtonPlayView: View {
             .id(isPlaying)
             .transition(
                 .scale(scale: 0.6)
-                .combined(with: .opacity)
+                    .combined(with: .opacity)
             )
             .animation(.linear, value: isAnimating)
             .animation(.linear, value: isPlaying)

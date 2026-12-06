@@ -40,9 +40,10 @@ nonisolated struct HarmonicaNote: Equatable {
 
     var velocity: UInt8 {
         switch technique {
-            case .natural: return 80
-            case .bend: return 90
-            case .overblow, .overdraw: return 100
+            case .natural: 80
+            case .bend: 90
+            case .overblow,
+                 .overdraw: 100
         }
     }
 
@@ -62,14 +63,14 @@ nonisolated struct HarmonicaNote: Equatable {
 
 nonisolated extension HarmonicaNote {
     // Immutable after init; MusicTheory types are not Sendable
-    nonisolated(unsafe) static let `default`: HarmonicaNote = HarmonicaNote(
+    nonisolated(unsafe) static let `default` = HarmonicaNote(
         hole: 1,
         direction: .blow,
         technique: .natural,
         basePitch: .default
     )
 
-    nonisolated(unsafe) static let maxPresentationSize: HarmonicaNote = HarmonicaNote(
+    nonisolated(unsafe) static let maxPresentationSize = HarmonicaNote(
         hole: 10,
         direction: .draw,
         technique: .bend(.level2),
@@ -82,4 +83,3 @@ nonisolated extension Pitch {
         Pitch(key: Key(type: .c), octave: 4)
     }
 }
-

@@ -43,13 +43,13 @@ struct HarmonicaLayoutView: View {
                             _cellContent(row: row, hole: hole)
                                 .transition(.asymmetric(
                                     insertion:
-                                            .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
-                                            .combined(with: .opacity),
+                                    .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
+                                        .combined(with: .opacity),
                                     removal:
-                                            .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
-                                            .combined(with: .opacity)
+                                    .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
+                                        .combined(with: .opacity)
                                 )
-)
+                                )
                         }
                     }
                 }
@@ -62,7 +62,7 @@ struct HarmonicaLayoutView: View {
 
     @ViewBuilder
     private func _cellContent(row: Int, hole: Int) -> some View {
-        if let note = props.notesGrid[(row - 1), hole] {
+        if let note = props.notesGrid[row - 1, hole] {
             _noteView(with: note)
                 .padding(2)
         } else if row == props.notesGrid.holesRowIndex {
@@ -113,9 +113,9 @@ struct HarmonicaLayoutView: View {
 
     // MARK: - Service Keys Space
     private func _serviceKeysFakeSpace() -> some View {
-        ForEach(1...props.systemKeyboardRowsCount, id: \.self) { row in
+        ForEach(1...props.systemKeyboardRowsCount, id: \.self) { _ in
             GridRow {
-                ForEach(props.notesGrid.holesRange, id: \.self) { hole in
+                ForEach(props.notesGrid.holesRange, id: \.self) { _ in
                     _serviceKeyFakeSpaceItem()
                 }
             }

@@ -1,6 +1,6 @@
 import Foundation
-import SwiftData
 import Observation
+import SwiftData
 import UniformTypeIdentifiers
 
 @MainActor
@@ -96,8 +96,8 @@ final class BackupRestoreViewModel {
 }
 
 // MARK: - Alerts
-private extension AlertInfo {
-    static func restoreConfirmation(
+extension AlertInfo {
+    fileprivate static func restoreConfirmation(
         onCancel: @escaping () -> Void,
         onReplace: @escaping () -> Void
     ) -> AlertInfo {
@@ -111,7 +111,7 @@ private extension AlertInfo {
         )
     }
 
-    static func backupError(message: String) -> AlertInfo {
+    fileprivate static func backupError(message: String) -> AlertInfo {
         AlertInfo(
             title: "Backup Error",
             message: message,

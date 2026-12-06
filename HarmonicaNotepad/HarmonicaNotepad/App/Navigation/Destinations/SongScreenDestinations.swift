@@ -12,9 +12,9 @@ enum SongScreenRoute: Hashable {
     case editMelody(MelodyEditScreenViewModel)
 
     static func == (lhs: SongScreenRoute, rhs: SongScreenRoute) -> Bool {
-        switch(lhs, rhs) {
+        switch (lhs, rhs) {
             case (.editMelody, .editMelody):
-                return true
+                true
         }
     }
 

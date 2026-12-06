@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MelodyToolbarButtonKeyView: View {
     // MARK: - Properties
-    let title: String = "Key:"
+    let title = "Key:"
     let subtitle: String
     let onTap: Action
 

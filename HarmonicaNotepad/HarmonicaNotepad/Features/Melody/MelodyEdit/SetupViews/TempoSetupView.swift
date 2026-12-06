@@ -5,8 +5,8 @@
 //  Created by Volodymyr Mudrik on 31.05.2025.
 //
 
-import SwiftUI
 import MusicTheory
+import SwiftUI
 
 struct TempoSetupView: View {
     @State private var selectedBpm: TempoStyle
@@ -47,8 +47,8 @@ struct TempoSetupView: View {
                     .buttonStyle(.plain)
                     .listRowBackground(
                         selectedBpm == style
-                        ? Theme.colors.background.primaryTinted.color.opacity(0.5)
-                        : Color.clear
+                            ? Theme.colors.background.primaryTinted.color.opacity(0.5)
+                            : Color.clear
                     )
                 }
             } header: {
@@ -88,5 +88,6 @@ struct TempoSetupView: View {
             Text("\(selectedBpm.presentation) — \(selectedBpm.rawValue) bpm")
                 .font(FontToken.headline.value)
                 .foregroundStyle(Theme.colors.text.tertiary.color)
-        }    }
+        }
+    }
 }

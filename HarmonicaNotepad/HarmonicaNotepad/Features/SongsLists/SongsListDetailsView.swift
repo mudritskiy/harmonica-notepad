@@ -21,22 +21,21 @@ struct SongsListDetailsView: View {
 //        self.songsList = songsList
 //    }
 
-
     init(songsList: SongsList) {
         self.songsList = songsList
         isNewSongsList = false
     }
 
     init() {
-        self.songsList = SongsList(name: .empty)   // creating new one
+        self.songsList = SongsList(name: .empty) // creating new one
         isNewSongsList = true
     }
 
     // Local state – only committed on Apply
-    @State private var name: String = ""
-    @State private var color: Color = Color(hex: "FF5733")
-    @State private var comment: String = ""
-    @State private var isDefault: Bool = false
+    @State private var name = ""
+    @State private var color = Color(hex: "FF5733")
+    @State private var comment = ""
+    @State private var isDefault = false
 
     private var isEditing: Bool { !songsList.name.isEmpty }
 
@@ -119,16 +118,16 @@ struct SongsListDetailsView: View {
         let finalColorHex = color.hex
 
 //        if !isNewSongsList {
-            // Edit existing
-            songsList.name = name
-            songsList.color = finalColorHex
-            songsList.comment = comment
+        // Edit existing
+        songsList.name = name
+        songsList.color = finalColorHex
+        songsList.comment = comment
 
-            // Handle default list logic
-            if isDefault && !songsList.isDefault {
-                resetOtherDefaults(except: songsList.id)
-            }
-            songsList.isDefault = isDefault
+        // Handle default list logic
+        if isDefault && !songsList.isDefault {
+            resetOtherDefaults(except: songsList.id)
+        }
+        songsList.isDefault = isDefault
 
 //        } else {
 //            // Create new

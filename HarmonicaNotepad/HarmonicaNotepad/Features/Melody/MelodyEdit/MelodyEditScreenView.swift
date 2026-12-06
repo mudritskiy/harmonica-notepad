@@ -33,7 +33,7 @@ struct MelodyEditScreenView: View {
             }
     }
 
-    private func _contentView() -> some View  {
+    private func _contentView() -> some View {
         VStack {
             ZStack(alignment: .bottom) {
                 MelodyNotesPresentationView(
@@ -92,8 +92,8 @@ struct MelodyEditScreenView: View {
 }
 
 // MARK: - Base screen style
-private extension View {
-    func screenBaseStyle() -> some View {
+extension View {
+    fileprivate func screenBaseStyle() -> some View {
         self
             .background(Theme.colors.background.primary.color)
             .toolbarVisibility(.hidden, for: .tabBar)
@@ -102,8 +102,8 @@ private extension View {
 }
 
 // MARK: - Toolbar
-private extension View {
-    func screenToolbars(viewModel: MelodyEditScreenViewModel) -> some View {
+extension View {
+    fileprivate func screenToolbars(viewModel: MelodyEditScreenViewModel) -> some View {
         self.toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
@@ -131,8 +131,8 @@ private extension View {
 }
 
 // MARK: - Lifecycle
-private extension View {
-    func screenLifecycle(
+extension View {
+    fileprivate func screenLifecycle(
         viewModel: MelodyEditScreenViewModel,
         dismiss: DismissAction
     ) -> some View {

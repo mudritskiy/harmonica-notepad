@@ -5,9 +5,9 @@
 //  Created by Volodymyr Mudrik on 30.11.2025.
 //
 
-import SwiftUI
-import SwiftData
 import MusicTheory
+import SwiftData
+import SwiftUI
 
 typealias SongsListDataId = String
 
@@ -17,7 +17,7 @@ final class SongsListData {
 
     var songsList: SongsList?
     var songId: SongId
-    var addedDate: Date = Date()
+    var addedDate = Date()
 
     init(
         songsList: SongsList,

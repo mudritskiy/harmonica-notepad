@@ -1,7 +1,7 @@
-import Testing
-import SwiftData
 import Foundation
 @testable import HarmonicaNotepad
+import SwiftData
+import Testing
 
 @Suite("Songs lists membership")
 struct SongsListsMembershipTests {

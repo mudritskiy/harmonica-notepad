@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-public extension View {
-    func stretching(_ axis: Axis = .horizontal, alignment: Alignment = .leading) -> some View {
+extension View {
+    public func stretching(_ axis: Axis = .horizontal, alignment: Alignment = .leading) -> some View {
         frame(
             maxWidth: axis == .horizontal ? .infinity : nil,
             maxHeight: axis == .vertical ? .infinity : nil,

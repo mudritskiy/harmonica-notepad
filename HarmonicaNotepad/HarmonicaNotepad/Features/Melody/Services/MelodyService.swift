@@ -37,7 +37,7 @@ struct MelodyServiceImpl: MelodyService {
         while let lastRow = result.last,
               let splitIndex = lastRow.firstIndex(where: { $0.type == .newLine }) {
             let firstPart = Array(lastRow[..<splitIndex])
-            let secondPart = Array(lastRow[(splitIndex+1)...])
+            let secondPart = Array(lastRow[(splitIndex + 1)...])
             result.removeLast()
             result.append(contentsOf: [firstPart, secondPart])
         }

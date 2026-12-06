@@ -24,10 +24,10 @@ final class SongScreenViewModel {
     // MARK: - View Context
     var context: ModelContext?
 
-    private(set) var isSongListVisible: Bool = false
+    private(set) var isSongListVisible = false
     private(set) var listsWithSong: [SongsList] = []
     private(set) var listsWithSongWrappedItems: [WrappedTextListView.Item] = []
-    private(set) var listsWithSongProps: WrappedTextListItemViewProps = WrappedTextListItemViewProps(
+    private(set) var listsWithSongProps = WrappedTextListItemViewProps(
         color: Theme.colors.songList.textSelected,
         backgroundColor: Theme.colors.songList.backgoundSelected,
         borderColor: Theme.colors.songList.borderSelected,
@@ -44,26 +44,27 @@ final class SongScreenViewModel {
         let result = _formattedDuration(from: duration)
         return result
     }
+
     var songCount: Int {
         song.melody.value.count
     }
 
-    @ObservationIgnored private(set) var hasUnsavedChanges: Bool = false
+    @ObservationIgnored private(set) var hasUnsavedChanges = false
     @ObservationIgnored let melodyEditScreenViewModel: MelodyEditScreenViewModel
     @ObservationIgnored let songEditScreenViewModel: SongEditScreenViewModel
 
     private var _cancellables = Set<AnyCancellable>()
     private var _playbackTask: Task<Void, Never>?
-    var isPlayingMelody: Bool = false
+    var isPlayingMelody = false
 
-    var showAlert: Bool = false
+    var showAlert = false
     private(set) var alertInfo: AlertInfo = .empty()
 
     func playerEventStream() -> AsyncStream<PlayerEvent> {
         _playerService.playerEvents.stream()
     }
 
-    let listSelectionProps: AutoSizingBottomSheetProps = AutoSizingBottomSheetProps(
+    let listSelectionProps = AutoSizingBottomSheetProps(
         title: "Select lists",
         backgroundColor: Theme.colors.background.primary,
         dragIndicatorVisibility: .visible
@@ -83,7 +84,6 @@ final class SongScreenViewModel {
         self.song = song
         self.notes = song.melody.notes
         self.melodyRows = melodyService.breakInRows(notes: song.melody.notes)
-
 
         melodyEditScreenViewModel = MelodyEditScreenAssembly.makeViewModel(with: song.melody.value)
         songEditScreenViewModel = SongEditScreenViewModel(song: song)
@@ -116,9 +116,9 @@ final class SongScreenViewModel {
 
         let result = (try? context?.fetch(descriptor)) ?? []
 
-        listsWithSong = result.compactMap { $0.songsList }
+        listsWithSong = result.compactMap(\.songsList)
         listsWithSongWrappedItems = listsWithSong.map {
-            WrappedTextListView.Item(text: $0.name) { }
+            WrappedTextListView.Item(text: $0.name) {}
         }
         isSongListVisible = !listsWithSong.isEmpty
     }

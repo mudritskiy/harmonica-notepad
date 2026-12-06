@@ -72,7 +72,7 @@ struct AutoSizingBottomSheetModifier<SheetContent: View>: ViewModifier {
 
     let props: AutoSizingBottomSheetProps
     let sheetContent: SheetContent
-    @State var isAdaptiveHeightChanged: Bool = false
+    @State var isAdaptiveHeightChanged = false
 
     // MARK: - Init
     init(

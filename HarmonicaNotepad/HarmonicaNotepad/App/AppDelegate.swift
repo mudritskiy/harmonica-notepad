@@ -8,7 +8,6 @@
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-
     static var orientationLock: UIInterfaceOrientationMask = .all
 
     func application(

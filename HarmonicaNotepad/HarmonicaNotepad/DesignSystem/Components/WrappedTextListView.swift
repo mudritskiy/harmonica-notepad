@@ -70,8 +70,8 @@ struct WrappedTextListView: View {
         for (index, item) in items.enumerated() {
             label.text = item.text
             var phraseWidth = label.intrinsicContentSize.width
-            + elementSpacing * 2
-            + itemProps.insets.leading * 2
+                + elementSpacing * 2
+                + itemProps.insets.leading * 2
             phraseWidth = min(phraseWidth, availableWidth)
 
             if currentWidth + phraseWidth > availableWidth {
@@ -118,7 +118,7 @@ struct WrappedTextListItemViewProps {
     }
 }
 
-public  struct WrappedTextListItemView: View {
+public struct WrappedTextListItemView: View {
     let item: WrappedTextListView.Item
     let props: WrappedTextListItemViewProps
 

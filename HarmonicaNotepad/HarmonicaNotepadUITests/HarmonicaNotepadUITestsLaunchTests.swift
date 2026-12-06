@@ -7,8 +7,7 @@
 
 import XCTest
 
-nonisolated final class HarmonicaNotepadUITestsLaunchTests: XCTestCase {
-
+final nonisolated class HarmonicaNotepadUITestsLaunchTests: XCTestCase {
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true
     }
@@ -18,7 +17,7 @@ nonisolated final class HarmonicaNotepadUITestsLaunchTests: XCTestCase {
     }
 
     @MainActor
-    func testLaunch() throws {
+    func testLaunch() {
         let app = XCUIApplication()
         app.launch()
 

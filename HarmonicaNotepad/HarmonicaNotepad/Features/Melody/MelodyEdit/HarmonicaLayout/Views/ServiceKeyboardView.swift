@@ -26,11 +26,11 @@ struct ServiceKeyboardProps: Equatable {
 
     static func == (lhs: ServiceKeyboardProps, rhs: ServiceKeyboardProps) -> Bool {
         lhs.cornerRadius == rhs.cornerRadius &&
-        lhs.keySize == rhs.keySize &&
-        lhs.font == rhs.font &&
-        lhs.fontColor == rhs.fontColor &&
-        lhs.backgroundColor == rhs.backgroundColor &&
-        lhs.borderColor == rhs.borderColor
+            lhs.keySize == rhs.keySize &&
+            lhs.font == rhs.font &&
+            lhs.fontColor == rhs.fontColor &&
+            lhs.backgroundColor == rhs.backgroundColor &&
+            lhs.borderColor == rhs.borderColor
     }
 }
 

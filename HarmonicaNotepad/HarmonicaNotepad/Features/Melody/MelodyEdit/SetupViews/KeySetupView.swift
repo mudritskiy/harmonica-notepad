@@ -5,8 +5,8 @@
 //  Created by Volodymyr Mudrik on 31.05.2025.
 //
 
-import SwiftUI
 import MusicTheory
+import SwiftUI
 
 struct KeySetupView: View {
     @State private var selectedKey: Key
@@ -38,7 +38,7 @@ struct KeySetupView: View {
                         .padding(.top, 8)
 
                     LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(Array(allKeys.enumerated()), id: \.offset) { index, key in
+                        ForEach(Array(allKeys.enumerated()), id: \.offset) { _, key in
                             Button {
                                 selectedKey = key
                             } label: {
@@ -79,8 +79,8 @@ struct KeySetupView: View {
         RoundedRectangle(cornerRadius: 12)
             .fill(
                 selectedKey == key
-                ? Theme.colors.background.primaryTinted.color
-                : Color.clear
+                    ? Theme.colors.background.primaryTinted.color
+                    : Color.clear
             )
             .strokeBorder(
                 Theme.colors.text.secondary.color,

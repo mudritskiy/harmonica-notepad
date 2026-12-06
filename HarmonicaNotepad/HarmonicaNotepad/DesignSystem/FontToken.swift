@@ -34,12 +34,14 @@ public enum FontToken: Sendable {
 }
 
 // MARK: - Internal Mapping
-private extension FontToken {
-    enum Weight {
-        case regular, medium, bold
+extension FontToken {
+    fileprivate enum Weight {
+        case regular
+        case medium
+        case bold
     }
 
-    var fontInfo: FontInfo {
+    fileprivate var fontInfo: FontInfo {
         switch self {
             case .largeTitle: FontInfo(.largeTitle, font: font(.bold, 34))
             case .title1: FontInfo(.title1, font: font(.bold, 28))
@@ -55,37 +57,35 @@ private extension FontToken {
     }
 
     // Weight helper
-    func font(_ weight: Weight, _ size: CGFloat) -> UIFont {
-        let uiWeight: UIFont.Weight
-        switch weight {
-            case .regular: uiWeight = .regular
-            case .medium:  uiWeight = .medium
-            case .bold:    uiWeight = .bold
+    fileprivate func font(_ weight: Weight, _ size: CGFloat) -> UIFont {
+        let uiWeight: UIFont.Weight = switch weight {
+            case .regular: .regular
+            case .medium: .medium
+            case .bold: .bold
         }
         return UIFont.systemFont(ofSize: size, weight: uiWeight)
     }
 
     // Dynamic Type scaling
-    func scaledFont() -> UIFont {
+    fileprivate func scaledFont() -> UIFont {
         let metrics = UIFontMetrics(forTextStyle: fontInfo.textStyle)
         return metrics.scaledFont(for: fontInfo.font)
     }
 }
 
 // MARK: - Public Access
-public extension FontToken {
-
+extension FontToken {
     /// UIFont for UIKit
-    var uiFont: UIFont {
+    public var uiFont: UIFont {
         scaledFont()
     }
 
     /// SwiftUI Font
-    var value: SwiftUI.Font {
+    public var value: SwiftUI.Font {
         SwiftUI.Font(uiFont)
     }
 
-    func size(with text: String) -> CGFloat {
+    public func size(with text: String) -> CGFloat {
         text
             .size(withAttributes: [.font: self.uiFont])
             .width

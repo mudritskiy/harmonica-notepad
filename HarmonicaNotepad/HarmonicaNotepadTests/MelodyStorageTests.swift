@@ -1,7 +1,7 @@
-import Testing
 import Foundation
-import MusicTheory
 @testable import HarmonicaNotepad
+import MusicTheory
+import Testing
 
 @Suite("Melody storage")
 struct MelodyStorageTests {

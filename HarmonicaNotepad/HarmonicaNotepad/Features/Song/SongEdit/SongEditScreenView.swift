@@ -59,7 +59,6 @@ struct SongEditScreenView: View {
             _fieldsContent()
             Spacer()
         }
-
     }
 
     private func _fieldsContent() -> some View {

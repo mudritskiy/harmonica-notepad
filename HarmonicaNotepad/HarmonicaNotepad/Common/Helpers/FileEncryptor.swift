@@ -16,7 +16,7 @@ protocol FileEncryptor {
 final class FileEncryptorImpl: FileEncryptor {
     private var _timer: Timer?
     private var _retryCount = 0
-    private let _maxRetries: Int = 3
+    private let _maxRetries = 3
 
     init() {}
 

@@ -12,8 +12,7 @@ struct HarmonicaNotepadApp: App {
     @Bindable private var _appNavigation = AppNavigationModel()
     @State private var _layoutConfig = HarmonicaLayoutConfiguration()
 
-    @UIApplicationDelegateAdaptor(AppDelegate.self)
-    var appDelegate
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
         WindowGroup {

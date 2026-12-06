@@ -39,11 +39,10 @@ nonisolated extension MelodyNoteWrapper {
     }
 }
 
-nonisolated extension Array where Element == MelodyNoteWrapper {
+nonisolated extension [MelodyNoteWrapper] {
     func values(for key: Key) -> [MelodyNote] {
         let layout = HarmonicaLayout(key: key)
         let layoutNotes = layout.notes
-        let notes = self.compactMap { $0.value(from: layoutNotes) }
-        return notes
+        return self.compactMap { $0.value(from: layoutNotes) }
     }
 }

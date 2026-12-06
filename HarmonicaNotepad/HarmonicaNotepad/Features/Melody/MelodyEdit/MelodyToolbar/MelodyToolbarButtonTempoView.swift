@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MelodyToolbarButtonTempoView: View {
     // MARK: - Properties
-    let title: String = "Tempo:"
+    let title = "Tempo:"
     let subtitle: String
     let onTap: Action
 

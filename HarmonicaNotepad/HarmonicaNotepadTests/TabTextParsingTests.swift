@@ -1,6 +1,6 @@
-import Testing
-import MusicTheory
 @testable import HarmonicaNotepad
+import MusicTheory
+import Testing
 
 @Suite("Tab text parsing")
 struct TabTextParsingTests {

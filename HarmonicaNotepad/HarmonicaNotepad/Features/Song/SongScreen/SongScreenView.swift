@@ -35,7 +35,7 @@ struct SongScreenView: View {
     // Local state for modal presentation
     @State private var _modalRoute: ModalRoute?
     @State private var _hasUnsavedChanges = false
-    @State private var _isListSelectionPresented: Bool = false
+    @State private var _isListSelectionPresented = false
 
     @State private var _viewModel: SongScreenViewModel
 
@@ -221,24 +221,24 @@ struct SongScreenView: View {
 
     private func _songSummarySection() -> some View {
         HStack(spacing: 8) {
-            HStack(spacing: 4)  {
+            HStack(spacing: 4) {
                 Image(systemName: "key")
                 Text("Key \(_viewModel.song.melody.key.description)")
             }
             .frame(maxWidth: .infinity)
-            HStack(spacing: 4)  {
+            HStack(spacing: 4) {
                 Image(systemName: "metronome")
                 Text(
                     "\(String(format: "%d bpm", Int(_viewModel.song.melody.bpm)))"
                 )
             }
             .frame(maxWidth: .infinity)
-            HStack(spacing: 4)  {
+            HStack(spacing: 4) {
                 Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
                 Text(_viewModel.songDuration)
             }
             .frame(maxWidth: .infinity)
-            HStack(spacing: 4)  {
+            HStack(spacing: 4) {
                 Image(systemName: "music.note.list")
                 Text("\(String(_viewModel.songCount)) notes")
             }

@@ -12,7 +12,7 @@ nonisolated struct SongAdditionalData: Codable, Equatable, Hashable {
 
     // Generic access (type-safe)
     mutating func set<T: Encodable>(_ value: T?, for key: SongAdditionalKey) {
-        if let value = value {
+        if let value {
             storage[key] = AnyCodable(value)
         } else {
             storage.removeValue(forKey: key)

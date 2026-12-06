@@ -297,7 +297,7 @@ final class MelodyEditScreenViewModel {
             notesGrid: _notesGrid,
             font: .title3,
             serviceKeyboardEvents: serviceKeyboardEvents
-        )  { [weak self] note in
+        ) { [weak self] note in
             let melodyNote = MelodyNote(note: note, value: NoteValue(type: .quarter))
             self?._addAndPlayNote(melodyNote)
         }

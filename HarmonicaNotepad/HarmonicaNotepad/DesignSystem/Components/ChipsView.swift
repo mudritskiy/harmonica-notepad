@@ -30,8 +30,8 @@ public struct ChipsProps: Hashable {
 
     public static func == (lhs: ChipsProps, rhs: ChipsProps) -> Bool {
         lhs.title == rhs.title
-        && lhs.count == rhs.count
-        && lhs.isActive == rhs.isActive
+            && lhs.count == rhs.count
+            && lhs.isActive == rhs.isActive
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -54,8 +54,8 @@ public struct ChipsView: View {
         _props = props
         _cornerRadius = cornerRadius
         _backgroundColor = _props.isActive ?
-        Theme.colors.background.accent :
-        Theme.colors.songList.backgound
+            Theme.colors.background.accent :
+            Theme.colors.songList.backgound
         _borderColor = Theme.colors.songList.borderSelected
     }
 

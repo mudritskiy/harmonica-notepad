@@ -28,11 +28,9 @@ struct ListSelectionView: View {
         )
     )
 
-    @Query
-    private var listsWithSong: [SongsList]
+    @Query private var listsWithSong: [SongsList]
 
-    @Query
-    private var listsWithoutSong: [SongsList]
+    @Query private var listsWithoutSong: [SongsList]
 
     // MARK: - Init
     init(
@@ -61,7 +59,6 @@ struct ListSelectionView: View {
                 _selectedLists()
             }
             _availableLists()
-
         }
         .background(Theme.colors.background.primary.color)
         .animation(.linear, value: listsWithSong.count)

@@ -28,8 +28,7 @@ struct SearchListContentView: View {
 
     let searchText: String
 
-    @Query
-    var songs: [HarmonicaSong]
+    @Query var songs: [HarmonicaSong]
 
     // MARK: - Init
     init(searchText: String) {
@@ -37,8 +36,8 @@ struct SearchListContentView: View {
 
         let predicate = #Predicate<HarmonicaSong> { song in
             searchText.isEmpty ||
-            song.title.localizedStandardContains(searchText) ||
-            song.artist.localizedStandardContains(searchText)
+                song.title.localizedStandardContains(searchText) ||
+                song.artist.localizedStandardContains(searchText)
         }
 
         _songs = Query(
@@ -159,7 +158,7 @@ struct SongListCardView: View {
 
     private func _songSummarySection() -> some View {
         HStack(spacing: 8) {
-            HStack(spacing: 4)  {
+            HStack(spacing: 4) {
                 Image(systemName: "key")
 //                Text("Key \(_viewModel.song.melody.key.description)")
                 Text("Key C")

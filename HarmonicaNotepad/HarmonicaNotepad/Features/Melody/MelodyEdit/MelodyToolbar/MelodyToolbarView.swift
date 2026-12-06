@@ -20,14 +20,14 @@ struct MelodyToolbarViewProps: Equatable {
 
     static func == (lhs: MelodyToolbarViewProps, rhs: MelodyToolbarViewProps) -> Bool {
         lhs.tempoTitle == rhs.tempoTitle &&
-        lhs.keyTitle == rhs.keyTitle
+            lhs.keyTitle == rhs.keyTitle
     }
 }
 
 struct MelodyToolbarView: View {
     let props: MelodyToolbarViewProps
 
-    @State var isPlaying: Bool = false
+    @State var isPlaying = false
 
     // MARK: - Render
     var body: some View {

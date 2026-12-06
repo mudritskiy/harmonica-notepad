@@ -15,17 +15,17 @@ struct HarmonicaTextEditFieldRounded: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(FontToken.body2.value)
-                    .foregroundColor(Theme.colors.text.tertiary.color)
-                    .padding(.leading, 8)
+            Text(title)
+                .font(FontToken.body2.value)
+                .foregroundColor(Theme.colors.text.tertiary.color)
+                .padding(.leading, 8)
             CardContainer {
                 TextField(placeholder, text: $text, axis: .vertical)
                     .font(FontToken.headline.value)
                     .foregroundColor(Theme.colors.text.primary.color)
                     .multilineTextAlignment(.leading)
                     .textFieldStyle(.plain)
-                    .onChange(of: text) { oldValue, newValue in
+                    .onChange(of: text) { _, newValue in
                         if limit > 0, newValue.count > limit {
                             text = String(newValue.prefix(limit))
                         }
