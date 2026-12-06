@@ -17,6 +17,7 @@ final class MelodyEditScreenViewModel {
     private let _onApply: (Melody) -> Void
 
     // MARK: - Properties
+    let configuration: HarmonicaLayoutConfiguration
     var showAlert = false
     var activeSheet: ActiveSheet? {
         didSet {
@@ -38,7 +39,6 @@ final class MelodyEditScreenViewModel {
     private(set) var alertInfo: AlertInfo = .empty
     private(set) var melodyRows: [MelodyRow] = []
 
-    private var _configuration: HarmonicaLayoutConfiguration
     private var _layout: HarmonicaLayout
     private var _notesGrid: HarmonicaLayoutNotesGrid
     private var _playbackTask: Task<Void, Never>?
@@ -58,7 +58,7 @@ final class MelodyEditScreenViewModel {
         _onApply = onApply
 
         let layout = HarmonicaLayout(key: melody.key)
-        _configuration = configuration
+        self.configuration = configuration
         _layout = layout
         _notesGrid = layout.layoutGrid(with: configuration)
         key = melody.key
@@ -212,20 +212,19 @@ final class MelodyEditScreenViewModel {
         showAlert = true
     }
 
-    func applyConfiguration(with configuration: HarmonicaLayoutConfiguration) {
-        _configuration = configuration
+    func applyConfiguration() {
         _updateNotesGrid()
     }
 
     // MARK: - Private
     private func _updateNotesGrid() {
-        _notesGrid = _layout.layoutGrid(with: _configuration)
+        _notesGrid = _layout.layoutGrid(with: configuration)
         _updateLayoutViewProps()
     }
 
     private func _updateLayoutViewProps() {
         layoutViewProps = HarmonicaLayoutViewProps(
-            configuration: _configuration,
+            configuration: configuration,
             notesGrid: _notesGrid,
             font: .title3,
             serviceKeyboardEvents: serviceKeyboardEvents

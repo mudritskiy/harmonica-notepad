@@ -10,7 +10,6 @@ import SwiftUI
 struct MelodyEditScreenView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: MelodyEditScreenViewModel
-    @Environment(HarmonicaLayoutConfiguration.self) private var _configuration: HarmonicaLayoutConfiguration
     @Environment(\.dismiss) private var _dismiss
 
     // MARK: - Init
@@ -40,17 +39,18 @@ struct MelodyEditScreenView: View {
             .alertInfo(isPresented: $_viewModel.showAlert, _viewModel.alertInfo)
             .sheet(item: $_viewModel.activeSheet, content: _sheetView)
             .onChange(of: _configurationSnapshot) { _, _ in
-                _viewModel.applyConfiguration(with: _configuration)
+                _viewModel.applyConfiguration()
             }
     }
 
     // MARK: - Private
     private var _configurationSnapshot: HarmonicaLayoutConfiguration.ConfigSnapshot {
-        HarmonicaLayoutConfiguration.ConfigSnapshot(
-            bendsLevel: _configuration.bendsLevel,
-            isOverbandsOn: _configuration.isOverbandsOn,
-            isDrawBendsOn: _configuration.isDrawBendsOn,
-            isBlowBendsOn: _configuration.isBlowBendsOn
+        let configuration = _viewModel.configuration
+        return HarmonicaLayoutConfiguration.ConfigSnapshot(
+            bendsLevel: configuration.bendsLevel,
+            isOverbandsOn: configuration.isOverbandsOn,
+            isDrawBendsOn: configuration.isDrawBendsOn,
+            isBlowBendsOn: configuration.isBlowBendsOn
         )
     }
 
@@ -123,7 +123,7 @@ struct MelodyEditScreenView: View {
                     }
                     .presentationDetents([.medium])
                 case .layout:
-                    HarmonicaLayoutConfigurationView()
+                    HarmonicaLayoutConfigurationView(configuration: _viewModel.configuration)
                         .presentationDetents([.fraction(0.6)])
             }
         }

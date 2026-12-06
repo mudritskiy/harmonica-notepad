@@ -10,11 +10,20 @@ import MusicTheory
 
 final class FakePlayerService: PlayerService {
     let playerEvents = EventEmitter<PlayerEvent>()
-    var isPlayingMelody = false
-    var isPlayingMelodyStream: AsyncStream<Bool> { AsyncStream { _ in } }
+    var isPlayingMelody = false {
+        didSet { _isPlayingMelodyContinuation?.yield(isPlayingMelody) }
+    }
+
+    var isPlayingMelodyStream: AsyncStream<Bool> {
+        AsyncStream { continuation in
+            _isPlayingMelodyContinuation = continuation
+        }
+    }
+
     private(set) var playedNotes: [MelodyNote] = []
     private(set) var playedMelodies: [[MelodyNote]] = []
     private(set) var stopCallCount = 0
+    private var _isPlayingMelodyContinuation: AsyncStream<Bool>.Continuation?
 
     func playNote(_ note: MelodyNote, with tempo: Tempo) async {
         playedNotes.append(note)

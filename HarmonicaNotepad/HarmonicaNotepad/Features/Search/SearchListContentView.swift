@@ -10,11 +10,14 @@ import SwiftUI
 
 struct SearchListContentView: View {
     // MARK: - Properties
-    @Environment(\.currentRouter) private var _router: (any AppRouter)?
     @Query private var _songs: [HarmonicaSong]
 
+    private let _router: SearchListRouter
+
     // MARK: - Init
-    init(searchText: String) {
+    init(searchText: String, router: SearchListRouter) {
+        _router = router
+
         let predicate = #Predicate<HarmonicaSong> { song in
             searchText.isEmpty ||
                 song.title.localizedStandardContains(searchText) ||
@@ -49,7 +52,7 @@ struct SearchListContentView: View {
 
     private func _songButton(song: HarmonicaSong) -> some View {
         Button {
-            _router?.navigate(to: SearchListRoute.showSong(song))
+            _router.navigate(to: SearchListRoute.showSong(song))
         } label: {
             SongListCardView(song: song)
                 .padding(.horizontal, 16)

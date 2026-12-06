@@ -51,20 +51,20 @@ custom_rules:
     regex: '(?<![A-Z])ID(?![A-Za-z])'
     match_kinds: identifier
     message: "Use 'Id' instead of 'ID'"
-    severity: warning
+    severity: error
   implicit_member_init_syntax:
     name: "Implicit Member Init"
     regex: '(?<!\w)\.init\('
     message: "Use TypeName() instead of .init()"
-    severity: warning
+    severity: error
   private_underscore_prefix:
     name: "Private Underscore Prefix"
     regex: '\b(private|fileprivate)\s+(static\s+|lazy\s+|weak\s+|unowned\s+)*(let|var|func)\s+[a-zA-Z]'
     excluded_match_kinds: [comment, doccomment, string]
     message: "Private members are prefixed with _"
-    severity: warning
+    severity: error
   no_blank_line_after_mark:
     name: "No Blank Line After MARK"
     regex: '// MARK:[^\n]*\n[ \t]*\n'
     message: "No blank line directly after a // MARK: comment"
-    severity: warning
+    severity: error

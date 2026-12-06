@@ -2,8 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BackupRestoreView: View {
+    // MARK: - Properties
     @State private var _viewModel: BackupRestoreViewModel
-    @Environment(AppNavigationModel.self) private var _appNavigation
     @State private var _isSaveBackupDialogPresented = false
     @State private var _isRestoreFilePickerPresented = false
 
@@ -11,6 +11,7 @@ struct BackupRestoreView: View {
         _viewModel.exportFileURL.map(ExportableBackupFile.init)
     }
 
+    // MARK: - Init
     init(viewModel: BackupRestoreViewModel) {
         __viewModel = State(initialValue: viewModel)
     }
@@ -22,12 +23,11 @@ struct BackupRestoreView: View {
         }
         .navigationTitle("Backup & Restore")
         .onAppear {
-            _viewModel.onRestoreCompleted = _resetNavigationAfterRestore
             _viewModel.prepareExportFile()
-            _loadIncomingBackupFile()
+            _viewModel.loadIncomingBackupFile()
         }
-        .onChange(of: _appNavigation.incomingBackupFileURL) {
-            _loadIncomingBackupFile()
+        .onChange(of: _viewModel.incomingBackupFileURL) {
+            _viewModel.loadIncomingBackupFile()
         }
         .fileExporter(
             isPresented: $_isSaveBackupDialogPresented,
@@ -84,19 +84,5 @@ struct BackupRestoreView: View {
             case .failure(let error):
                 _viewModel.reportFileOperationFailure(error)
         }
-    }
-
-    private func _loadIncomingBackupFile() {
-        guard let fileURL = _appNavigation.incomingBackupFileURL else { return }
-        _appNavigation.incomingBackupFileURL = nil
-        _viewModel.loadBackupForRestore(from: fileURL)
-    }
-
-    private func _resetNavigationAfterRestore() {
-        _appNavigation.mainRouter.popToRoot()
-        _appNavigation.songsLists.popToRoot()
-        _appNavigation.favoriteRouter.popToRoot()
-        _appNavigation.searchList.popToRoot()
-        _appNavigation.selectedTab = .songs
     }
 }

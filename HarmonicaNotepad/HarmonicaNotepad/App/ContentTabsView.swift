@@ -11,7 +11,6 @@ import SwiftUI
 struct ContentTabsView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: ContentTabsViewModel
-    @Environment(AppNavigationModel.self) private var _appNavigation
 
     private let _allTabs: [ContentTab] = [.songs, .lists, .favorites, .search]
 
@@ -23,7 +22,7 @@ struct ContentTabsView: View {
     }
 
     var body: some View {
-        @Bindable var appNavigation = _appNavigation
+        @Bindable var appNavigation = _viewModel.appNavigation
 
         TabView(selection: $appNavigation.selectedTab) {
             ForEach(_allTabs, id: \.self) { tab in
@@ -37,7 +36,6 @@ struct ContentTabsView: View {
             }
         }
         .fontDesign(.rounded)
-        .environment(\.currentTab, $appNavigation.selectedTab)
         .modelContainer(_viewModel.container)
         .onOpenURL(perform: _openIncomingBackupFile)
     }
@@ -56,12 +54,12 @@ struct ContentTabsView: View {
     private func _songsTabView(router: MainRouter) -> some View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
-            SongListView(viewModel: _viewModel.songListViewModel)
-                .navigationDestination(for: SongListRoute.self, destination: _songListDestinationView)
+            SongListView(viewModel: _viewModel.songListViewModel, router: router)
+                .navigationDestination(for: SongListRoute.self) { route in
+                    _songListDestinationView(route: route, router: router)
+                }
                 .modifier(SongScreenDestinations())
         }
-        .environment(router)
-        .environment(\.currentRouter, router)
     }
 
     private func _listsTabView(router: SongsListsRouter) -> some View {
@@ -69,7 +67,6 @@ struct ContentTabsView: View {
         return NavigationStack(path: $router.path) {
             SongsListsView(songsListDetailsAssembly: _viewModel.songsListDetailsAssembly)
         }
-        .environment(router)
     }
 
     private func _favoritesTabView(router: FavoritesRouter) -> some View {
@@ -77,23 +74,21 @@ struct ContentTabsView: View {
         return NavigationStack(path: $router.path) {
             NoteView()
         }
-        .environment(router)
     }
 
     private func _searchTabView(router: SearchListRouter) -> some View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
-            SearchListView()
-                .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly))
+            SearchListView(router: router)
+                .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly, router: router))
         }
-        .environment(\.currentRouter, router)
     }
 
     @ViewBuilder
-    private func _songListDestinationView(route: SongListRoute) -> some View {
+    private func _songListDestinationView(route: SongListRoute, router: MainRouter) -> some View {
         switch route {
             case .showSong(let song):
-                SongScreenView(viewModel: _viewModel.songScreenAssembly.makeViewModel(song: song))
+                SongScreenView(viewModel: _viewModel.songScreenAssembly.makeViewModel(song: song, router: router))
             case .settings:
                 SettingsView()
             case .backupRestore:
@@ -104,10 +99,11 @@ struct ContentTabsView: View {
     private func _openIncomingBackupFile(_ fileURL: URL) {
         guard fileURL.isFileURL else { return }
 
-        _appNavigation.incomingBackupFileURL = fileURL
-        _appNavigation.selectedTab = .songs
-        _appNavigation.mainRouter.popToRoot()
-        _appNavigation.mainRouter.navigate(to: SongListRoute.settings)
-        _appNavigation.mainRouter.navigate(to: SongListRoute.backupRestore)
+        let appNavigation = _viewModel.appNavigation
+        appNavigation.incomingBackupFileURL = fileURL
+        appNavigation.selectedTab = .songs
+        appNavigation.mainRouter.popToRoot()
+        appNavigation.mainRouter.navigate(to: SongListRoute.settings)
+        appNavigation.mainRouter.navigate(to: SongListRoute.backupRestore)
     }
 }

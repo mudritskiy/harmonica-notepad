@@ -9,21 +9,28 @@ final class BackupRestoreViewModel {
     // MARK: - Dependencies
     private let _backupService: BackupService
     private let _modelContext: ModelContext
+    private let _appNavigation: AppNavigationModel
 
     // MARK: - Properties
     var exportFileURL: URL?
     private(set) var exportFileName = Constants.Backup.fileNamePrefix
-    var onRestoreCompleted: Action?
     var showAlert = false
     private(set) var alertInfo: AlertInfo = .empty
     var showRestoreConfirmation = false
     private(set) var restoreConfirmation: AlertInfo = .empty
+    var incomingBackupFileURL: URL? { _appNavigation.incomingBackupFileURL }
+
     private var _pendingRestorePayload: BackupPayload?
 
     // MARK: - Init
-    init(backupService: BackupService, modelContext: ModelContext) {
+    init(
+        backupService: BackupService,
+        modelContext: ModelContext,
+        appNavigation: AppNavigationModel
+    ) {
         _backupService = backupService
         _modelContext = modelContext
+        _appNavigation = appNavigation
     }
 
     // MARK: - Actions
@@ -59,24 +66,41 @@ final class BackupRestoreViewModel {
         }
     }
 
+    func loadIncomingBackupFile() {
+        guard let fileURL = _appNavigation.incomingBackupFileURL else { return }
+
+        _appNavigation.incomingBackupFileURL = nil
+        loadBackupForRestore(from: fileURL)
+    }
+
     func reportFileOperationFailure(_ error: Error) {
         let isUserCancellation = (error as? CocoaError)?.code == .userCancelled
         guard !isUserCancellation else { return }
+
         _showError(error)
     }
 
     // MARK: - Private
     private func _restorePendingBackup() {
         guard let pendingPayload = _pendingRestorePayload else { return }
+
         _pendingRestorePayload = nil
 
         do {
             try _backupService.restore(pendingPayload, into: _modelContext)
             prepareExportFile()
-            onRestoreCompleted?()
+            _resetNavigation()
         } catch {
             _showError(error)
         }
+    }
+
+    private func _resetNavigation() {
+        _appNavigation.mainRouter.popToRoot()
+        _appNavigation.songsLists.popToRoot()
+        _appNavigation.favoriteRouter.popToRoot()
+        _appNavigation.searchList.popToRoot()
+        _appNavigation.selectedTab = .songs
     }
 
     private func _writeExportFile(data: Data, fileName: String) throws -> URL {

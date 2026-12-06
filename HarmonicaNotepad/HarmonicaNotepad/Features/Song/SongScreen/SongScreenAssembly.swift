@@ -16,7 +16,7 @@ struct SongScreenAssembly {
         _dependencies = dependencies
     }
 
-    func makeViewModel(song: HarmonicaSong?) -> SongScreenViewModel {
+    func makeViewModel(song: HarmonicaSong?, router: any AppRouter) -> SongScreenViewModel {
         SongScreenViewModel(
             song: song,
             modelContext: _dependencies.modelContainer.mainContext,
@@ -24,7 +24,8 @@ struct SongScreenAssembly {
             melodyService: _dependencies.melodyService,
             listsService: _dependencies.songsListsService,
             melodyEditScreenAssembly: MelodyEditScreenAssembly(dependencies: _dependencies),
-            songEditScreenAssembly: SongEditScreenAssembly()
+            songEditScreenAssembly: SongEditScreenAssembly(),
+            router: router
         )
     }
 }

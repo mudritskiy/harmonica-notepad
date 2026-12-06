@@ -13,6 +13,7 @@ import Testing
 @Suite("BackupRestoreViewModel")
 struct BackupRestoreViewModelTests {
     private let _container = Preview().container
+    private let _appNavigation = AppNavigationModel()
 
     @Test("prepareExportFile writes the backup file and names it with the prefix")
     func prepareExportFile() throws {
@@ -39,19 +40,35 @@ struct BackupRestoreViewModelTests {
         try? FileManager.default.removeItem(at: fileURL)
     }
 
-    @Test("Replace Everything restores the payload and reports completion")
+    @Test("an incoming backup file is consumed and asks for confirmation")
+    func loadIncomingBackupFile() throws {
+        let (viewModel, _) = try _makeViewModelWithPayload()
+        let fileURL = try _makeTempFile()
+        _appNavigation.incomingBackupFileURL = fileURL
+
+        viewModel.loadIncomingBackupFile()
+
+        #expect(_appNavigation.incomingBackupFileURL == nil)
+        #expect(viewModel.showRestoreConfirmation)
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
+    @Test("Replace Everything restores the payload and resets the navigation")
     func replaceEverything() throws {
         let (viewModel, service) = try _makeViewModelWithPayload()
         let fileURL = try _makeTempFile()
-        var completionCount = 0
-        viewModel.onRestoreCompleted = { completionCount += 1 }
+        _pushNavigation()
         viewModel.loadBackupForRestore(from: fileURL)
 
         let replace = try #require(viewModel.restoreConfirmation.buttons.first { $0.title == "Replace Everything" })
         replace.action()
 
         #expect(service.restoredPayloads.count == 1)
-        #expect(completionCount == 1)
+        #expect(_appNavigation.mainRouter.path.isEmpty)
+        #expect(_appNavigation.songsLists.path.isEmpty)
+        #expect(_appNavigation.searchList.path.isEmpty)
+        #expect(_appNavigation.favoriteRouter.path.isEmpty)
+        #expect(_appNavigation.selectedTab == .songs)
         try? FileManager.default.removeItem(at: fileURL)
         if let exportFileURL = viewModel.exportFileURL {
             try? FileManager.default.removeItem(at: exportFileURL)
@@ -62,8 +79,7 @@ struct BackupRestoreViewModelTests {
     func cancel() throws {
         let (viewModel, service) = try _makeViewModelWithPayload()
         let fileURL = try _makeTempFile()
-        var completionCount = 0
-        viewModel.onRestoreCompleted = { completionCount += 1 }
+        _pushNavigation()
         viewModel.loadBackupForRestore(from: fileURL)
 
         let cancel = try #require(viewModel.restoreConfirmation.buttons.first { $0.title == "Cancel" })
@@ -72,7 +88,11 @@ struct BackupRestoreViewModelTests {
         replace.action()
 
         #expect(service.restoredPayloads.isEmpty)
-        #expect(completionCount == 0)
+        #expect(_appNavigation.mainRouter.path.count == 1)
+        #expect(_appNavigation.songsLists.path.count == 1)
+        #expect(_appNavigation.searchList.path.count == 1)
+        #expect(_appNavigation.favoriteRouter.path.count == 1)
+        #expect(_appNavigation.selectedTab == .search)
         try? FileManager.default.removeItem(at: fileURL)
     }
 
@@ -103,7 +123,11 @@ struct BackupRestoreViewModelTests {
     // MARK: - Private
     private func _makeViewModel() -> (viewModel: BackupRestoreViewModel, service: FakeBackupService) {
         let service = FakeBackupService()
-        let viewModel = BackupRestoreViewModel(backupService: service, modelContext: _container.mainContext)
+        let viewModel = BackupRestoreViewModel(
+            backupService: service,
+            modelContext: _container.mainContext,
+            appNavigation: _appNavigation
+        )
         return (viewModel, service)
     }
 
@@ -114,6 +138,15 @@ struct BackupRestoreViewModelTests {
         try context.save()
         service.payloadToDecode = try BackupServiceImpl().makeBackupPayload(from: context)
         return (viewModel, service)
+    }
+
+    private func _pushNavigation() {
+        let searchRoute = SearchListRoute.showSong(Preview().sampleSong())
+        _appNavigation.mainRouter.navigate(to: SongListRoute.settings)
+        _appNavigation.songsLists.navigate(to: 1)
+        _appNavigation.searchList.navigate(to: searchRoute)
+        _appNavigation.favoriteRouter.navigate(to: 1)
+        _appNavigation.selectedTab = .search
     }
 
     private func _makeTempFile() throws -> URL {

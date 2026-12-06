@@ -13,6 +13,8 @@ struct AppDependencies {
     let melodyService: MelodyService
     let songsListsService: SongsListsService
     let backupService: BackupService
+    let appNavigation: AppNavigationModel
+    let layoutConfiguration: HarmonicaLayoutConfiguration
 
     /// Dependencies for the running app.
     ///
@@ -27,7 +29,9 @@ struct AppDependencies {
             playerService: PlayerServiceImpl(),
             melodyService: MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()),
             songsListsService: SongsListsServiceImpl(),
-            backupService: BackupServiceImpl()
+            backupService: BackupServiceImpl(),
+            appNavigation: AppNavigationModel(),
+            layoutConfiguration: HarmonicaLayoutConfiguration()
         )
     }
 
@@ -45,7 +49,9 @@ struct AppDependencies {
             playerService: PlayerServiceImpl(),
             melodyService: MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()),
             songsListsService: SongsListsServiceImpl(),
-            backupService: BackupServiceImpl()
+            backupService: BackupServiceImpl(),
+            appNavigation: AppNavigationModel(),
+            layoutConfiguration: HarmonicaLayoutConfiguration()
         )
     }
 }

@@ -19,7 +19,8 @@ struct BackupRestoreAssembly {
     func makeViewModel() -> BackupRestoreViewModel {
         BackupRestoreViewModel(
             backupService: _dependencies.backupService,
-            modelContext: _dependencies.modelContainer.mainContext
+            modelContext: _dependencies.modelContainer.mainContext,
+            appNavigation: _dependencies.appNavigation
         )
     }
 }

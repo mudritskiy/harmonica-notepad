@@ -15,7 +15,6 @@ struct SongScreenView: View {
     }
 
     // MARK: - Properties
-    @Environment(\.currentRouter) private var _router: (any AppRouter)?
     @Environment(\.dismiss) private var _dismiss
 
     @State private var _modalRoute: ModalRoute?
@@ -55,6 +54,9 @@ struct SongScreenView: View {
                 guard !_isListSelectionPresented else { return }
 
                 _viewModel.fetchLists()
+            }
+            .task {
+                await _viewModel.observePlayingState()
             }
     }
 
@@ -130,16 +132,9 @@ struct SongScreenView: View {
                 _viewModel.onPlayTap()
             },
             onEditTap: {
-                _showMelodyEdit()
+                _viewModel.showMelodyEdit()
             }
         )
-    }
-
-    private func _showMelodyEdit() {
-        guard let router = _router else { return }
-
-        let melodyEditScreenViewModel = _viewModel.makeMelodyEditScreenViewModel()
-        router.navigate(to: SongScreenRoute.editMelody(melodyEditScreenViewModel))
     }
 
     private func _contentView() -> some View {

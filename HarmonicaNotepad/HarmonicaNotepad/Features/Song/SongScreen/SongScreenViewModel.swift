@@ -21,6 +21,7 @@ final class SongScreenViewModel {
     private let _listsService: SongsListsService
     private let _melodyEditScreenAssembly: MelodyEditScreenAssembly
     private let _songEditScreenAssembly: SongEditScreenAssembly
+    private let _router: any AppRouter
 
     // MARK: - Properties
     var song: HarmonicaSong
@@ -56,7 +57,6 @@ final class SongScreenViewModel {
     private(set) var alertInfo: AlertInfo = .empty
     @ObservationIgnored private(set) var hasUnsavedChanges = false
 
-    private var _isPlayingMelodyTask: Task<Void, Never>?
     @ObservationIgnored private var _hasStartedPlayback = false
 
     // MARK: - Init
@@ -67,33 +67,35 @@ final class SongScreenViewModel {
         melodyService: MelodyService,
         listsService: SongsListsService,
         melodyEditScreenAssembly: MelodyEditScreenAssembly,
-        songEditScreenAssembly: SongEditScreenAssembly
+        songEditScreenAssembly: SongEditScreenAssembly,
+        router: any AppRouter
     ) {
         _modelContext = modelContext
         _playerService = playerService
         _listsService = listsService
         _melodyEditScreenAssembly = melodyEditScreenAssembly
         _songEditScreenAssembly = songEditScreenAssembly
+        _router = router
 
         let song = song ?? .new()
         self.song = song
         notes = song.melody.notes
         melodyRows = melodyService.breakInRows(notes: song.melody.notes)
-
-        _isPlayingMelodyTask = Task { [weak self] in
-            guard let isPlayingMelodyStream = self?._playerService.isPlayingMelodyStream else { return }
-
-            for await isPlaying in isPlayingMelodyStream {
-                self?._updatePlayingState(isPlaying)
-            }
-        }
     }
 
     isolated deinit {
-        _isPlayingMelodyTask?.cancel()
         guard _hasStartedPlayback else { return }
 
         _playerService.stopPlayingMelody()
+    }
+
+    func observePlayingState() async {
+        let isPlayingMelodyStream = _playerService.isPlayingMelodyStream
+        _updatePlayingState(_playerService.isPlayingMelody)
+
+        for await isPlaying in isPlayingMelodyStream {
+            _updatePlayingState(isPlaying)
+        }
     }
 
     func playerEventStream() -> AsyncStream<PlayerEvent> {
@@ -104,6 +106,11 @@ final class SongScreenViewModel {
         _melodyEditScreenAssembly.makeViewModel(melody: song.melody.value) { [weak self] melody in
             self?.song.melody = MelodyWrapper(melody)
         }
+    }
+
+    func showMelodyEdit() {
+        let melodyEditScreenViewModel = makeMelodyEditScreenViewModel()
+        _router.navigate(to: SongScreenRoute.editMelody(melodyEditScreenViewModel))
     }
 
     func makeSongEditScreenViewModel() -> SongEditScreenViewModel {

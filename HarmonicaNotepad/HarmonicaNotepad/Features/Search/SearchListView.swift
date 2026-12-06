@@ -11,8 +11,15 @@ struct SearchListView: View {
     // MARK: - Properties
     @State private var _searchText = String.empty
 
+    private let _router: SearchListRouter
+
+    // MARK: - Init
+    init(router: SearchListRouter) {
+        _router = router
+    }
+
     var body: some View {
-        SearchListContentView(searchText: _searchText)
+        SearchListContentView(searchText: _searchText, router: _router)
             .background(Theme.colors.background.primary.color)
             .searchable(
                 text: $_searchText,

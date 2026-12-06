@@ -11,11 +11,12 @@ import SwiftUI
 struct SongListView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: SongListViewModel
-    @Environment(MainRouter.self) private var _router
+    private let _router: MainRouter
 
     // MARK: - Init
-    init(viewModel: SongListViewModel) {
+    init(viewModel: SongListViewModel, router: MainRouter) {
         _viewModel = viewModel
+        _router = router
     }
 
     var body: some View {
@@ -28,7 +29,6 @@ struct SongListView: View {
         .toolbar {
             _toolbarContent()
         }
-        .environment(_router)
     }
 
     // MARK: - Private

@@ -23,7 +23,7 @@ struct MelodyEditScreenAssembly {
             playerService: _dependencies.playerService,
             melodyService: _dependencies.melodyService,
             pasteboard: .general,
-            configuration: HarmonicaLayoutConfiguration()
+            configuration: _dependencies.layoutConfiguration
         )
     }
 }

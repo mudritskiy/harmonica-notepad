@@ -195,6 +195,16 @@ struct SongScreenViewModelTests {
         #expect(player.stopCallCount == 1)
     }
 
+    @Test("show melody edit pushes the melody editor on the injected router")
+    func showMelodyEditPushesEditor() {
+        let router = SearchListRouter()
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 3), router: router).viewModel
+
+        viewModel.showMelodyEdit()
+
+        #expect(router.path.count == 1)
+    }
+
     @Test("adding and removing the song updates the lists with the song immediately")
     func addAndRemoveSongUpdatesListsImmediately() {
         let context = _container.mainContext
@@ -236,6 +246,45 @@ struct SongScreenViewModelTests {
         #expect(player.isPlayingMelody)
     }
 
+    @Test("a song screen view model made and released later does not take playback updates from the shown one")
+    func discardedViewModelKeepsPlaybackUpdates() async throws {
+        let player = FakePlayerService()
+        let shownViewModel = _makeViewModel(song: _makeSong(noteCount: 3), player: player).viewModel
+        let observation = Task { await shownViewModel.observePlayingState() }
+        defer { observation.cancel() }
+        try await Task.sleep(for: .milliseconds(50))
+        shownViewModel.onPlayTap()
+        try await TestWaiting.until { shownViewModel.isPlayingMelody }
+        try #require(shownViewModel.isPlayingMelody)
+
+        let discardedViewModel = _makeViewModel(song: _makeSong(noteCount: 3), player: player).viewModel
+        try await Task.sleep(for: .milliseconds(50))
+        withExtendedLifetime(discardedViewModel) {}
+        player.stopPlayingMelody()
+        try await TestWaiting.until { !shownViewModel.isPlayingMelody }
+
+        #expect(!shownViewModel.isPlayingMelody)
+    }
+
+    @Test("observing the playing state starts from the player's current state")
+    func observationStartsFromCurrentState() async throws {
+        let player = FakePlayerService()
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 3), player: player).viewModel
+        let firstObservation = Task { await viewModel.observePlayingState() }
+        try await Task.sleep(for: .milliseconds(50))
+        viewModel.onPlayTap()
+        try await TestWaiting.until { viewModel.isPlayingMelody }
+        try #require(viewModel.isPlayingMelody)
+        firstObservation.cancel()
+
+        player.stopPlayingMelody()
+        let secondObservation = Task { await viewModel.observePlayingState() }
+        defer { secondObservation.cancel() }
+        try await TestWaiting.until { !viewModel.isPlayingMelody }
+
+        #expect(!viewModel.isPlayingMelody)
+    }
+
     // MARK: - Private
     private func _makeSong(noteCount: Int) -> HarmonicaSong {
         let note = HarmonicaLayout(key: .default).notes[0]
@@ -249,7 +298,8 @@ struct SongScreenViewModelTests {
 
     private func _makeViewModel(
         song: HarmonicaSong,
-        player: FakePlayerService = FakePlayerService()
+        player: FakePlayerService = FakePlayerService(),
+        router: any AppRouter = MainRouter()
     ) -> (viewModel: SongScreenViewModel, player: FakePlayerService) {
         let melodyService = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl())
         let listsService = SongsListsServiceImpl()
@@ -258,7 +308,9 @@ struct SongScreenViewModelTests {
             playerService: player,
             melodyService: melodyService,
             songsListsService: listsService,
-            backupService: BackupServiceImpl()
+            backupService: BackupServiceImpl(),
+            appNavigation: AppNavigationModel(),
+            layoutConfiguration: HarmonicaLayoutConfiguration()
         )
         let viewModel = SongScreenViewModel(
             song: song,
@@ -267,7 +319,8 @@ struct SongScreenViewModelTests {
             melodyService: melodyService,
             listsService: listsService,
             melodyEditScreenAssembly: MelodyEditScreenAssembly(dependencies: dependencies),
-            songEditScreenAssembly: SongEditScreenAssembly()
+            songEditScreenAssembly: SongEditScreenAssembly(),
+            router: router
         )
         return (viewModel, player)
     }

@@ -8,7 +8,13 @@
 import SwiftUI
 
 struct HarmonicaLayoutConfigurationView: View {
-    @Environment(HarmonicaLayoutConfiguration.self) private var _configuration: HarmonicaLayoutConfiguration
+    // MARK: - Properties
+    @Bindable private var _configuration: HarmonicaLayoutConfiguration
+
+    // MARK: - Init
+    init(configuration: HarmonicaLayoutConfiguration) {
+        _configuration = configuration
+    }
 
     var body: some View {
         NavigationStack {
@@ -50,19 +56,18 @@ struct HarmonicaLayoutConfigurationView: View {
     }
 
     private func _techniquesSection() -> some View {
-        let bindableConfiguration = Bindable(_configuration)
-        return Section {
+        Section {
             CheckboxView(
                 title: "Overbands",
-                isChecked: bindableConfiguration.isOverbandsOn
+                isChecked: $_configuration.isOverbandsOn
             )
             CheckboxView(
                 title: "Blow bends",
-                isChecked: bindableConfiguration.isBlowBendsOn
+                isChecked: $_configuration.isBlowBendsOn
             )
             CheckboxView(
                 title: "Draw bends",
-                isChecked: bindableConfiguration.isDrawBendsOn
+                isChecked: $_configuration.isDrawBendsOn
             )
         } header: {
             _sectionHeader("Techniques")
