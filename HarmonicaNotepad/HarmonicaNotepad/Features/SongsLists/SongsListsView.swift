@@ -8,76 +8,87 @@
 import SwiftData
 import SwiftUI
 
-enum SongsListsSortOption: String, CaseIterable, Identifiable {
-    case name = "Name"
-    case count = "Song Count"
-    case lastAdded = "Last Added"
-
-    var id: Self { self }
-}
-
 struct SongsListsView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \SongsList.name) private var songsLists: [SongsList]
+    // MARK: - Dependencies
+    private let _songsListDetailsAssembly: SongsListDetailsAssembly
 
-    @State private var sortOption: SongsListsSortOption = .name
+    // MARK: - Properties
+    @Query(sort: \SongsList.name) private var _songsLists: [SongsList]
+    @State private var _sortOption: SongsListsSortOption = .name
 
-    var sortedLists: [SongsList] {
-        switch sortOption {
+    private var _sortedLists: [SongsList] {
+        switch _sortOption {
             case .name:
-                songsLists.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                _songsLists.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             case .count:
-                songsLists.sorted { $0.songsData.count > $1.songsData.count }
+                _songsLists.sorted { $0.songsData.count > $1.songsData.count }
             case .lastAdded:
-                songsLists.sorted {
-                    let date1 = $0.songsData.max(by: { $0.addedDate < $1.addedDate })?.addedDate ?? $0.createdDate
-                    let date2 = $1.songsData.max(by: { $0.addedDate < $1.addedDate })?.addedDate ?? $1.createdDate
-                    return date1 > date2
-                }
+                _songsLists.sorted { $0.lastAddedDate > $1.lastAddedDate }
         }
+    }
+
+    // MARK: - Init
+    init(songsListDetailsAssembly: SongsListDetailsAssembly) {
+        _songsListDetailsAssembly = songsListDetailsAssembly
     }
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(sortedLists) { list in
-                    NavigationLink(
-                        destination: SongListDetailedView(songsListId: list.id)
-                    ) {
-                        SongsListRowView(songsList: list)
-                    }
-                    .listRowBackground(list.isDefault ? Color.blue.opacity(0.1) : Color.clear)
+            _listView()
+                .navigationTitle("My Harmonica Lists")
+                .toolbar {
+                    _toolbarContent()
                 }
-            }
-            .navigationTitle("My Harmonica Lists")
-            .toolbar {
-                ToolbarItemGroup(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: SongsListDetailsView()) {
-                        Image(systemName: "plus")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                    }
+        }
+    }
 
-//                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        ForEach(SongsListsSortOption.allCases) { option in
-                            Button {
-                                withAnimation {
-                                    sortOption = option
-                                }
-                            } label: {
-                                Label(option.rawValue, systemImage: sortIcon(for: option))
-                            }
-                        }
-                    } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
-                    }
+    // MARK: - Private
+    private func _listView() -> some View {
+        List {
+            ForEach(_sortedLists) { list in
+                NavigationLink(
+                    destination: SongListDetailedView(songsListId: list.id)
+                ) {
+                    SongsListRowView(songsList: list)
                 }
+                .listRowBackground(list.isDefault ? Color.blue.opacity(0.1) : Color.clear)
             }
         }
     }
 
-    private func sortIcon(for option: SongsListsSortOption) -> String {
-        sortOption == option ? "checkmark" : ""
+    private func _toolbarContent() -> some ToolbarContent {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
+            _addListLink()
+            _sortMenu()
+        }
+    }
+
+    private func _addListLink() -> some View {
+        let viewModel = _songsListDetailsAssembly.makeViewModel(songsList: nil)
+        return NavigationLink(destination: SongsListDetailsView(viewModel: viewModel)) {
+            Image(systemName: "plus")
+                .font(.title2)
+                .fontWeight(.semibold)
+        }
+    }
+
+    private func _sortMenu() -> some View {
+        Menu {
+            ForEach(SongsListsSortOption.allCases) { option in
+                Button {
+                    withAnimation {
+                        _sortOption = option
+                    }
+                } label: {
+                    Label(option.rawValue, systemImage: _sortIconName(for: option))
+                }
+            }
+        } label: {
+            Label("Sort", systemImage: "arrow.up.arrow.down")
+        }
+    }
+
+    private func _sortIconName(for option: SongsListsSortOption) -> String {
+        _sortOption == option ? "checkmark" : .empty
     }
 }

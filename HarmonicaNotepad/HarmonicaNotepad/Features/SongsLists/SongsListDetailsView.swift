@@ -5,159 +5,105 @@
 //  Created by Volodymyr Mudrik on 30.11.2025.
 //
 
-import SwiftData
 import SwiftUI
 
 struct SongsListDetailsView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    // MARK: - Properties
+    @State private var _viewModel: SongsListDetailsViewModel
+    @Environment(\.dismiss) private var _dismiss
 
-    // For editing existing list
-    @Bindable var songsList: SongsList
-    let isNewSongsList: Bool
-
-    // For creating new list
-//    init(songsList: SongsList? = nil) {
-//        self.songsList = songsList
-//    }
-
-    init(songsList: SongsList) {
-        self.songsList = songsList
-        isNewSongsList = false
+    // MARK: - Init
+    init(viewModel: SongsListDetailsViewModel) {
+        __viewModel = State(initialValue: viewModel)
     }
-
-    init() {
-        self.songsList = SongsList(name: .empty) // creating new one
-        isNewSongsList = true
-    }
-
-    // Local state – only committed on Apply
-    @State private var name = ""
-    @State private var color = Color(hex: "FF5733")
-    @State private var comment = ""
-    @State private var isDefault = false
-
-    private var isEditing: Bool { !songsList.name.isEmpty }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("List Name") {
-                    TextField("e.g. Blues Classics, Fast Songs", text: $name)
-                        .font(.title3)
-                        .bold()
+            _formView()
+                .navigationTitle(_viewModel.isEditing ? "Edit List" : "New List")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    _toolbarContent()
                 }
+        }
+    }
 
-                Section("Color") {
-                    HStack {
-                        ColorPicker("Pick color", selection: $color, supportsOpacity: false)
-                            .labelsHidden()
+    // MARK: - Private
+    private func _formView() -> some View {
+        Form {
+            _nameSection()
+            _colorSection()
+            _commentSection()
 
-                        Spacer()
-
-                        Circle()
-                            .fill(color)
-                            .frame(width: 44, height: 44)
-                            .overlay(
-                                Circle()
-                                    .stroke(isDefault ? Color.blue : Color.clear, lineWidth: 3)
-                            )
-                            .shadow(radius: 2)
-                    }
-                }
-
-                Section("Comment") {
-                    TextField("Optional note", text: $comment, axis: .vertical)
-                        .lineLimit(3...6)
-                }
-
-                Section {
-                    Toggle("Set as default list", isOn: $isDefault)
-                }
-            }
-            .navigationTitle(isEditing ? "Edit List" : "New List")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // Close button (cross)
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.title2)
-                            .fontWeight(.medium)
-                    }
-                    .tint(.primary)
-                }
-
-                // Apply button (checkmark)
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        saveAndDismiss()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                    }
-                    .tint(name.isEmpty ? .secondary : .primary)
-                    .disabled(name.isEmpty)
-                }
-            }
-            .onAppear {
-                if !isNewSongsList {
-                    name = songsList.name
-                    color = Color(hex: songsList.color)
-                    comment = songsList.comment
-                    isDefault = songsList.isDefault
-                }
+            Section {
+                Toggle("Set as default list", isOn: $_viewModel.isDefault)
             }
         }
     }
 
-    private func saveAndDismiss() {
-        let finalColorHex = color.hex
-
-//        if !isNewSongsList {
-        // Edit existing
-        songsList.name = name
-        songsList.color = finalColorHex
-        songsList.comment = comment
-
-        // Handle default list logic
-        if isDefault && !songsList.isDefault {
-            resetOtherDefaults(except: songsList.id)
+    private func _nameSection() -> some View {
+        Section("List Name") {
+            TextField("e.g. Blues Classics, Fast Songs", text: $_viewModel.name)
+                .font(.title3)
+                .bold()
         }
-        songsList.isDefault = isDefault
-
-//        } else {
-//            // Create new
-//            let newList = SongsList(
-//                name: name,
-//                color: finalColorHex,
-//                comment: comment,
-//                isDefault: isDefault
-//            )
-//
-//            if isDefault {
-//                resetOtherDefaults(except: newList.id)
-//            }
-        if isNewSongsList {
-            modelContext.insert(songsList)
-        }
-//        }
-
-        try? modelContext.save()
-        dismiss()
     }
 
-    private func resetOtherDefaults(except excludedId: SongsListId) {
-        let fetch = FetchDescriptor<SongsList>(
-            predicate: #Predicate { $0.id != excludedId && $0.isDefault }
-        )
-        if let others = try? modelContext.fetch(fetch) {
-            for other in others {
-                other.isDefault = false
+    private func _colorSection() -> some View {
+        Section("Color") {
+            _colorPickerView()
+        }
+    }
+
+    private func _colorPickerView() -> some View {
+        HStack {
+            ColorPicker("Pick color", selection: $_viewModel.color, supportsOpacity: false)
+                .labelsHidden()
+
+            Spacer()
+
+            Circle()
+                .fill(_viewModel.color)
+                .frame(width: 44, height: 44)
+                .overlay(
+                    Circle()
+                        .stroke(_viewModel.isDefault ? Color.blue : Color.clear, lineWidth: 3)
+                )
+                .shadow(radius: 2)
+        }
+    }
+
+    private func _commentSection() -> some View {
+        Section("Comment") {
+            TextField("Optional note", text: $_viewModel.comment, axis: .vertical)
+                .lineLimit(3...6)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private func _toolbarContent() -> some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button {
+                _dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.title2)
+                    .fontWeight(.medium)
             }
+            .tint(.primary)
+        }
+
+        ToolbarItem(placement: .confirmationAction) {
+            Button {
+                _viewModel.save()
+                _dismiss()
+            } label: {
+                Image(systemName: "checkmark")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+            }
+            .tint(_viewModel.name.isEmpty ? .secondary : .primary)
+            .disabled(_viewModel.name.isEmpty)
         }
     }
 }

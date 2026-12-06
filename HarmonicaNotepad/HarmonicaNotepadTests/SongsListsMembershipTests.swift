@@ -50,6 +50,40 @@ struct SongsListsMembershipTests {
         #expect(try context.fetch(FetchDescriptor<SongsListData>()).count == 1)
     }
 
+    @Test("adding a new list inserts and saves it")
+    func addingListSavesIt() throws {
+        let (context, _, lists) = try _makeFixture(listCount: 1)
+        let newList = SongsList(name: "Blues Classics")
+
+        _service.add(newList, in: context)
+
+        let descriptor = FetchDescriptor<SongsList>(sortBy: [SortDescriptor(\.name)])
+        let names = try context.fetch(descriptor).map(\.name)
+        #expect(names == ["Blues Classics", lists[0].name])
+        #expect(context.hasChanges == false)
+    }
+
+    @Test("saving changes persists an edited list")
+    func savingChangesPersistsEdit() throws {
+        let (context, _, lists) = try _makeFixture(listCount: 1)
+        lists[0].name = "Renamed"
+        #expect(context.hasChanges)
+
+        _service.saveChanges(in: context)
+
+        #expect(context.hasChanges == false)
+    }
+
+    @Test("resetting other defaults keeps only the excluded list as default")
+    func resetOtherDefaults() throws {
+        let (context, _, lists) = try _makeFixture(listCount: 3)
+        lists.forEach { $0.isDefault = true }
+
+        _service.resetOtherDefaults(except: lists[1].id, in: context)
+
+        #expect(lists.map(\.isDefault) == [false, true, false])
+    }
+
     // MARK: - Private
     private func _makeFixture(listCount: Int) throws -> (ModelContext, HarmonicaSong, [SongsList]) {
         let container = SwiftDataCoreServiceImpl(

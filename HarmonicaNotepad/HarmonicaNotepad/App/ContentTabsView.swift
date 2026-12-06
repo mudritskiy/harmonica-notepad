@@ -67,7 +67,7 @@ struct ContentTabsView: View {
     private func _listsTabView(router: SongsListsRouter) -> some View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
-            SongsListsView()
+            SongsListsView(songsListDetailsAssembly: _viewModel.songsListDetailsAssembly)
         }
         .environment(router)
     }
