@@ -17,7 +17,10 @@ struct RealBackupSnapshotTests {
         let backupService = BackupServiceImpl()
         let original = try backupService.decode(Data(contentsOf: URL(fileURLWithPath: path)))
 
-        let context = ModelContext(SwiftDataCoreServiceImpl.shared.previewContainer())
+        let context = ModelContext(SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer())
         try backupService.restore(original, into: context)
         let exported = try backupService.makeBackupPayload(from: context)
         let reDecoded = try backupService.decode(backupService.encode(exported))

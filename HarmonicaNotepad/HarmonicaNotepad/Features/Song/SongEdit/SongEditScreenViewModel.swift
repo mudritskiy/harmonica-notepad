@@ -16,8 +16,10 @@ final class SongEditScreenViewModel {
         case editMelody
     }
 
+    // MARK: - Dependencies
+    private let _modelContext: ModelContext
+
     // MARK: - Properties
-    var modelContext: ModelContext?
     var songId: SongId
     var melody: Melody
     var songProperties: HarmonicaSongProperties
@@ -25,7 +27,8 @@ final class SongEditScreenViewModel {
     @ObservationIgnored let songProperiesPublisher = PassthroughSubject<HarmonicaSongProperties, Never>()
 
     // MARK: - Init
-    init(song: HarmonicaSong? = nil) {
+    init(song: HarmonicaSong?, modelContext: ModelContext) {
+        _modelContext = modelContext
         if let song {
             self.songProperties = SongEditableProperties(with: song)
             self.songId = song.id

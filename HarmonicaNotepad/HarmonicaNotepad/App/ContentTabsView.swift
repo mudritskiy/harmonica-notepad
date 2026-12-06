@@ -42,11 +42,15 @@ struct ContentTabsView: View {
                                     .navigationDestination(for: SongListRoute.self) { route in
                                         switch route {
                                             case .showSong(let song):
-                                                SongScreenView(song: song)
+                                                SongScreenView(
+                                                    viewModel: _viewModel.songScreenAssembly.makeViewModel(song: song)
+                                                )
                                             case .settings:
                                                 SettingsView()
                                             case .backupRestore:
-                                                BackupRestoreView()
+                                                BackupRestoreView(
+                                                    viewModel: _viewModel.backupRestoreAssembly.makeViewModel()
+                                                )
                                         }
                                     }
                                     .modifier(SongScreenDestinations())
@@ -69,7 +73,7 @@ struct ContentTabsView: View {
                             @Bindable var router = appNavigation.searchList
                             NavigationStack(path: $router.path) {
                                 SearchListView()
-                                    .modifier(SearchTabDestinations())
+                                    .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly))
                             }
                             .environment(\.currentRouter, router)
                     }

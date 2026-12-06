@@ -20,7 +20,8 @@ struct NotePresentationTests {
         let singleDigitNotes = _cNotes.filter { $0.hole < 10 }
 
         for note in singleDigitNotes {
-            let parsed = MelodyServiceImpl().parseNotes(from: note.presentation, baseNotes: _cNotes)
+            let parsed = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl())
+                .parseNotes(from: note.presentation, baseNotes: _cNotes)
 
             #expect(parsed == [MelodyNote(note: note)], "\(note.presentation) did not round-trip")
         }

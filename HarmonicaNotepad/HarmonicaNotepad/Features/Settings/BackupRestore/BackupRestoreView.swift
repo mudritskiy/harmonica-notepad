@@ -2,14 +2,17 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BackupRestoreView: View {
-    @State private var _viewModel = BackupRestoreViewModel()
-    @Environment(\.modelContext) private var _modelContext
+    @State private var _viewModel: BackupRestoreViewModel
     @Environment(AppNavigationModel.self) private var _appNavigation
     @State private var _isSaveBackupDialogPresented = false
     @State private var _isRestoreFilePickerPresented = false
 
     private var _exportableBackupFile: ExportableBackupFile? {
         _viewModel.exportFileURL.map(ExportableBackupFile.init)
+    }
+
+    init(viewModel: BackupRestoreViewModel) {
+        __viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - Render
@@ -20,7 +23,6 @@ struct BackupRestoreView: View {
         }
         .navigationTitle("Backup & Restore")
         .onAppear {
-            _viewModel.modelContext = _modelContext
             _viewModel.onRestoreCompleted = _resetNavigationAfterRestore
             _viewModel.prepareExportFile()
             _loadIncomingBackupFile()

@@ -25,12 +25,6 @@ protocol MelodyService {
 struct MelodyServiceImpl: MelodyService {
     let melodyNotesParser: MelodyNotesParser
 
-    init(
-        melodyNotesParser: MelodyNotesParser = MelodyNotesParserImpl()
-    ) {
-        self.melodyNotesParser = melodyNotesParser
-    }
-
     #warning("remove old way to break melody on notes")
     func breakInRows(notes: [MelodyNote]) -> [[MelodyNote]] {
         var result: [[MelodyNote]] = [notes]

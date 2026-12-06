@@ -8,9 +8,11 @@
 import SwiftUI
 
 struct SearchTabDestinations: ViewModifier {
+    let songScreenAssembly: SongScreenAssembly
+
     func body(content: Content) -> some View {
         content
             .modifier(SongScreenDestinations())
-            .modifier(SearchListDestinations())
+            .modifier(SearchListDestinations(songScreenAssembly: songScreenAssembly))
     }
 }

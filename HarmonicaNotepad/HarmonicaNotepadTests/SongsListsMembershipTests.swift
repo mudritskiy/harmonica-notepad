@@ -52,7 +52,10 @@ struct SongsListsMembershipTests {
 
     // MARK: - Private
     private func _makeFixture(listCount: Int) throws -> (ModelContext, HarmonicaSong, [SongsList]) {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let song = HarmonicaSong.new()

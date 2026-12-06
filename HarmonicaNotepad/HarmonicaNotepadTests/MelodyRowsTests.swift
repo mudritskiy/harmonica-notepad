@@ -10,7 +10,7 @@ struct MelodyRowsTests {
     func rowsSplitAtLineBreaks() {
         let notes = _makeNotes([.normal, .silence, .newLine, .normal, .newLine, .normal])
 
-        let rows: [MelodyRow] = MelodyServiceImpl().breakInRows(notes: notes)
+        let rows: [MelodyRow] = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).breakInRows(notes: notes)
 
         #expect(rows.map { $0.items.map(\.indexInMelody) } == [[0, 1], [3], [5]])
         for item in rows.flatMap(\.items) {
@@ -22,7 +22,7 @@ struct MelodyRowsTests {
     func trailingLineBreak() {
         let notes = _makeNotes([.normal, .newLine, .normal, .newLine])
 
-        let rows: [MelodyRow] = MelodyServiceImpl().breakInRows(notes: notes)
+        let rows: [MelodyRow] = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).breakInRows(notes: notes)
 
         #expect(rows.map { $0.items.map(\.indexInMelody) } == [[0], [2]])
     }
@@ -31,14 +31,14 @@ struct MelodyRowsTests {
     func doubleLineBreak() {
         let notes = _makeNotes([.normal, .newLine, .newLine, .normal])
 
-        let rows: [MelodyRow] = MelodyServiceImpl().breakInRows(notes: notes)
+        let rows: [MelodyRow] = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).breakInRows(notes: notes)
 
         #expect(rows.map { $0.items.map(\.indexInMelody) } == [[0], [], [3]])
     }
 
     @Test("a melody without notes has no rows")
     func emptyMelody() {
-        let rows: [MelodyRow] = MelodyServiceImpl().breakInRows(notes: [])
+        let rows: [MelodyRow] = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).breakInRows(notes: [])
 
         #expect(rows.isEmpty)
     }

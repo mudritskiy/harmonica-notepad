@@ -36,8 +36,6 @@ protocol SwiftDataCoreService {
 }
 
 final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
-    static let shared: SwiftDataCoreService = SwiftDataCoreServiceImpl()
-
     // MARK: - Dependencies
     private let _fileFactory: SwiftDataServiceFileFactory
     private let _fileEncryptor: FileEncryptor
@@ -52,9 +50,9 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
     ]
 
     // MARK: - Init
-    private init(
-        fileFactory: SwiftDataServiceFileFactory = SwiftDataServiceFileFactoryImpl(),
-        fileEncryptor: FileEncryptor = FileEncryptorImpl()
+    init(
+        fileFactory: SwiftDataServiceFileFactory,
+        fileEncryptor: FileEncryptor
     ) {
         _fileFactory = fileFactory
         _fileEncryptor = fileEncryptor

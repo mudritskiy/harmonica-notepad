@@ -8,19 +8,6 @@
 import SwiftData
 import SwiftUI
 
-enum SongScreenAssembly {
-    static func makeViewModel(
-        with song: HarmonicaSong?
-    ) -> SongScreenViewModel {
-        SongScreenViewModel(
-            song: song,
-            playerService: .shared,
-            melodyService: MelodyServiceImpl(),
-            listsService: SongsListsServiceImpl.shared
-        )
-    }
-}
-
 struct SongScreenView: View {
     // Identifiable wrapper for routes
     struct ModalRoute: Identifiable {
@@ -29,7 +16,6 @@ struct SongScreenView: View {
     }
 
     @Environment(\.currentRouter) private var _router: (any AppRouter)?
-    @Environment(\.modelContext) private var _context
     @Environment(\.dismiss) private var dismiss
 
     // Local state for modal presentation
@@ -44,8 +30,8 @@ struct SongScreenView: View {
     private var _titlesMinHeight: CGFloat { _buttonEditTitlesSize + _buttonEditTitlesSize }
 
     // MARK: - Init
-    init(song: HarmonicaSong? = nil) {
-        _viewModel = SongScreenAssembly.makeViewModel(with: song)
+    init(viewModel: SongScreenViewModel) {
+        __viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - Render
@@ -57,7 +43,6 @@ struct SongScreenView: View {
             .toolbar(.hidden, for: .tabBar)
             .navigationBarBackButtonHidden()
             .onFirstAppear {
-                _viewModel.context = _context
                 _hasUnsavedChanges = false
             }
             .alertInfo(isPresented: $_viewModel.showAlert, _viewModel.alertInfo)

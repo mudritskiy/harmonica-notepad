@@ -10,19 +10,17 @@ import SwiftUI
 
 @Observable
 final class ContentTabsViewModel {
-    // MARK: - Dependencies
-    private let _swiftDataCoreService: SwiftDataCoreService
-
     // MARK: - Properties
     let songListViewModel: SongListViewModel
     let container: ModelContainer
+    let songScreenAssembly: SongScreenAssembly
+    let backupRestoreAssembly: BackupRestoreAssembly
 
     // MARK: - Init
-    init(
-        swiftDataCoreService: SwiftDataCoreService = SwiftDataCoreServiceImpl.shared
-    ) {
-        songListViewModel = SongListViewModel()
-        _swiftDataCoreService = swiftDataCoreService
-        container = swiftDataCoreService.container()
+    init(dependencies: AppDependencies) {
+        container = dependencies.modelContainer
+        songListViewModel = SongListAssembly(dependencies: dependencies).makeViewModel()
+        songScreenAssembly = SongScreenAssembly(dependencies: dependencies)
+        backupRestoreAssembly = BackupRestoreAssembly(dependencies: dependencies)
     }
 }

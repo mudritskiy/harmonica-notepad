@@ -16,21 +16,25 @@ enum SongListRoute: Hashable, Equatable {
 
 @Observable
 final class SongListViewModel {
-    var modelContext: ModelContext?
+    private let _modelContext: ModelContext
     var songs: [HarmonicaSong] = []
+
+    init(modelContext: ModelContext) {
+        _modelContext = modelContext
+    }
 
     func fetchSongs() {
         let descriptor = _songDescriptor()
-        guard let songs = try? modelContext?.fetch(descriptor) else { return }
+        guard let songs = try? _modelContext.fetch(descriptor) else { return }
         self.songs = songs
     }
 
     func delete(at offsets: IndexSet) {
         guard let offset = offsets.first else { return }
         let song = songs.remove(at: offset)
-        modelContext?.delete(song)
+        _modelContext.delete(song)
         // TODO: Oparation faild
-        try? modelContext?.save()
+        try? _modelContext.save()
     }
 
     private func _songDescriptor() -> FetchDescriptor<HarmonicaSong> {
@@ -41,7 +45,6 @@ final class SongListViewModel {
 struct SongListView: View {
     @Bindable private var _viewModel: SongListViewModel
     @Environment(MainRouter.self) private var _router
-    @Environment(\.modelContext) private var _context
 
     init(viewModel: SongListViewModel) {
         _viewModel = viewModel
@@ -75,7 +78,6 @@ struct SongListView: View {
             .padding(.horizontal, 16)
         }
         .onAppear {
-            _viewModel.modelContext = _context
             _viewModel.fetchSongs()
         }
         .toolbar {

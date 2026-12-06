@@ -28,11 +28,13 @@ enum SearchListRoute: Hashable {
 
 // MARK: - Destination
 struct SearchListDestinations: ViewModifier {
+    let songScreenAssembly: SongScreenAssembly
+
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: SearchListRoute.self) { route in
                 switch route {
-                    case .showSong(let song): SongScreenView(song: song)
+                    case .showSong(let song): SongScreenView(viewModel: songScreenAssembly.makeViewModel(song: song))
                 }
             }
     }

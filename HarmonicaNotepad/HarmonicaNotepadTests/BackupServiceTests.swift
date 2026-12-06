@@ -9,7 +9,10 @@ import UniformTypeIdentifiers
 struct BackupServiceTests {
     @Test("round-trips songs, lists, and list membership through encode/decode")
     func roundTrip() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let song = HarmonicaSong.new()
@@ -64,7 +67,10 @@ struct BackupServiceTests {
         #expect(decodedMelody.notes[1].note.technique == .natural)
         #expect(decodedMelody.notes[1].value.rate == NoteValue(type: .eighth).rate)
 
-        let freshContainer = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let freshContainer = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let freshContext = ModelContext(freshContainer)
         try backupService.restore(decodedPayload, into: freshContext)
 
@@ -108,7 +114,10 @@ struct BackupServiceTests {
 
     @Test("restore replaces existing data rather than merging")
     func restoreReplacesExisting() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let staleSong = HarmonicaSong.new()
@@ -172,7 +181,10 @@ struct BackupServiceTests {
 
     @Test("restoring onto matching existing ids does not throw or duplicate")
     func restoreOntoMatchingIds() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let song = HarmonicaSong.new()

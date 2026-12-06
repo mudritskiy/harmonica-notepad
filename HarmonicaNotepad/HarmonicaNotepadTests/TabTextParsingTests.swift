@@ -74,7 +74,7 @@ struct TabTextParsingTests {
 
     // MARK: - Private
     private func _parse(_ text: String) -> [MelodyNote] {
-        MelodyServiceImpl().parseNotes(from: text, baseNotes: _cNotes)
+        MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).parseNotes(from: text, baseNotes: _cNotes)
     }
 
     private func _melodyNote(_ hole: Int, _ direction: BreathDirection, _ technique: NoteTechnique) -> MelodyNote {

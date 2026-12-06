@@ -13,7 +13,10 @@ struct Preview {
     let container: ModelContainer
 
     init() {
-        container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
     }
 
     func populate(with examples: [any PersistentModel]) {

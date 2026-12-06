@@ -17,12 +17,9 @@ final class SongScreenViewModel {
     }
 
     // MARK: - Dependencies
+    private let _modelContext: ModelContext
     private let _playerService: PlayerService
-    private var _songService: SongService?
     let _listsService: SongsListsService
-
-    // MARK: - View Context
-    var context: ModelContext?
 
     private(set) var isSongListVisible = false
     private(set) var listsWithSong: [SongsList] = []
@@ -72,11 +69,15 @@ final class SongScreenViewModel {
 
     // MARK: - Init
     init(
-        song: HarmonicaSong? = nil,
-        playerService: PlayerService = .shared,
+        song: HarmonicaSong?,
+        modelContext: ModelContext,
+        playerService: PlayerService,
         melodyService: MelodyService,
-        listsService: SongsListsService = SongsListsServiceImpl.shared
+        listsService: SongsListsService,
+        melodyEditScreenAssembly: MelodyEditScreenAssembly,
+        songEditScreenAssembly: SongEditScreenAssembly
     ) {
+        _modelContext = modelContext
         _playerService = playerService
         _listsService = listsService
 
@@ -85,8 +86,8 @@ final class SongScreenViewModel {
         self.notes = song.melody.notes
         self.melodyRows = melodyService.breakInRows(notes: song.melody.notes)
 
-        melodyEditScreenViewModel = MelodyEditScreenAssembly.makeViewModel(with: song.melody.value)
-        songEditScreenViewModel = SongEditScreenViewModel(song: song)
+        melodyEditScreenViewModel = melodyEditScreenAssembly.makeViewModel(melody: song.melody.value)
+        songEditScreenViewModel = songEditScreenAssembly.makeViewModel(song: song)
 
         _playbackTask = Task {
             for await isPlaying in _playerService.isPlayingMelodyStream {
@@ -114,7 +115,7 @@ final class SongScreenViewModel {
             sortBy: [SortDescriptor(\.addedDate)]
         )
 
-        let result = (try? context?.fetch(descriptor)) ?? []
+        let result = (try? _modelContext.fetch(descriptor)) ?? []
 
         listsWithSong = result.compactMap(\.songsList)
         listsWithSongWrappedItems = listsWithSong.map {
@@ -159,10 +160,9 @@ final class SongScreenViewModel {
     }
 
     func save(completion: @escaping Action) {
-        guard let context else { return }
         Task {
-            context.insert(song)
-            try? context.save()
+            _modelContext.insert(song)
+            try? _modelContext.save()
             await MainActor.run {
                 completion()
             }
@@ -175,10 +175,10 @@ final class SongScreenViewModel {
             message: "Song will be lost.",
             buttons: [
                 AlertButton("Confirm", role: .destructive) { [weak self] in
-                    guard let song = self?.song, let context = self?.context else { return }
+                    guard let song = self?.song, let modelContext = self?._modelContext else { return }
                     Task {
-                        context.delete(song)
-                        try? context.save()
+                        modelContext.delete(song)
+                        try? modelContext.save()
                         await MainActor.run {
                             completion()
                         }

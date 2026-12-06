@@ -9,18 +9,6 @@ import Combine
 import MusicTheory
 import SwiftUI
 
-enum MelodyEditScreenAssembly {
-    static func makeViewModel(
-        with melody: Melody
-    ) -> MelodyEditScreenViewModel {
-        MelodyEditScreenViewModel(
-            melody: melody,
-            playerService: .shared,
-            melodyService: MelodyServiceImpl()
-        )
-    }
-}
-
 @Observable
 final class MelodyEditScreenViewModel {
     enum ActiveSheet: Identifiable {
@@ -71,8 +59,8 @@ final class MelodyEditScreenViewModel {
         melody: Melody,
         playerService: PlayerService,
         melodyService: MelodyService,
-        pasteboard: UIPasteboard = .general,
-        configuration: HarmonicaLayoutConfiguration = HarmonicaLayoutConfiguration()
+        pasteboard: UIPasteboard,
+        configuration: HarmonicaLayoutConfiguration
     ) {
         _playerService = playerService
         _melodyService = melodyService

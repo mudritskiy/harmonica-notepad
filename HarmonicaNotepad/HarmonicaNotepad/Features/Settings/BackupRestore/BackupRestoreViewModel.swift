@@ -8,9 +8,9 @@ import UniformTypeIdentifiers
 final class BackupRestoreViewModel {
     // MARK: - Dependencies
     private let _backupService: BackupService
+    private let _modelContext: ModelContext
 
     // MARK: - Properties
-    var modelContext: ModelContext?
     var exportFileURL: URL?
     private(set) var exportFileName = Constants.Backup.fileNamePrefix
     var onRestoreCompleted: (() -> Void)?
@@ -21,15 +21,15 @@ final class BackupRestoreViewModel {
     private var _pendingRestorePayload: BackupPayload?
 
     // MARK: - Init
-    init(backupService: BackupService = BackupServiceImpl()) {
+    init(backupService: BackupService, modelContext: ModelContext) {
         _backupService = backupService
+        _modelContext = modelContext
     }
 
     // MARK: - Actions
     func prepareExportFile() {
-        guard let modelContext else { return }
         do {
-            let backupPayload = try _backupService.makeBackupPayload(from: modelContext)
+            let backupPayload = try _backupService.makeBackupPayload(from: _modelContext)
             let backupData = try _backupService.encode(backupPayload)
             exportFileName = backupPayload.fileName()
             exportFileURL = try _writeExportFile(data: backupData, fileName: exportFileName)
@@ -67,11 +67,11 @@ final class BackupRestoreViewModel {
 
     // MARK: - Private
     private func _restorePendingBackup() {
-        guard let modelContext, let pendingPayload = _pendingRestorePayload else { return }
+        guard let pendingPayload = _pendingRestorePayload else { return }
         _pendingRestorePayload = nil
 
         do {
-            try _backupService.restore(pendingPayload, into: modelContext)
+            try _backupService.restore(pendingPayload, into: _modelContext)
             prepareExportFile()
             onRestoreCompleted?()
         } catch {

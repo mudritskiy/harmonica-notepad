@@ -13,7 +13,6 @@ struct SongEditScreenView: View {
     @Bindable private var _viewModel: SongEditScreenViewModel
     @Binding private var _hasUnsavedChanges: Bool
 
-    @Environment(\.modelContext) private var _context
     @Environment(\.dismiss) private var dismiss
 
     init(viewModel: SongEditScreenViewModel, hasUnsavedChanges: Binding<Bool> = .constant(false)) {
@@ -46,10 +45,6 @@ struct SongEditScreenView: View {
                     Image(systemName: "checkmark")
                 }
             }
-        }
-        .onFirstAppear {
-            _viewModel.modelContext = _context
-//            _hasUnsavedChanges = false
         }
         .background(Theme.colors.background.primary.color)
     }
