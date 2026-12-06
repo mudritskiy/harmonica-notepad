@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct CustomDivider: View {
+    // MARK: - Properties
     private let _color: ColorToken
     private let _width: CGFloat?
     private let _height: CGFloat?
 
+    // MARK: - Init
     init(
         color: ColorToken = Theme.colors.background.highlight,
         width: CGFloat? = nil,

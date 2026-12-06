@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  ColorToken.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 18.03.2026.
@@ -8,17 +8,17 @@
 import SwiftUI
 
 nonisolated struct ColorToken {
-    private let uiColor: UIColor
+    // MARK: - Properties
+    private let _uiColor: UIColor
 
+    // MARK: - Init
     init(light: UIColor, dark: UIColor) {
-        self.uiColor = UIColor { trait in
+        _uiColor = UIColor { trait in
             trait.userInterfaceStyle == .dark ? dark : light
         }
     }
 
-    var color: Color {
-        Color(uiColor)
-    }
+    var color: Color { Color(_uiColor) }
 }
 
 extension ColorToken {

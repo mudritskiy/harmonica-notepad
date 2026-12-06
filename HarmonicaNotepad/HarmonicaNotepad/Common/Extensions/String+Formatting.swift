@@ -19,13 +19,13 @@ extension String {
             in: self,
             options: [],
             range: range,
-            withTemplate: " "
+            withTemplate: .space
         )
         return replacedString
     }
 
     public func trimmingNewLines() -> String {
-        self.trimmingCharacters(in: .whitespacesAndNewlines)
+        trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public func replacedNewLinesWithOneNewLine() -> String {
@@ -39,7 +39,7 @@ extension String {
             in: self,
             options: [],
             range: range,
-            withTemplate: "\n"
+            withTemplate: .newLine
         )
         return replacedString
     }

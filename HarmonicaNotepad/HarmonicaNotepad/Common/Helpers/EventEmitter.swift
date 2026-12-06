@@ -5,7 +5,7 @@
 //  Created by Volodymyr Mudrik on 27.03.2026.
 //
 
-import SwiftUI
+import Foundation
 
 final class EventEmitter<Event: Sendable> {
     private var _continuations: [UUID: AsyncStream<Event>.Continuation] = [:]

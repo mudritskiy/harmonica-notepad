@@ -20,7 +20,7 @@ struct ListSelectionView: View {
     private let _selectedListsProps = WrappedTextListItemViewProps(
         font: .body1,
         color: Theme.colors.songList.textSelected,
-        backgroundColor: Theme.colors.songList.backgoundSelected,
+        backgroundColor: Theme.colors.songList.backgroundSelected,
         borderColor: Theme.colors.songList.borderSelected,
         cornerRadius: 20,
         insets: EdgeInsets(

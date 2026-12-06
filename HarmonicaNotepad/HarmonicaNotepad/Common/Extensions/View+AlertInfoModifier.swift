@@ -7,33 +7,14 @@
 
 import SwiftUI
 
-// MARK: - AlertInfo
-struct AlertInfo {
-    var title: String
-    var message: String?
-    var buttons: [AlertButton]
-}
-
-extension AlertInfo {
-    static func empty() -> AlertInfo {
-        AlertInfo(title: "", message: nil, buttons: [])
-    }
-}
-
-// MARK: - AlertButton
-struct AlertButton {
-    var title: String
-    var role: ButtonRole?
-    var action: () -> Void
-
-    init(
-        _ title: String,
-        role: ButtonRole? = nil,
-        action: @escaping () -> Void = {}
-    ) {
-        self.title = title
-        self.role = role
-        self.action = action
+extension View {
+    func alertInfo(isPresented: Binding<Bool>, _ alert: AlertInfo) -> some View {
+        modifier(
+            AlertInfoModifier(
+                isPresented: isPresented,
+                alert: alert
+            )
+        )
     }
 }
 
@@ -53,17 +34,5 @@ struct AlertInfoModifier: ViewModifier {
                 Text(message)
             }
         }
-    }
-}
-
-// MARK: - View
-extension View {
-    func alertInfo(isPresented: Binding<Bool>, _ alert: AlertInfo) -> some View {
-        self.modifier(
-            AlertInfoModifier(
-                isPresented: isPresented,
-                alert: alert
-            )
-        )
     }
 }

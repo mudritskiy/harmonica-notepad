@@ -47,13 +47,13 @@ final class SongScreenViewModel {
     private(set) var listsWithSongWrappedItems: [WrappedTextListView.Item] = []
     private(set) var listsWithSongProps = WrappedTextListItemViewProps(
         color: Theme.colors.songList.textSelected,
-        backgroundColor: Theme.colors.songList.backgoundSelected,
+        backgroundColor: Theme.colors.songList.backgroundSelected,
         borderColor: Theme.colors.songList.borderSelected,
         cornerRadius: 8,
         insets: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
     )
 
-    private(set) var alertInfo: AlertInfo = .empty()
+    private(set) var alertInfo: AlertInfo = .empty
     @ObservationIgnored private(set) var hasUnsavedChanges = false
 
     private var _isPlayingMelodyTask: Task<Void, Never>?

@@ -6,8 +6,10 @@
 //
 
 struct Identified<Owner>: Hashable, Equatable, Codable {
+    // MARK: - Properties
     let rawValue: String
 
+    // MARK: - Init
     init(_ rawValue: String) {
         self.rawValue = rawValue
     }

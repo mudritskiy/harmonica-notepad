@@ -7,41 +7,9 @@
 
 import SwiftUI
 
-public struct ChipsProps: Hashable {
-    let title: String
-    let count: Int?
-    let isAccessoryVisisble: Bool
-    let isActive: Bool
-    let onTap: Action
-
-    public init(
-        title: String,
-        count: Int? = nil,
-        isActive: Bool = false,
-        isAccessoryVisisble: Bool = false,
-        onTap: @escaping Action
-    ) {
-        self.title = title
-        self.count = count
-        self.isActive = isActive
-        self.isAccessoryVisisble = isAccessoryVisisble
-        self.onTap = onTap
-    }
-
-    public static func == (lhs: ChipsProps, rhs: ChipsProps) -> Bool {
-        lhs.title == rhs.title
-            && lhs.count == rhs.count
-            && lhs.isActive == rhs.isActive
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(self.title)
-    }
-}
-
 public struct ChipsView: View {
+    // MARK: - Properties
     private let _props: ChipsProps
-
     private let _cornerRadius: CGFloat
     private let _backgroundColor: ColorToken
     private let _borderColor: ColorToken
@@ -55,11 +23,10 @@ public struct ChipsView: View {
         _cornerRadius = cornerRadius
         _backgroundColor = _props.isActive ?
             Theme.colors.background.accent :
-            Theme.colors.songList.backgound
+            Theme.colors.songList.background
         _borderColor = Theme.colors.songList.borderSelected
     }
 
-    // MARK: - Render
     public var body: some View {
         Button(action: _props.onTap) {
             _titleContent()
@@ -79,6 +46,7 @@ public struct ChipsView: View {
         }
     }
 
+    // MARK: - Private
     private func _titleContent() -> some View {
         HStack(
             alignment: .center,
@@ -92,7 +60,7 @@ public struct ChipsView: View {
                     .font(FontToken.body1.value)
                     .foregroundStyle(Theme.colors.text.secondary.color)
             }
-            if _props.isAccessoryVisisble {
+            if _props.isAccessoryVisible {
                 Image(systemName: "xmark.circle.fill")
                     .font(.title2)
                     .fontWeight(.medium)

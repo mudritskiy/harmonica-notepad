@@ -13,12 +13,12 @@ struct WrappedTextListView: View {
         let action: Action
     }
 
-    let items: [Item]
-    let rowsCount: Int
-    let minimumRowCount: Int
-    let rowSpacing: CGFloat
-    let elementSpacing: CGFloat
-    let itemProps: WrappedTextListItemViewProps
+    // MARK: - Properties
+    private let _items: [Item]
+    private let _rowsCount: Int
+    private let _rowSpacing: CGFloat
+    private let _elementSpacing: CGFloat
+    private let _itemProps: WrappedTextListItemViewProps
 
     // MARK: - Init
     init(
@@ -30,32 +30,35 @@ struct WrappedTextListView: View {
         elementSpacing: CGFloat = 8
     ) {
         let minimumRowCount = min(items.count, minimumRowCount)
-        self.items = items
-        self.itemProps = itemProps
-        self.rowsCount = max(rowsCount, minimumRowCount)
-        self.minimumRowCount = minimumRowCount
-        self.rowSpacing = rowSpacing
-        self.elementSpacing = elementSpacing
+        _items = items
+        _itemProps = itemProps
+        _rowsCount = max(rowsCount, minimumRowCount)
+        _rowSpacing = rowSpacing
+        _elementSpacing = elementSpacing
     }
 
-    // MARK: - Render
     public var body: some View {
         HorizontalGeometryReader { width in
-            VStack(alignment: .leading, spacing: rowSpacing) {
-                ForEach(_calculateRows(for: items, in: width), id: \.self) { row in
-                    HStack(spacing: elementSpacing) {
-                        ForEach(row, id: \.self) { index in
-                            let item = items[index]
-                            WrappedTextListItemView(
-                                item: item,
-                                props: itemProps
-                            )
-                            .id(item.text)
-                        }
-                        Spacer()
-                    }
+            VStack(alignment: .leading, spacing: _rowSpacing) {
+                ForEach(_calculateRows(for: _items, in: width), id: \.self) { row in
+                    _rowView(row)
                 }
             }
+        }
+    }
+
+    // MARK: - Private
+    private func _rowView(_ row: [Int]) -> some View {
+        HStack(spacing: _elementSpacing) {
+            ForEach(row, id: \.self) { index in
+                let item = _items[index]
+                WrappedTextListItemView(
+                    item: item,
+                    props: _itemProps
+                )
+                .id(item.text)
+            }
+            Spacer()
         }
     }
 
@@ -65,17 +68,17 @@ struct WrappedTextListView: View {
         var currentWidth: CGFloat = 0
 
         let label = UILabel()
-        label.font = itemProps.font.uiFont
+        label.font = _itemProps.font.uiFont
 
         for (index, item) in items.enumerated() {
             label.text = item.text
             var phraseWidth = label.intrinsicContentSize.width
-                + elementSpacing * 2
-                + itemProps.insets.leading * 2
+                + _elementSpacing * 2
+                + _itemProps.insets.leading * 2
             phraseWidth = min(phraseWidth, availableWidth)
 
             if currentWidth + phraseWidth > availableWidth {
-                if currentRow >= (rowsCount - 1) { break }
+                if currentRow >= (_rowsCount - 1) { break }
                 currentRow += 1
                 rows.append([])
                 currentWidth = 0
@@ -86,70 +89,5 @@ struct WrappedTextListView: View {
         }
 
         return rows
-    }
-}
-
-// MARK: - WrappedTextListItemView
-struct WrappedTextListItemViewProps {
-    let itemLineLimit: Int
-    let font: FontToken
-    let color: ColorToken
-    let backgroundColor: ColorToken
-    let borderColor: ColorToken?
-    let cornerRadius: CGFloat
-    let insets: EdgeInsets
-
-    init(
-        itemLineLimit: Int = 1,
-        font: FontToken = .body2,
-        color: ColorToken = Theme.colors.text.primary,
-        backgroundColor: ColorToken = Theme.colors.background.secondary,
-        borderColor: ColorToken? = nil,
-        cornerRadius: CGFloat = 24,
-        insets: EdgeInsets
-    ) {
-        self.itemLineLimit = itemLineLimit
-        self.font = font
-        self.color = color
-        self.backgroundColor = backgroundColor
-        self.borderColor = borderColor
-        self.cornerRadius = cornerRadius
-        self.insets = insets
-    }
-}
-
-public struct WrappedTextListItemView: View {
-    let item: WrappedTextListView.Item
-    let props: WrappedTextListItemViewProps
-
-    public var body: some View {
-        _element()
-    }
-
-    private func _element() -> some View {
-        Button(action: item.action) {
-            if let borderColor = props.borderColor {
-                _elementInnerContent()
-                    .overlay {
-                        RoundedRectangle(cornerRadius: props.cornerRadius)
-                            .strokeBorder(
-                                borderColor.color,
-                                lineWidth: 1
-                            )
-                    }
-            } else {
-                _elementInnerContent()
-            }
-        }
-    }
-
-    private func _elementInnerContent() -> some View {
-        Text(item.text)
-            .font(props.font.value)
-            .foregroundStyle(props.color.color)
-            .lineLimit(props.itemLineLimit)
-            .padding(props.insets)
-            .background(props.backgroundColor.color)
-            .cornerRadius(props.cornerRadius)
     }
 }

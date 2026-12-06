@@ -1,5 +1,5 @@
 //
-//  SwiftDataService.swift
+//  SwiftDataCoreServiceImpl.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 29.06.2025.
@@ -7,33 +7,6 @@
 
 import Foundation
 import SwiftData
-
-protocol SwiftDataServiceFileFactory {
-//    func makeFile(for group: SwiftDataModelGroup) -> URL
-    func makeFile(name: String?) -> URL
-}
-
-struct SwiftDataServiceFileFactoryImpl: SwiftDataServiceFileFactory {
-    private let _filePrefix = "swift_data"
-    private let _fileExtension = "sqlite"
-    private let _mainBundleName = "main"
-
-    func makeFile(name: String? = nil) -> URL {
-        let name: String = name ?? _mainBundleName
-        let fileName = "\(_filePrefix)_\(name).\(_fileExtension)"
-        return URL.documentsDirectory.appending(path: fileName)
-    }
-}
-
-enum SwiftDataServiceError: Error {
-    case noModelRegistered
-    case failedToRecreateStore(storeError: Error, recreationError: Error)
-}
-
-protocol SwiftDataCoreService {
-    func container() -> ModelContainer
-    func previewContainer() -> ModelContainer
-}
 
 final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
     // MARK: - Dependencies
@@ -58,12 +31,12 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
         _fileEncryptor = fileEncryptor
     }
 
-    // MARK: - Service
+    // MARK: - SwiftDataCoreService
     func container() -> ModelContainer {
         do {
             return try _container()
         } catch {
-            fatalError("Coud not configure the container: \(error)")
+            fatalError("Could not configure the container: \(error)")
         }
     }
 
@@ -71,12 +44,21 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
         do {
             let schema = try _schema()
             let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-            return try ModelContainer(for: schema, configurations: [configuration])
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            return container
         } catch {
             fatalError("Could not configure preview container: \(error)")
         }
     }
 
+    // MARK: - Reset
+    func resetContainer() {
+        _cachedContainer = nil
+        let customURL = _fileFactory.makeFile(name: nil)
+        _removeOldStoreFiles(at: customURL)
+    }
+
+    // MARK: - Private
     private func _container() throws(SwiftDataServiceError) -> ModelContainer {
         if let container = _cachedContainer {
             return container
@@ -84,15 +66,13 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
 
         let schema = try _schema()
         let url = _fileFactory.makeFile(name: nil)
-        debugPrint(url.absoluteString)
-//        _encryptFile(at: url)
 
         let configuration: ModelConfiguration
         if let cachedConfiguration = _cachedConfiguration {
             configuration = cachedConfiguration
         } else {
-            // iCloud sync (README roadmap) would pass `cloudKitDatabase:` here; models must drop
-            // `@Attribute(.unique)` and get defaults/optional relationships first.
+            // iCloud sync would pass `cloudKitDatabase:` here; models must first drop `@Attribute(.unique)`
+            // and get defaults/optional relationships.
             configuration = ModelConfiguration(schema: schema, url: url, allowsSave: true)
             _cachedConfiguration = configuration
         }
@@ -121,26 +101,13 @@ final class SwiftDataCoreServiceImpl: SwiftDataCoreService {
             throw SwiftDataServiceError.noModelRegistered
         }
 
-        return Schema(_models)
+        let schema = Schema(_models)
+        return schema
     }
 
     private func _removeOldStoreFiles(at url: URL) {
         try? FileManager.default.removeItem(at: url)
         try? FileManager.default.removeItem(at: url.appendingPathExtension("shm"))
         try? FileManager.default.removeItem(at: url.appendingPathExtension("wal"))
-    }
-
-    private func _encryptFile(at url: URL) {
-        Task { @MainActor in
-            _fileEncryptor.encryptFile(with: url) { _ in
-                // handle the result of success/failed file encryption
-            }
-        }
-    }
-
-    func resetContainer() {
-        _cachedContainer = nil
-        let customURL = _fileFactory.makeFile(name: nil)
-        _removeOldStoreFiles(at: customURL)
     }
 }

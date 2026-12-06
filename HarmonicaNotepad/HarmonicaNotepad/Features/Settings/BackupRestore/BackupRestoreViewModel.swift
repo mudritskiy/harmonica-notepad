@@ -15,9 +15,9 @@ final class BackupRestoreViewModel {
     private(set) var exportFileName = Constants.Backup.fileNamePrefix
     var onRestoreCompleted: Action?
     var showAlert = false
-    private(set) var alertInfo: AlertInfo = .empty()
+    private(set) var alertInfo: AlertInfo = .empty
     var showRestoreConfirmation = false
-    private(set) var restoreConfirmation: AlertInfo = .empty()
+    private(set) var restoreConfirmation: AlertInfo = .empty
     private var _pendingRestorePayload: BackupPayload?
 
     // MARK: - Init

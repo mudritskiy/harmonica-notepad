@@ -1,5 +1,5 @@
 //
-//  OnFirstAppear.swift
+//  View+OnFirstAppear.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 05.07.2025.
@@ -7,25 +7,8 @@
 
 import SwiftUI
 
-private struct OnFirstAppear: ViewModifier {
-    @State private var isAppeared = false
-
-    let action: () -> Void
-
-    // MARK: - render
-    func body(content: Content) -> some View {
-        content
-            .onAppear {
-                if !isAppeared {
-                    action()
-                    isAppeared = true
-                }
-            }
-    }
-}
-
 extension View {
-    public func onFirstAppear(action: @escaping () -> Void) -> some View {
+    public func onFirstAppear(action: @escaping Action) -> some View {
         modifier(OnFirstAppear(action: action))
     }
 
@@ -36,5 +19,22 @@ extension View {
         } else {
             self
         }
+    }
+}
+
+// MARK: - OnFirstAppear
+private struct OnFirstAppear: ViewModifier {
+    @State private var _isAppeared = false
+
+    let action: Action
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                if !_isAppeared {
+                    action()
+                    _isAppeared = true
+                }
+            }
     }
 }

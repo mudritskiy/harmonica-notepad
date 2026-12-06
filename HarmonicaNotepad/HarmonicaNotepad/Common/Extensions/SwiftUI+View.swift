@@ -1,5 +1,5 @@
 //
-//  View.swift
+//  SwiftUI+View.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 01.06.2025.

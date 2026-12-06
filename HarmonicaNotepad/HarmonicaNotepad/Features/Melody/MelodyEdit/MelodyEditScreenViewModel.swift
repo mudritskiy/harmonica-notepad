@@ -35,7 +35,7 @@ final class MelodyEditScreenViewModel {
     @ObservationIgnored let serviceKeyboardEvents = EventStream<ServiceKeyboardEvent>()
     @ObservationIgnored var layoutViewProps: HarmonicaLayoutViewProps?
 
-    private(set) var alertInfo: AlertInfo = .empty()
+    private(set) var alertInfo: AlertInfo = .empty
     private(set) var melodyRows: [MelodyRow] = []
 
     private var _configuration: HarmonicaLayoutConfiguration
