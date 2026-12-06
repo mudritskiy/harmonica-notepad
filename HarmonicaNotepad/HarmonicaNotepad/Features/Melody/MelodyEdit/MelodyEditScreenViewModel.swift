@@ -95,7 +95,7 @@ final class MelodyEditScreenViewModel {
         _updateMelodyRows()
     }
 
-    deinit {
+    isolated deinit {
         _playbackTask?.cancel()
         _playbackTask = nil
         _playerService.stopPlayingMelody()

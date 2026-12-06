@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension String {
+nonisolated extension String {
     static let empty = ""
     static let space = " "
     static let htmlNonBreakingSpace = "&nbsp;"

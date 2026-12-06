@@ -5,7 +5,7 @@
 //  Created by Volodymyr Mudrik on 31.05.2025.
 //
 
-enum TempoStyle: Int, CaseIterable {
+nonisolated enum TempoStyle: Int, CaseIterable {
     case larghissimo = 20
     case grave       = 40
     case largo       = 60

@@ -16,7 +16,7 @@ enum HarmonicaSongProperty: CaseIterable {
     case comments
 }
 
-protocol HarmonicaSongProperties {
+nonisolated protocol HarmonicaSongProperties {
     var title: String { get set }
     var artist: String { get set }
     var comments: String { get set }
@@ -33,7 +33,7 @@ extension HarmonicaSongProperties {
 }
 
 @Model
-final class HarmonicaSong: HarmonicaSongProperties {
+nonisolated final class HarmonicaSong: HarmonicaSongProperties {
     @Attribute(.unique) var id: SongId
 
     var title: String

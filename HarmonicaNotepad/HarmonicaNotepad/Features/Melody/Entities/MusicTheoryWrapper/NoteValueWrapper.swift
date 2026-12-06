@@ -7,7 +7,7 @@
 
 import MusicTheory
 
-struct NoteValueWrapper: Codable {
+nonisolated struct NoteValueWrapper: Codable {
     let type: NoteValueTypeWrapper
     let modifier: NoteModifier.RawValue
 

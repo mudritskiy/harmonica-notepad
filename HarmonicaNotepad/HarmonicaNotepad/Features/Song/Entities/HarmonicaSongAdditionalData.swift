@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct SongAdditionalData: Codable, Equatable, Hashable {
+nonisolated struct SongAdditionalData: Codable, Equatable, Hashable {
     private var storage: [SongAdditionalKey: AnyCodable] = [:]
 
     // Generic access (type-safe)

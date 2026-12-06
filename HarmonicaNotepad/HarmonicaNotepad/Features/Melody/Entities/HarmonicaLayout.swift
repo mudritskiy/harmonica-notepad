@@ -8,7 +8,7 @@
 import Foundation
 import MusicTheory
 
-struct HarmonicaLayout {
+nonisolated struct HarmonicaLayout {
     var key: Key
     let notes: [HarmonicaNote]
 
@@ -17,7 +17,8 @@ struct HarmonicaLayout {
         self.notes = HarmonicaLayout.generateNotes(for: key)
     }
 
-    static let baseLayout: [(hole: Int, direction: BreathDirection, technique: NoteTechnique, pitch: Pitch)] = [
+    // Immutable after init; MusicTheory types are not Sendable
+    nonisolated(unsafe) static let baseLayout: [(hole: Int, direction: BreathDirection, technique: NoteTechnique, pitch: Pitch)] = [
         // Hole 1
         (1, .blow, .natural, Pitch(key: Key(type: .c), octave: 4)),
         (1, .draw, .natural, Pitch(key: Key(type: .d), octave: 4)),

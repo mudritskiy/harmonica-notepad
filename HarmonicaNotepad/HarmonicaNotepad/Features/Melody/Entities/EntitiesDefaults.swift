@@ -7,13 +7,13 @@
 
 import MusicTheory
 
-extension Key {
+nonisolated extension Key {
     static var `default`: Key {
         Key(type: .c)
     }
 }
 
-extension Tempo {
+nonisolated extension Tempo {
     static var `default`: Tempo {
         Tempo(bpm: Double(TempoStyle.andante.rawValue))
     }

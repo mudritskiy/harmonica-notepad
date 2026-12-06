@@ -7,7 +7,7 @@
 
 import Foundation
 
-typealias FileEncryptorCompletion = (Bool) -> Void
+typealias FileEncryptorCompletion = @Sendable (Bool) -> Void
 
 protocol FileEncryptor {
     func encryptFile(with url: URL, completion: FileEncryptorCompletion?)
@@ -40,7 +40,7 @@ final class FileEncryptorImpl: FileEncryptor {
         }
     }
 
-    private func _encryptFileWithProtection(url: URL, completion: FileEncryptorCompletion?) {
+    private func _encryptFileWithProtection(url: URL, completion: ((Bool) -> Void)?) {
         do {
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.complete],
@@ -54,7 +54,9 @@ final class FileEncryptorImpl: FileEncryptor {
 
     private func _startRetryTimer(with url: URL, completion: FileEncryptorCompletion?) {
         _timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: false) { [weak self] _ in
-            self?._startEncryptionAttempt(with: url, completion: completion)
+            MainActor.assumeIsolated {
+                self?._startEncryptionAttempt(with: url, completion: completion)
+            }
         }
     }
 }

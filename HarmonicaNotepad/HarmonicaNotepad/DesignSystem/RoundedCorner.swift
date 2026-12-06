@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct RoundedCorner: Shape {
+nonisolated struct RoundedCorner: Shape {
     let radius: CGFloat
     let corners: UIRectCorner
 

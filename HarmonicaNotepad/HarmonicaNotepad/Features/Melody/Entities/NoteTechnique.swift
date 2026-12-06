@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum NoteTechnique: Equatable, Codable, Identifiable {
+nonisolated enum NoteTechnique: Equatable, Codable, Identifiable {
     enum BendLevel: Int, Codable, Comparable, CaseIterable, Equatable {
         case none
         case level1

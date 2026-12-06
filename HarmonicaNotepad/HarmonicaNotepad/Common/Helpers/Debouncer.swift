@@ -18,7 +18,7 @@ final class Debouncer {
     }
 
     // MARK: - Dealloc
-    deinit {
+    isolated deinit {
         invalidate()
     }
 

@@ -5,7 +5,7 @@ extension UTType {
     // Declared in Info.plist (UTExportedTypeDeclarations); the identifier must match it. The content is JSON, but the
     // type conforms to public.data, not public.json: with public.json, Files opens it in its own text viewer
     // instead of handing it to the app.
-    static let harmonicaBackup = UTType(exportedAs: "com.vmudrytskiy.harmonicanotepad.backup")
+    nonisolated static let harmonicaBackup = UTType(exportedAs: "com.vmudrytskiy.harmonicanotepad.backup")
 }
 
 struct BackupPayload: Codable {

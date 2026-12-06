@@ -21,7 +21,7 @@ struct HoleCell: View {
         note: HarmonicaNote,
         font: FontToken,
         keySize: CGSize,
-        onTap: @escaping () -> Void
+        onTap: @escaping Action
     ) {
         self.note = note
         self.color = note.layoutColor

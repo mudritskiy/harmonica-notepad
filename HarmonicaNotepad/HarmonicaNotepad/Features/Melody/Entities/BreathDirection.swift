@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum BreathDirection: Int, Codable, CaseIterable {
+nonisolated enum BreathDirection: Int, Codable, CaseIterable {
     case blow = 1
     case draw
 

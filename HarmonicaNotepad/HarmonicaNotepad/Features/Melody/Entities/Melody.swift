@@ -8,7 +8,7 @@
 import Foundation
 import MusicTheory
 
-struct Melody {
+nonisolated struct Melody {
     var key: Key
     var notes: [MelodyNote]
     var tempo: Tempo

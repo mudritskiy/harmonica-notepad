@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-final class EventStream<Event> {
+final class EventStream<Event: Sendable> {
     private var continuation: AsyncStream<Event>.Continuation?
 
     lazy var stream: AsyncStream<Event> = {

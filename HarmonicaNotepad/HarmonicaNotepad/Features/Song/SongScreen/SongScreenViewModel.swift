@@ -97,7 +97,7 @@ final class SongScreenViewModel {
         _bindStates()
     }
 
-    deinit {
+    isolated deinit {
         _playbackTask?.cancel()
         _playbackTask = nil
         _playerService.stopPlayingMelody()

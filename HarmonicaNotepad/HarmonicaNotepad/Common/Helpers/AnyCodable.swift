@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct AnyCodable: Codable, Hashable, Equatable {
+nonisolated struct AnyCodable: Codable, Hashable, Equatable {
     let value: Any
 
     init(_ value: Any) {

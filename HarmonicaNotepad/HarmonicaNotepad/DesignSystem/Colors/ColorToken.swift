@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ColorToken {
+nonisolated struct ColorToken {
     private let uiColor: UIColor
 
     init(light: UIColor, dark: UIColor) {

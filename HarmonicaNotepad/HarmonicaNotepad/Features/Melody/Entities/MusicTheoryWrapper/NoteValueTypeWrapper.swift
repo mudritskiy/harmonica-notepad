@@ -7,7 +7,7 @@
 
 import MusicTheory
 
-struct NoteValueTypeWrapper: Codable, Hashable {
+nonisolated struct NoteValueTypeWrapper: Codable, Hashable {
     /// Store only the rate
     var rate: Double
 

@@ -7,13 +7,13 @@
 
 import MusicTheory
 
-enum MelodyNoteType: Int, Codable {
+nonisolated enum MelodyNoteType: Int, Codable {
     case normal
     case silence
     case newLine
 }
 
-struct MelodyNote: Equatable {
+nonisolated struct MelodyNote: Equatable {
     let type: MelodyNoteType
     let note: HarmonicaNote
     let value: NoteValue
@@ -30,14 +30,15 @@ struct MelodyNote: Equatable {
 }
 
 // MARK: - Presets
-extension MelodyNote {
-    static let silence = MelodyNote(
+nonisolated extension MelodyNote {
+    // Immutable after init; MusicTheory types are not Sendable
+    nonisolated(unsafe) static let silence = MelodyNote(
         type: .silence,
         note: .default,
         value: NoteValue(type: .quarter)
     )
 
-    static let newLine = MelodyNote(
+    nonisolated(unsafe) static let newLine = MelodyNote(
         type: .newLine,
         note: .default,
         value: NoteValue(type: .quarter)

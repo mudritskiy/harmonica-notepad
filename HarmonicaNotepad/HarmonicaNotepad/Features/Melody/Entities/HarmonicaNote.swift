@@ -9,7 +9,7 @@ import MusicTheory
 import SwiftData
 
 #warning("should be used instead of raw Int")
-enum HarmonicaHole: Int, CaseIterable {
+nonisolated enum HarmonicaHole: Int, CaseIterable {
     case one = 1
     case two
     case three
@@ -22,13 +22,13 @@ enum HarmonicaHole: Int, CaseIterable {
     case ten
 }
 
-struct HarmonicaNotePosition: Codable, Equatable {
+nonisolated struct HarmonicaNotePosition: Codable, Equatable {
     var hole: Int
     var direction: BreathDirection
     var technique: NoteTechnique
 }
 
-struct HarmonicaNote: Equatable {
+nonisolated struct HarmonicaNote: Equatable {
     let position: HarmonicaNotePosition
     var basePitch: Pitch
 
@@ -60,15 +60,16 @@ struct HarmonicaNote: Equatable {
     }
 }
 
-extension HarmonicaNote {
-    static let `default`: HarmonicaNote = HarmonicaNote(
+nonisolated extension HarmonicaNote {
+    // Immutable after init; MusicTheory types are not Sendable
+    nonisolated(unsafe) static let `default`: HarmonicaNote = HarmonicaNote(
         hole: 1,
         direction: .blow,
         technique: .natural,
         basePitch: .default
     )
 
-    static let maxPresentationSize: HarmonicaNote = HarmonicaNote(
+    nonisolated(unsafe) static let maxPresentationSize: HarmonicaNote = HarmonicaNote(
         hole: 10,
         direction: .draw,
         technique: .bend(.level2),
@@ -76,7 +77,7 @@ extension HarmonicaNote {
     )
 }
 
-extension Pitch {
+nonisolated extension Pitch {
     static var `default`: Pitch {
         Pitch(key: Key(type: .c), octave: 4)
     }

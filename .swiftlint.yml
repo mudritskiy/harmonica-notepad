@@ -1,0 +1,70 @@
+disabled_rules:
+  - statement_position
+  - switch_case_alignment
+  - shorthand_operator
+  - cyclomatic_complexity
+  - file_length
+  - function_body_length
+  - function_parameter_count
+  - identifier_name
+  - large_tuple
+  - type_body_length
+  - type_name
+  - trailing_comma
+  - todo
+  - orphaned_doc_comment
+  - inclusive_language
+  - closure_parameter_position
+  - empty_enum_arguments
+  - comment_spacing
+
+opt_in_rules:
+  - yoda_condition
+  - empty_count
+  - unavailable_function
+  - vertical_parameter_alignment_on_call
+  - vertical_whitespace
+  - closure_end_indentation
+  - sorted_imports
+  - force_unwrapping
+
+analyzer_rules:
+  - unused_import
+
+nesting:
+  type_level: 5
+
+line_length:
+  warning: 125
+  ignores_comments: true
+
+included:
+  - HarmonicaNotepad/HarmonicaNotepad
+  - HarmonicaNotepad/HarmonicaNotepadTests
+  - HarmonicaNotepad/HarmonicaNotepadUITests
+
+reporter: "xcode"
+
+custom_rules:
+  id_suffix_naming:
+    name: "Id Case"
+    regex: '(?<![A-Z])ID(?![A-Za-z])'
+    match_kinds: identifier
+    message: "Use 'Id' instead of 'ID'"
+    severity: warning
+  implicit_member_init_syntax:
+    name: "Implicit Member Init"
+    regex: '(?<!\w)\.init\('
+    message: "Use TypeName() instead of .init()"
+    severity: warning
+  private_underscore_prefix:
+    name: "Private Underscore Prefix"
+    regex: '\b(private|fileprivate)\s+(static\s+|lazy\s+|weak\s+|unowned\s+)*(let|var|func)\s+[a-zA-Z]'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Private members are prefixed with _"
+    severity: warning
+  no_blank_line_after_mark:
+    name: "No Blank Line After MARK"
+    regex: '// MARK:[^\n]*\n[ \t]*\n'
+    message: "No blank line directly after a // MARK: comment"
+    severity: warning

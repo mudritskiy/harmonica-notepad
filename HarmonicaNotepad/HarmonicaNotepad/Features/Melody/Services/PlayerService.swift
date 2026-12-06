@@ -58,7 +58,7 @@ final class PlayerService: PlayerServiceState {
         _player = MidiNotePlayer()
     }
 
-    deinit {
+    isolated deinit {
         playerEvents.finish()
     }
 
