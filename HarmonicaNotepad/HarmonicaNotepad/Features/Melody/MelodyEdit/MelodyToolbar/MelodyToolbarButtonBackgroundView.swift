@@ -7,10 +7,6 @@
 
 import SwiftUI
 
-struct MelodyToolbarButtonConstants {
-    static let size = CGSize(width: 100, height: 36)
-}
-
 struct MelodyToolbarButtonBackgroundView: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 8)

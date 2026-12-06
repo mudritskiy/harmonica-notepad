@@ -142,6 +142,24 @@ struct MelodyEditScreenViewModelTests {
         #expect(viewModel.showAlert)
     }
 
+    @Test("discard while playing stops playback once the editor is released")
+    func discardWhilePlayingStopsPlayback() async throws {
+        let player = FakePlayerService()
+        var viewModel: MelodyEditScreenViewModel? = _makeViewModel(notes: _notes(3), player: player).viewModel
+        var dismissCount = 0
+        viewModel?.dismiss = { dismissCount += 1 }
+        viewModel?.onPlayTap()
+
+        viewModel?.onCancelTap()
+        let discard = try #require(viewModel?.alertInfo.buttons.first { $0.title == "Discard" })
+        discard.action()
+        viewModel = nil
+
+        try await TestWaiting.until { player.stopCallCount == 1 }
+        #expect(dismissCount == 1)
+        #expect(player.stopCallCount == 1)
+    }
+
     @Test("apply passes the current melody to onApply and dismisses")
     func apply() throws {
         let notes = _notes(3)
@@ -182,9 +200,9 @@ struct MelodyEditScreenViewModelTests {
     private func _makeViewModel(
         notes: [MelodyNote],
         pasteboardText: String? = nil,
+        player: FakePlayerService = FakePlayerService(),
         onApply: @escaping (Melody) -> Void = { _ in }
     ) -> (viewModel: MelodyEditScreenViewModel, player: FakePlayerService, pasteboard: UIPasteboard) {
-        let player = FakePlayerService()
         let pasteboard = UIPasteboard.withUniqueName()
         pasteboard.string = pasteboardText
         let viewModel = MelodyEditScreenViewModel(

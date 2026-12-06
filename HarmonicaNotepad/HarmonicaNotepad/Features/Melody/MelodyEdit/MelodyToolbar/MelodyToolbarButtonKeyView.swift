@@ -9,23 +9,23 @@ import SwiftUI
 
 struct MelodyToolbarButtonKeyView: View {
     // MARK: - Properties
-    let title = "Key:"
     let subtitle: String
     let onTap: Action
 
-    let size = MelodyToolbarButtonConstants.size
+    private let _title = "Key:"
+    private let _size = MelodyToolbarButtonConstants.size
 
-    // MARK: - Render
     var body: some View {
         _button()
     }
 
+    // MARK: - Private
     private func _button() -> some View {
         Button(action: onTap) {
             _buttonContent()
                 .frame(
-                    width: size.width,
-                    height: size.height,
+                    width: _size.width,
+                    height: _size.height,
                     alignment: .center
                 )
                 .background {
@@ -40,7 +40,7 @@ struct MelodyToolbarButtonKeyView: View {
             alignment: .bottom,
             spacing: 4
         ) {
-            Text(title)
+            Text(_title)
                 .font(FontToken.headline.value)
                 .foregroundStyle(Theme.colors.text.secondary.color)
             Text(subtitle.uppercased())

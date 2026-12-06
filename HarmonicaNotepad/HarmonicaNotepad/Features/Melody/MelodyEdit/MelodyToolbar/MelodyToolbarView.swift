@@ -7,72 +7,54 @@
 
 import SwiftUI
 
-struct MelodyToolbarViewProps: Equatable {
-    let playerEventStream: AsyncStream<PlayerEvent>
-
-    let tempoTitle: String
-    let keyTitle: String
-
-    let onPlayTap: Action
-    let onClearTap: Action
-    let onTempoTap: Action
-    let onKeyTap: Action
-
-    static func == (lhs: MelodyToolbarViewProps, rhs: MelodyToolbarViewProps) -> Bool {
-        lhs.tempoTitle == rhs.tempoTitle &&
-            lhs.keyTitle == rhs.keyTitle
-    }
-}
-
 struct MelodyToolbarView: View {
     let props: MelodyToolbarViewProps
 
-    @State var isPlaying = false
+    @State private var _isPlaying = false
 
-    // MARK: - Render
     var body: some View {
         _content()
             .task {
-                for await event in props.playerEventStream {
-                    let isPlaying = {
-                        if case .play = event { return true }
-                        return false
-                    }()
-
-                    if self.isPlaying != isPlaying {
-                        self.isPlaying = isPlaying
-                    }
-                }
+                await _observePlayerEvents()
             }
     }
 
+    // MARK: - Private
     private func _content() -> some View {
         VStack(
             alignment: .center,
             spacing: .zero
         ) {
-            HStack(
-                alignment: .bottom,
-                spacing: .zero
-            ) {
-                _playButton()
-                Spacer()
-                HStack(
-                    alignment: .center,
-                    spacing: 12
-                ) {
-                    _tempoButton()
-                    _keyButton()
-                }
-                Spacer()
-                _clearButton()
-            }
+            _buttonsRow()
+        }
+    }
+
+    private func _buttonsRow() -> some View {
+        HStack(
+            alignment: .bottom,
+            spacing: .zero
+        ) {
+            _playButton()
+            Spacer()
+            _tempoAndKeyButtons()
+            Spacer()
+            _clearButton()
+        }
+    }
+
+    private func _tempoAndKeyButtons() -> some View {
+        HStack(
+            alignment: .center,
+            spacing: 12
+        ) {
+            _tempoButton()
+            _keyButton()
         }
     }
 
     private func _playButton() -> some View {
         ToolbarButtonPlayView(
-            isPlaying: isPlaying,
+            isPlaying: _isPlaying,
             onTap: props.onPlayTap
         )
     }
@@ -96,5 +78,19 @@ struct MelodyToolbarView: View {
             icon: Image(systemName: "eraser.line.dashed.fill"),
             onTap: props.onClearTap
         )
+    }
+
+    private func _observePlayerEvents() async {
+        for await event in props.playerEventStream {
+            let isPlaying = _isPlayEvent(event)
+            if _isPlaying != isPlaying {
+                _isPlaying = isPlaying
+            }
+        }
+    }
+
+    private func _isPlayEvent(_ event: PlayerEvent) -> Bool {
+        if case .play = event { return true }
+        return false
     }
 }

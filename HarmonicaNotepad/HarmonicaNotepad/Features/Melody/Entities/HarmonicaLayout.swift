@@ -5,78 +5,59 @@
 //  Created by Volodymyr Mudrik on 25.05.2025.
 //
 
-import Foundation
-import MusicTheory
+@preconcurrency import MusicTheory
 
 nonisolated struct HarmonicaLayout {
-    var key: Key
-    let notes: [HarmonicaNote]
-
-    init(key: Key) {
-        self.key = key
-        self.notes = HarmonicaLayout.generateNotes(for: key)
-    }
-
-    // Immutable after init; MusicTheory types are not Sendable
-    nonisolated(unsafe) static let baseLayout: [(
+    // MARK: - Properties
+    static let baseLayout: [(
         hole: Int,
         direction: BreathDirection,
         technique: NoteTechnique,
         pitch: Pitch
     )] = [
-        // Hole 1
         (1, .blow, .natural, Pitch(key: Key(type: .c), octave: 4)),
         (1, .draw, .natural, Pitch(key: Key(type: .d), octave: 4)),
         (1, .draw, .bend(.level1), Pitch(key: Key(type: .d, accidental: .flat), octave: 4)),
         (1, .blow, .overblow, Pitch(key: Key(type: .e, accidental: .flat), octave: 4)),
 
-        // Hole 2
         (2, .blow, .natural, Pitch(key: Key(type: .e), octave: 4)),
         (2, .draw, .natural, Pitch(key: Key(type: .g), octave: 4)),
         (2, .draw, .bend(.level1), Pitch(key: Key(type: .g, accidental: .flat), octave: 4)),
         (2, .draw, .bend(.level2), Pitch(key: Key(type: .f), octave: 4)),
 
-        // Hole 3
         (3, .blow, .natural, Pitch(key: Key(type: .g), octave: 4)),
         (3, .draw, .natural, Pitch(key: Key(type: .b), octave: 4)),
         (3, .draw, .bend(.level1), Pitch(key: Key(type: .b, accidental: .flat), octave: 4)),
         (3, .draw, .bend(.level2), Pitch(key: Key(type: .a), octave: 4)),
         (3, .draw, .bend(.level3), Pitch(key: Key(type: .a, accidental: .flat), octave: 4)),
 
-        // Hole 4
         (4, .blow, .natural, Pitch(key: Key(type: .c), octave: 5)),
         (4, .draw, .natural, Pitch(key: Key(type: .d), octave: 5)),
         (4, .draw, .bend(.level1), Pitch(key: Key(type: .d, accidental: .flat), octave: 5)),
         (4, .blow, .overblow, Pitch(key: Key(type: .e, accidental: .flat), octave: 5)),
 
-        // Hole 5
         (5, .blow, .natural, Pitch(key: Key(type: .e), octave: 5)),
         (5, .draw, .natural, Pitch(key: Key(type: .f), octave: 5)),
         (5, .blow, .overblow, Pitch(key: Key(type: .g, accidental: .flat), octave: 5)),
 
-        // Hole 6
         (6, .blow, .natural, Pitch(key: Key(type: .g), octave: 5)),
         (6, .draw, .natural, Pitch(key: Key(type: .a), octave: 5)),
         (6, .draw, .bend(.level1), Pitch(key: Key(type: .a, accidental: .flat), octave: 5)),
         (6, .blow, .overblow, Pitch(key: Key(type: .b, accidental: .flat), octave: 5)),
 
-        // Hole 7
         (7, .blow, .natural, Pitch(key: Key(type: .c), octave: 6)),
         (7, .draw, .natural, Pitch(key: Key(type: .b), octave: 5)),
         (7, .draw, .overdraw, Pitch(key: Key(type: .d, accidental: .flat), octave: 6)),
 
-        // Hole 8
         (8, .blow, .natural, Pitch(key: Key(type: .e), octave: 6)),
         (8, .draw, .natural, Pitch(key: Key(type: .d), octave: 6)),
         (8, .blow, .bend(.level1), Pitch(key: Key(type: .e, accidental: .flat), octave: 6)),
 
-        // Hole 9
         (9, .blow, .natural, Pitch(key: Key(type: .g), octave: 6)),
         (9, .draw, .natural, Pitch(key: Key(type: .f), octave: 6)),
         (9, .blow, .bend(.level1), Pitch(key: Key(type: .g, accidental: .flat), octave: 6)),
         (9, .draw, .overdraw, Pitch(key: Key(type: .a, accidental: .flat), octave: 6)),
 
-        // Hole 10
         (10, .blow, .natural, Pitch(key: Key(type: .c), octave: 7)),
         (10, .draw, .natural, Pitch(key: Key(type: .a), octave: 6)),
         (10, .blow, .bend(.level1), Pitch(key: Key(type: .b), octave: 6)),
@@ -84,9 +65,17 @@ nonisolated struct HarmonicaLayout {
         (10, .draw, .overblow, Pitch(key: Key(type: .d, accidental: .flat), octave: 6))
     ]
 
-    /// Generate notes for the specified key
-    private static func generateNotes(for key: Key) -> [HarmonicaNote] {
-        // For C key, we can use the base layout directly
+    var key: Key
+    let notes: [HarmonicaNote]
+
+    // MARK: - Init
+    init(key: Key) {
+        self.key = key
+        notes = HarmonicaLayout._generateNotes(for: key)
+    }
+
+    // MARK: - Private
+    private static func _generateNotes(for key: Key) -> [HarmonicaNote] {
         if key.type == .c && key.accidental == .natural {
             return baseLayout.map { layout in
                 HarmonicaNote(
@@ -98,8 +87,6 @@ nonisolated struct HarmonicaLayout {
             }
         }
 
-        // For other keys, transpose from C
-        // Calculate semitone difference manually
         let semitoneMap: [Key.KeyType: Int] = [
             .c: 0, .d: 2, .e: 4, .f: 5, .g: 7, .a: 9, .b: 11
         ]
@@ -108,24 +95,23 @@ nonisolated struct HarmonicaLayout {
         let targetSemitones = (semitoneMap[key.type] ?? 0) + key.accidental.rawValue
         let semitoneDifference = targetSemitones - baseSemitones
 
-        // Use static interval constants
-        let interval = switch semitoneDifference {
-            case 0: Interval.P1
-            case 1: Interval.A1
-            case 2: Interval.M2
-            case 3: Interval.m3
-            case 4: Interval.M3
-            case 5: Interval.P4
-            case 6: Interval.A4
-            case 7: Interval.P5
-            case 8: Interval.m6
-            case 9: Interval.M6
-            case 10: Interval.m7
-            case 11: Interval.M7
-            default: Interval.P1 // fallback
+        let interval: Interval = switch semitoneDifference {
+            case 0: .P1
+            case 1: .A1
+            case 2: .M2
+            case 3: .m3
+            case 4: .M3
+            case 5: .P4
+            case 6: .A4
+            case 7: .P5
+            case 8: .m6
+            case 9: .M6
+            case 10: .m7
+            case 11: .M7
+            default: .P1
         }
 
-        return Self.baseLayout.map { layout in
+        return baseLayout.map { layout in
             let transposedPitch = layout.pitch + interval
 
             return HarmonicaNote(

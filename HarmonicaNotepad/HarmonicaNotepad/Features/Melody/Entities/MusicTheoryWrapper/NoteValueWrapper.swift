@@ -8,6 +8,7 @@
 import MusicTheory
 
 nonisolated struct NoteValueWrapper: Codable {
+    // MARK: - Properties
     let type: NoteValueTypeWrapper
     let modifier: NoteModifier.RawValue
 
@@ -18,8 +19,9 @@ nonisolated struct NoteValueWrapper: Codable {
         )
     }
 
+    // MARK: - Init
     init(_ value: NoteValue) {
-        self.type = NoteValueTypeWrapper(value.type)
-        self.modifier = value.modifier.rawValue
+        type = NoteValueTypeWrapper(value.type)
+        modifier = value.modifier.rawValue
     }
 }

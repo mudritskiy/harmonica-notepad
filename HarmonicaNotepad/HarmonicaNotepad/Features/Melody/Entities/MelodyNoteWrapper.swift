@@ -15,7 +15,8 @@ nonisolated struct MelodyNoteWrapper: Codable {
     func value(from notes: [HarmonicaNote]) -> MelodyNote? {
         switch type {
             case .normal:
-                guard let note = notes.first(where: { $0.position == self.position }) else { return nil }
+                guard let note = notes.first(where: { $0.position == position }) else { return nil }
+
                 return MelodyNote(
                     type: type,
                     note: note,
@@ -43,6 +44,7 @@ nonisolated extension [MelodyNoteWrapper] {
     func values(for key: Key) -> [MelodyNote] {
         let layout = HarmonicaLayout(key: key)
         let layoutNotes = layout.notes
-        return self.compactMap { $0.value(from: layoutNotes) }
+        let notes = compactMap { $0.value(from: layoutNotes) }
+        return notes
     }
 }

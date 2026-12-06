@@ -5,14 +5,7 @@
 //  Created by Volodymyr Mudrik on 30.05.2025.
 //
 
-import Combine
 import MusicTheory
-import SwiftUI
-
-enum PlayerEvent {
-    case play(Int?)
-    case stop
-}
 
 protocol PlayerService: AnyObject {
     var playerEvents: EventEmitter<PlayerEvent> { get }

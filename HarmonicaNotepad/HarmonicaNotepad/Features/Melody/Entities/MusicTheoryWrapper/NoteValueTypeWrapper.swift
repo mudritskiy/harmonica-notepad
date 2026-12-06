@@ -8,16 +8,13 @@
 import MusicTheory
 
 nonisolated struct NoteValueTypeWrapper: Codable, Hashable {
-    /// Store only the rate
+    // MARK: - Properties
     var rate: Double
 
-    /// Compute the NoteValueType instance on the fly
-    var value: NoteValueType {
-        NoteValueType(rate: rate, description: "")
-    }
+    var value: NoteValueType { NoteValueType(rate: rate, description: .empty) }
 
-    /// Init from the original NoteValueType
+    // MARK: - Init
     init(_ value: NoteValueType) {
-        self.rate = value.rate
+        rate = value.rate
     }
 }

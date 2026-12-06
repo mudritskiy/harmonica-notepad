@@ -5,8 +5,6 @@
 //  Created by Volodymyr Mudrik on 25.05.2025.
 //
 
-import Foundation
-
 nonisolated enum NoteTechnique: Equatable, Codable, Identifiable {
     enum BendLevel: Int, Codable, Comparable, CaseIterable, Equatable {
         case none

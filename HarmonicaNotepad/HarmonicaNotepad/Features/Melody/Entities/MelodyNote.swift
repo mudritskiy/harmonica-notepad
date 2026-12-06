@@ -5,19 +5,17 @@
 //  Created by Volodymyr Mudrik on 01.07.2025.
 //
 
-import MusicTheory
-
-nonisolated enum MelodyNoteType: Int, Codable {
-    case normal
-    case silence
-    case newLine
-}
+@preconcurrency import MusicTheory
 
 nonisolated struct MelodyNote: Equatable {
+    // MARK: - Properties
     let type: MelodyNoteType
     let note: HarmonicaNote
     let value: NoteValue
 
+    var isServiceNote: Bool { type == .silence || type == .newLine }
+
+    // MARK: - Init
     init(
         type: MelodyNoteType = .normal,
         note: HarmonicaNote,
@@ -31,20 +29,15 @@ nonisolated struct MelodyNote: Equatable {
 
 // MARK: - Presets
 nonisolated extension MelodyNote {
-    // Immutable after init; MusicTheory types are not Sendable
-    nonisolated(unsafe) static let silence = MelodyNote(
+    static let silence = MelodyNote(
         type: .silence,
         note: .default,
         value: NoteValue(type: .quarter)
     )
 
-    nonisolated(unsafe) static let newLine = MelodyNote(
+    static let newLine = MelodyNote(
         type: .newLine,
         note: .default,
         value: NoteValue(type: .quarter)
     )
-
-    var isServiceNote: Bool {
-        type == .silence || type == .newLine
-    }
 }

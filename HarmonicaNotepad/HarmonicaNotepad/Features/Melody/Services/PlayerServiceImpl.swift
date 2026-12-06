@@ -5,30 +5,30 @@
 //  Created by Volodymyr Mudrytskyi on 06.12.2026.
 //
 
-import Combine
 import MusicTheory
-import SwiftUI
 
 final class PlayerServiceImpl: PlayerService {
+    // MARK: - Dependencies
+    private let _player: MidiNotePlayer
+
+    // MARK: - Properties
     let playerEvents: EventEmitter<PlayerEvent>
 
-    private let _player: MidiNotePlayer
-    private var _playbackTask: Task<Void, Never>?
-    private var _currentlyPlayingNote: MelodyNote?
-
-    #warning("Should be removed all that staff ")
-    @Published var isPlayingMelody = false {
+    private(set) var isPlayingMelody = false {
         didSet {
             _isPlayingMelodyContinuation?.yield(isPlayingMelody)
         }
     }
 
-    private var _isPlayingMelodyContinuation: AsyncStream<Bool>.Continuation?
     var isPlayingMelodyStream: AsyncStream<Bool> {
         AsyncStream { [weak self] continuation in
             self?._isPlayingMelodyContinuation = continuation
         }
     }
+
+    private var _isPlayingMelodyContinuation: AsyncStream<Bool>.Continuation?
+    private var _playbackTask: Task<Void, Never>?
+    private var _currentlyPlayingNote: MelodyNote?
 
     // MARK: - Init
     init() {
@@ -65,7 +65,7 @@ final class PlayerServiceImpl: PlayerService {
         _playbackTask?.cancel()
         _playbackTask = nil
         Task {
-            await _didFinishPlayMelody()
+            _didFinishPlayMelody()
         }
     }
 
@@ -80,7 +80,8 @@ final class PlayerServiceImpl: PlayerService {
         _playbackTask = Task {
             for (index, note) in notes.enumerated() {
                 guard !Task.isCancelled else { return }
-                await _notifyPlayingNote(with: index)
+
+                playerEvents.send(PlayerEvent.play(index))
 
                 switch note.type {
                     case .normal:
@@ -94,16 +95,12 @@ final class PlayerServiceImpl: PlayerService {
             }
 
             guard !Task.isCancelled else { return }
-            await _didFinishPlayMelody()
+
+            _didFinishPlayMelody()
         }
     }
 
-    @MainActor
-    private func _notifyPlayingNote(with index: Int?) {
-        playerEvents.send(PlayerEvent.play(index))
-    }
-
-    @MainActor
+    // MARK: - Private
     private func _didFinishPlayMelody() {
         playerEvents.send(PlayerEvent.stop)
         isPlayingMelody = false

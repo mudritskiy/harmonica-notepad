@@ -7,23 +7,6 @@
 
 import SwiftUI
 
-struct MelodyNotePresentationNumberPrimaryViewProps {
-    let baseNote = HarmonicaNote.maxPresentationSize
-
-    let baseFont: FontToken = .headline
-    let techniqueFont: FontToken = .body2
-
-    let directionWidth: CGFloat
-    let holeWidth: CGFloat
-    let techniqueWidth: CGFloat
-
-    init() {
-        self.directionWidth = baseFont.size(with: baseNote.direction.presentation)
-        self.holeWidth = baseFont.size(with: String(baseNote.hole))
-        self.techniqueWidth = techniqueFont.size(with: baseNote.technique.presentation)
-    }
-}
-
 struct MelodyNotePresentationNumberPrimaryView: View {
     let state: MelodyNotePresentationState
     let props: MelodyNotePresentationNumberPrimaryViewProps
@@ -34,6 +17,14 @@ struct MelodyNotePresentationNumberPrimaryView: View {
         } else {
             _noteContent()
         }
+    }
+
+    // MARK: - Private
+    private var _background: some View {
+        RoundedRectangle(cornerRadius: 4)
+            .fill(Theme.colors.background.accent.color)
+            .opacity(state.isPlaying ? 1 : 0)
+            .animation(.easeOut(duration: 0.4), value: state.isPlaying)
     }
 
     private func _silentNoteContent() -> some View {
@@ -74,12 +65,5 @@ struct MelodyNotePresentationNumberPrimaryView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .frame(width: props.techniqueWidth)
-    }
-
-    private var _background: some View {
-        RoundedRectangle(cornerRadius: 4)
-            .fill(Theme.colors.background.accent.color)
-            .opacity(state.isPlaying ? 1 : 0)
-            .animation(.easeOut(duration: 0.4), value: state.isPlaying)
     }
 }

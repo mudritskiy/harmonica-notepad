@@ -9,7 +9,7 @@ struct MelodyStorageTests {
 
     @Test("encoding to JSON and back keeps notes, line breaks and silences in order")
     func jsonRoundTrip() throws {
-        let melody = _makeMelody()
+        let melody = try _makeMelody()
 
         let data = try JSONEncoder().encode(MelodyWrapper(melody))
         let decoded = try JSONDecoder().decode(MelodyWrapper.self, from: data)
@@ -22,8 +22,8 @@ struct MelodyStorageTests {
     }
 
     @Test("reading a stored melody for another key keeps positions and moves pitches to that key")
-    func readingInAnotherKey() {
-        let melody = _makeMelody()
+    func readingInAnotherKey() throws {
+        let melody = try _makeMelody()
         var wrapper = MelodyWrapper(melody)
         wrapper.key = Key(type: .g)
 
@@ -38,9 +38,11 @@ struct MelodyStorageTests {
     }
 
     // MARK: - Private
-    private func _makeMelody() -> Melody {
-        let first = _cNotes.first { $0.hole == 4 && $0.direction == .blow && $0.technique == .natural }!
-        let second = _cNotes.first { $0.hole == 3 && $0.direction == .draw && $0.technique == .bend(.level2) }!
+    private func _makeMelody() throws -> Melody {
+        let first = try #require(_cNotes.first { $0.hole == 4 && $0.direction == .blow && $0.technique == .natural })
+        let second = try #require(
+            _cNotes.first { $0.hole == 3 && $0.direction == .draw && $0.technique == .bend(.level2) }
+        )
         let notes = [
             MelodyNote(note: first, value: NoteValue(type: .half)),
             MelodyNote(note: second, value: NoteValue(type: .eighth)),

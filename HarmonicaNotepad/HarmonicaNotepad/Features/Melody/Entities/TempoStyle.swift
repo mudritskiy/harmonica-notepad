@@ -36,7 +36,7 @@ nonisolated enum TempoStyle: Int, CaseIterable {
             return "≤ \(rawValue) BPM"
         }
 
-        if let previous = all.dropLast().last(where: { $0.rawValue < self.rawValue }) {
+        if let previous = all.dropLast().last(where: { $0.rawValue < rawValue }) {
             let lowerBound = previous.rawValue + 1
             return "\(lowerBound)–\(rawValue) BPM"
         }
