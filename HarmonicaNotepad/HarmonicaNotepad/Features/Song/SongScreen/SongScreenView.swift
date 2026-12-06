@@ -9,16 +9,15 @@ import SwiftData
 import SwiftUI
 
 struct SongScreenView: View {
-    // Identifiable wrapper for routes
     struct ModalRoute: Identifiable {
         let id = UUID()
         let route: SongScreenViewModel.Route
     }
 
+    // MARK: - Properties
     @Environment(\.currentRouter) private var _router: (any AppRouter)?
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var _dismiss
 
-    // Local state for modal presentation
     @State private var _modalRoute: ModalRoute?
     @State private var _hasUnsavedChanges = false
     @State private var _isListSelectionPresented = false
@@ -34,7 +33,6 @@ struct SongScreenView: View {
         __viewModel = State(initialValue: viewModel)
     }
 
-    // MARK: - Render
     var body: some View {
         _screenView()
             .toolbar {
@@ -46,39 +44,30 @@ struct SongScreenView: View {
                 _hasUnsavedChanges = false
             }
             .alertInfo(isPresented: $_viewModel.showAlert, _viewModel.alertInfo)
-            .sheet(item: $_modalRoute) { modalRoute in
-                NavigationStack {
-                    _modalView(for: modalRoute.route)
-                }
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(.thinMaterial)
-                .interactiveDismissDisabled(_hasUnsavedChanges)
-            }
+            .sheet(item: $_modalRoute, content: _modalSheetView)
             .autoSizingBottomSheet(
                 isPresented: $_isListSelectionPresented,
                 props: _viewModel.listSelectionProps
             ) {
-                ListSelectionView(
-                    service: _viewModel._listsService,
-                    songId: _viewModel.song.id
-                )
-                .padding(.all, 16)
+                _listSelectionView()
             }
             .task(id: _isListSelectionPresented) {
                 guard !_isListSelectionPresented else { return }
+
                 _viewModel.fetchLists()
             }
     }
 
+    // MARK: - Private
     @ToolbarContentBuilder
     private func _toolbarContent() -> some ToolbarContent {
         SongToolbarContent(
             isApplyButtonVisible: _hasUnsavedChanges,
-            onDismiss: {
-                dismiss()
+            onCloseTap: {
+                _dismiss()
             },
             onDeleteTap: {
+                let dismiss = _dismiss
                 _viewModel.onDelete {
                     dismiss()
                 }
@@ -88,21 +77,40 @@ struct SongScreenView: View {
             },
             onSaveTap: {
                 _viewModel.save {
-                    dismiss()
+                    _dismiss()
                 }
             }
         )
     }
 
+    private func _modalSheetView(modalRoute: ModalRoute) -> some View {
+        NavigationStack {
+            _modalView(for: modalRoute.route)
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(.thinMaterial)
+        .interactiveDismissDisabled(_hasUnsavedChanges)
+    }
+
     @ViewBuilder
     private func _modalView(for route: SongScreenViewModel.Route) -> some View {
         switch route {
-            case .editSong:
+            case .editSong(let viewModel):
                 SongEditScreenView(
-                    viewModel: _viewModel.songEditScreenViewModel,
+                    viewModel: viewModel,
                     hasUnsavedChanges: $_hasUnsavedChanges
                 )
         }
+    }
+
+    private func _listSelectionView() -> some View {
+        ListSelectionView(
+            songId: _viewModel.song.id,
+            onSelectedListTap: _viewModel.removeSong(from:),
+            onAvailableListTap: _viewModel.addSong(to:)
+        )
+        .padding(.all, 16)
     }
 
     private func _screenView() -> some View {
@@ -122,11 +130,16 @@ struct SongScreenView: View {
                 _viewModel.onPlayTap()
             },
             onEditTap: {
-                _router?.navigate(to: SongScreenRoute.editMelody(
-                    _viewModel.melodyEditScreenViewModel
-                ))
+                _showMelodyEdit()
             }
         )
+    }
+
+    private func _showMelodyEdit() {
+        guard let router = _router else { return }
+
+        let melodyEditScreenViewModel = _viewModel.makeMelodyEditScreenViewModel()
+        router.navigate(to: SongScreenRoute.editMelody(melodyEditScreenViewModel))
     }
 
     private func _contentView() -> some View {
@@ -147,20 +160,24 @@ struct SongScreenView: View {
             backgroundColor: Theme.colors.background.secondary.color,
             borderColor: Theme.colors.background.secondary.color
         ) {
-            VStack(alignment: .leading, spacing: 8) {
-                _songHeaderCardView()
-                    .shadow(
-                        color: Theme.colors.background.shadow.color,
-                        radius: 2,
-                        x: 0,
-                        y: 1
-                    )
-                _songSummarySection()
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-            }
+            _songCardContentView()
         }
         .themeShadow()
+    }
+
+    private func _songCardContentView() -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            _songHeaderCardView()
+                .shadow(
+                    color: Theme.colors.background.shadow.color,
+                    radius: 2,
+                    x: 0,
+                    y: 1
+                )
+            _songSummarySection()
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+        }
     }
 
     private func _songHeaderCardView() -> some View {
@@ -170,67 +187,77 @@ struct SongScreenView: View {
             backgroundColor: Theme.colors.background.accent.color,
             borderColor: Theme.colors.background.accent.color
         ) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: _viewModel.song.artist.isEmpty ? .center : .top, spacing: .zero) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(_viewModel.song.title)
-                            .font(FontToken.title2.value)
-                            .foregroundStyle(Theme.colors.text.contrastSecondary.color)
-                        if !_viewModel.song.artist.isEmpty {
-                            Text(_viewModel.song.artist)
-                                .font(FontToken.headline.value)
-                                .foregroundStyle(Theme.colors.text.contrastSecondary.color)
-                        }
-                    }
-                    Spacer()
-                    _buttonEditTitles()
-                }
+            _songHeaderView()
+                .stretching()
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .padding(.vertical, 8)
+        }
+    }
+
+    private func _songHeaderView() -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            _songTitlesRowView()
                 .frame(minHeight: _titlesMinHeight)
-                if !_viewModel.song.comments.isEmpty {
-                    CustomDivider.horizontal(
-                        color: Theme.colors.background.secondary,
-                        lineWidth: 0.5
-                    )
-                    .padding(.trailing, 8)
-                    Text(_viewModel.song.comments)
-                        .font(FontToken.body2.value)
-                        .foregroundStyle(Theme.colors.text.secondary.color)
-                }
+            if !_viewModel.song.comments.isEmpty {
+                CustomDivider.horizontal(
+                    color: Theme.colors.background.secondary,
+                    lineWidth: 0.5
+                )
+                .padding(.trailing, 8)
+                Text(_viewModel.song.comments)
+                    .font(FontToken.body2.value)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
             }
-            .stretching()
-            .padding(.leading, 16)
-            .padding(.trailing, 8)
-            .padding(.vertical, 8)
+        }
+    }
+
+    private func _songTitlesRowView() -> some View {
+        let titlesAlignment: VerticalAlignment = _viewModel.song.artist.isEmpty ? .center : .top
+        return HStack(alignment: titlesAlignment, spacing: .zero) {
+            _songTitlesView()
+            Spacer()
+            _buttonEditTitles()
+        }
+    }
+
+    private func _songTitlesView() -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(_viewModel.song.title)
+                .font(FontToken.title2.value)
+                .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+            if !_viewModel.song.artist.isEmpty {
+                Text(_viewModel.song.artist)
+                    .font(FontToken.headline.value)
+                    .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+            }
         }
     }
 
     private func _songSummarySection() -> some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 4) {
-                Image(systemName: "key")
-                Text("Key \(_viewModel.song.melody.key.description)")
-            }
-            .frame(maxWidth: .infinity)
-            HStack(spacing: 4) {
-                Image(systemName: "metronome")
-                Text(
-                    "\(String(format: "%d bpm", Int(_viewModel.song.melody.bpm)))"
-                )
-            }
-            .frame(maxWidth: .infinity)
-            HStack(spacing: 4) {
-                Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
-                Text(_viewModel.songDuration)
-            }
-            .frame(maxWidth: .infinity)
-            HStack(spacing: 4) {
-                Image(systemName: "music.note.list")
-                Text("\(String(_viewModel.songCount)) notes")
-            }
-            .frame(maxWidth: .infinity)
+        let keyText = Text("Key \(_viewModel.song.melody.key.description)")
+        let tempoText = Text("\(String(format: "%d bpm", Int(_viewModel.song.melody.bpm)))")
+        let durationText = Text(_viewModel.songDuration)
+        let notesCountText = Text("\(String(_viewModel.songCount)) notes")
+        return HStack(spacing: 8) {
+            _summaryItemView(systemImage: "key", text: keyText)
+                .frame(maxWidth: .infinity)
+            _summaryItemView(systemImage: "metronome", text: tempoText)
+                .frame(maxWidth: .infinity)
+            _summaryItemView(systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90", text: durationText)
+                .frame(maxWidth: .infinity)
+            _summaryItemView(systemImage: "music.note.list", text: notesCountText)
+                .frame(maxWidth: .infinity)
         }
         .font(FontToken.caption.value)
         .foregroundStyle(Theme.colors.text.contrast.color)
+    }
+
+    private func _summaryItemView(systemImage: String, text: Text) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+            text
+        }
     }
 
     private func _songListsView() -> some View {
@@ -247,7 +274,7 @@ struct SongScreenView: View {
 
     private func _buttonEditTitles() -> some View {
         Button {
-            _modalRoute = ModalRoute(route: SongScreenViewModel.Route.editSong)
+            _showSongEdit()
         } label: {
             Image(systemName: "square.and.pencil")
                 .resizable()
@@ -262,12 +289,18 @@ struct SongScreenView: View {
         }
     }
 
+    private func _showSongEdit() {
+        let songEditScreenViewModel = _viewModel.makeSongEditScreenViewModel()
+        _modalRoute = ModalRoute(route: .editSong(songEditScreenViewModel))
+    }
+
     private func _melodyNotesView() -> some View {
-        MelodyNotesPresentationView(
-            props: MelodyNotesPresentationViewProps(
-                melodyRows: _viewModel.melodyRows,
-                playerEventStream: _viewModel.playerEventStream()
-            ),
+        let props = MelodyNotesPresentationViewProps(
+            melodyRows: _viewModel.melodyRows,
+            playerEventStream: _viewModel.playerEventStream()
+        )
+        return MelodyNotesPresentationView(
+            props: props,
             cursorIndex: Binding.constant(nil)
         )
     }

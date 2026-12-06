@@ -16,9 +16,10 @@ struct MelodyEditScreenAssembly {
         _dependencies = dependencies
     }
 
-    func makeViewModel(melody: Melody) -> MelodyEditScreenViewModel {
+    func makeViewModel(melody: Melody, onApply: @escaping (Melody) -> Void) -> MelodyEditScreenViewModel {
         MelodyEditScreenViewModel(
             melody: melody,
+            onApply: onApply,
             playerService: _dependencies.playerService,
             melodyService: _dependencies.melodyService,
             pasteboard: .general,

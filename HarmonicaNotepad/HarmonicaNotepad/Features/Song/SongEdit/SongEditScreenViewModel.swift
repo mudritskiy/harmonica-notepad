@@ -5,48 +5,39 @@
 //  Created by Volodymyr Mudrik on 03.11.2025.
 //
 
-import Combine
 import MusicTheory
-import SwiftData
 import SwiftUI
 
 @Observable
 final class SongEditScreenViewModel {
-    enum Route: Hashable {
-        case editMelody
-    }
-
     // MARK: - Dependencies
-    private let _modelContext: ModelContext
+    private let _onSave: (HarmonicaSongProperties) -> Void
 
     // MARK: - Properties
     var songId: SongId
     var melody: Melody
     var songProperties: HarmonicaSongProperties
 
-    @ObservationIgnored let songProperiesPublisher = PassthroughSubject<HarmonicaSongProperties, Never>()
-
     // MARK: - Init
-    init(song: HarmonicaSong?, modelContext: ModelContext) {
-        _modelContext = modelContext
+    init(song: HarmonicaSong?, onSave: @escaping (HarmonicaSongProperties) -> Void) {
+        _onSave = onSave
         if let song {
-            self.songProperties = SongEditableProperties(with: song)
-            self.songId = song.id
-            self.melody = song.melody.value
+            songProperties = SongEditableProperties(with: song)
+            songId = song.id
+            melody = song.melody.value
         } else {
-            self.songProperties = SongEditableProperties()
-            self.songId = UUID()
-            self.melody = Melody()
+            songProperties = SongEditableProperties()
+            songId = UUID()
+            melody = Melody()
         }
     }
 
-    // MARK: - View Actions
     func isMelodyAvailable() -> Bool {
         !melody.notes.isEmpty
     }
 
     func saveProperties() {
-        songProperiesPublisher.send(songProperties)
+        _onSave(songProperties)
     }
 
     func binding(for property: HarmonicaSongProperty) -> Binding<String> {
@@ -61,6 +52,7 @@ final class SongEditScreenViewModel {
                     get: { self.songProperties.artist },
                     set: {
                         guard self.songProperties.artist != $0 else { return }
+
                         self.songProperties.artist = $0
                     }
                 )

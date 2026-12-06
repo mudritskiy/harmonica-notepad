@@ -8,15 +8,9 @@
 import SwiftUI
 
 struct ButtonBackgroundView: View {
-    let innerStrokeColor: Color
-    let innerStrokeWidth: CGFloat = 1
-    let innerStrokePadding: CGFloat = 0.5
-
-    init(
-        innerStrokeColor: Color = Theme.colors.background.accent.color
-    ) {
-        self.innerStrokeColor = innerStrokeColor
-    }
+    // MARK: - Properties
+    private let _innerStrokeWidth: CGFloat = 1
+    private let _innerStrokePadding: CGFloat = 0.5
 
     var body: some View {
         ZStack {
@@ -26,9 +20,9 @@ struct ButtonBackgroundView: View {
             Circle()
                 .stroke(
                     Theme.colors.background.secondary.color,
-                    lineWidth: innerStrokeWidth
+                    lineWidth: _innerStrokeWidth
                 )
-                .padding(innerStrokePadding)
+                .padding(_innerStrokePadding)
         }
     }
 }

@@ -5,7 +5,6 @@
 //  Created by Volodymyr Mudrytskyi on 06.12.2026.
 //
 
-import Combine
 @testable import HarmonicaNotepad
 import MusicTheory
 import Testing
@@ -143,13 +142,12 @@ struct MelodyEditScreenViewModelTests {
         #expect(viewModel.showAlert)
     }
 
-    @Test("apply publishes the current melody and dismisses")
+    @Test("apply passes the current melody to onApply and dismisses")
     func apply() throws {
         let notes = _notes(3)
-        let viewModel = _makeViewModel(notes: notes).viewModel
-        var publishedMelodies: [Melody] = []
+        var appliedMelodies: [Melody] = []
+        let viewModel = _makeViewModel(notes: notes, onApply: { appliedMelodies.append($0) }).viewModel
         var dismissCount = 0
-        let cancellable = viewModel.melodyPublisher.sink { publishedMelodies.append($0) }
         viewModel.dismiss = { dismissCount += 1 }
 
         viewModel.onApplyTap()
@@ -157,10 +155,9 @@ struct MelodyEditScreenViewModelTests {
         let apply = try #require(viewModel.alertInfo.buttons.first { $0.title == "Apply" })
         apply.action()
 
-        #expect(publishedMelodies.count == 1)
-        #expect(publishedMelodies.first?.notes == notes)
+        #expect(appliedMelodies.count == 1)
+        #expect(appliedMelodies.first?.notes == notes)
         #expect(dismissCount == 1)
-        cancellable.cancel()
     }
 
     @Test("tempo change updates the tempo and closes the sheet, key tap opens the key sheet and stops playback")
@@ -184,13 +181,15 @@ struct MelodyEditScreenViewModelTests {
 
     private func _makeViewModel(
         notes: [MelodyNote],
-        pasteboardText: String? = nil
+        pasteboardText: String? = nil,
+        onApply: @escaping (Melody) -> Void = { _ in }
     ) -> (viewModel: MelodyEditScreenViewModel, player: FakePlayerService, pasteboard: UIPasteboard) {
         let player = FakePlayerService()
         let pasteboard = UIPasteboard.withUniqueName()
         pasteboard.string = pasteboardText
         let viewModel = MelodyEditScreenViewModel(
             melody: Melody(key: .default, tempo: .default, notes: notes),
+            onApply: onApply,
             playerService: player,
             melodyService: MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()),
             pasteboard: pasteboard,

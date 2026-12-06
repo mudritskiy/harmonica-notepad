@@ -1,5 +1,5 @@
 //
-//  SongBottomToolbarButtonEditMelodyView.swift
+//  ToolbarButtonView.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 20.03.2026.
@@ -12,11 +12,11 @@ struct ToolbarButtonView: View {
     let icon: Image
     let onTap: Action
 
-    // MARK: - Render
     var body: some View {
         _button()
     }
 
+    // MARK: - Private
     private func _button() -> some View {
         Button(action: onTap) {
             _buttonContent()

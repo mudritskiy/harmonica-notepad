@@ -5,7 +5,6 @@
 //  Created by Volodymyr Mudrik on 30.05.2025.
 //
 
-import Combine
 import MusicTheory
 import SwiftUI
 
@@ -23,6 +22,7 @@ final class MelodyEditScreenViewModel {
     private let _playerService: PlayerService
     private let _melodyService: MelodyService
     private let _pasteboard: UIPasteboard
+    private let _onApply: (Melody) -> Void
 
     // MARK: - Published properties
     var showAlert = false
@@ -47,16 +47,15 @@ final class MelodyEditScreenViewModel {
     private var _notesGrid: HarmonicaLayoutNotesGrid
 
     private var _playbackTask: Task<Void, Never>?
-    private var _cancellables = Set<AnyCancellable>()
     private var _serviceKeyboardTask: Task<Void, Never>?
 
     @ObservationIgnored let serviceKeyboardEvents = EventStream<ServiceKeyboardEvent>()
-    @ObservationIgnored let melodyPublisher = PassthroughSubject<Melody, Never>()
     @ObservationIgnored var layoutViewProps: HarmonicaLayoutViewProps?
 
     // MARK: - Init
     init(
         melody: Melody,
+        onApply: @escaping (Melody) -> Void,
         playerService: PlayerService,
         melodyService: MelodyService,
         pasteboard: UIPasteboard,
@@ -65,6 +64,7 @@ final class MelodyEditScreenViewModel {
         _playerService = playerService
         _melodyService = melodyService
         _pasteboard = pasteboard
+        _onApply = onApply
 
         let melodyKey = melody.key
         let layout = HarmonicaLayout(key: melodyKey)
@@ -244,7 +244,7 @@ final class MelodyEditScreenViewModel {
             tempo: tempo,
             notes: notes
         )
-        melodyPublisher.send(melody)
+        _onApply(melody)
     }
 
     func onCancelTap() {

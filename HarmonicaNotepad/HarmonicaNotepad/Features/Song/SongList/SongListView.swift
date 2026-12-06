@@ -8,96 +8,83 @@
 import SwiftData
 import SwiftUI
 
-enum SongListRoute: Hashable, Equatable {
-    case showSong(HarmonicaSong)
-    case settings
-    case backupRestore
-}
-
-@Observable
-final class SongListViewModel {
-    private let _modelContext: ModelContext
-    var songs: [HarmonicaSong] = []
-
-    init(modelContext: ModelContext) {
-        _modelContext = modelContext
-    }
-
-    func fetchSongs() {
-        let descriptor = _songDescriptor()
-        guard let songs = try? _modelContext.fetch(descriptor) else { return }
-        self.songs = songs
-    }
-
-    func delete(at offsets: IndexSet) {
-        guard let offset = offsets.first else { return }
-        let song = songs.remove(at: offset)
-        _modelContext.delete(song)
-        // TODO: Oparation faild
-        try? _modelContext.save()
-    }
-
-    private func _songDescriptor() -> FetchDescriptor<HarmonicaSong> {
-        FetchDescriptor<HarmonicaSong>()
-    }
-}
-
 struct SongListView: View {
+    // MARK: - Properties
     @Bindable private var _viewModel: SongListViewModel
     @Environment(MainRouter.self) private var _router
 
+    // MARK: - Init
     init(viewModel: SongListViewModel) {
         _viewModel = viewModel
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(_viewModel.songs) { song in
-                    Button {
-                        _router.navigate(to: SongListRoute.showSong(song))
-                    } label: {
-                        CardContainer(
-                            backgroundColor: Theme.colors.background.highlight.color,
-                            borderColor: Theme.colors.background.highlight.color
-                        ) {
-                            HStack(alignment: .center, spacing: .zero) {
-                                Text(song.title)
-                                    .font(FontToken.body1.value)
-                                    .foregroundStyle(Theme.colors.text.highlight.color)
-                                Spacer()
-                            }
-                            .padding(.all, 16)
-                        }
-                    }
-                }
-                //            .onDelete { offsets in
-                //                _viewModel.delete(at: offsets)
-                //            }
-            }
-            .padding(.horizontal, 16)
+            _songsView()
         }
         .onAppear {
             _viewModel.fetchSongs()
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    _router.navigate(to: SongListRoute.settings)
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("Settings")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    let newSong: HarmonicaSong = .new()
-                    _router.navigate(to: SongListRoute.showSong(newSong))
-                } label: {
-                    Text("Add")
-                }
-            }
+            _toolbarContent()
         }
         .environment(_router)
+    }
+
+    // MARK: - Private
+    private func _songsView() -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(_viewModel.songs) { song in
+                _songButton(song: song)
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func _songButton(song: HarmonicaSong) -> some View {
+        Button {
+            _router.navigate(to: SongListRoute.showSong(song))
+        } label: {
+            _songCardView(song: song)
+        }
+    }
+
+    private func _songCardView(song: HarmonicaSong) -> some View {
+        CardContainer(
+            backgroundColor: Theme.colors.background.highlight.color,
+            borderColor: Theme.colors.background.highlight.color
+        ) {
+            _songTitleView(song: song)
+                .padding(.all, 16)
+        }
+    }
+
+    private func _songTitleView(song: HarmonicaSong) -> some View {
+        HStack(alignment: .center, spacing: .zero) {
+            Text(song.title)
+                .font(FontToken.body1.value)
+                .foregroundStyle(Theme.colors.text.highlight.color)
+            Spacer()
+        }
+    }
+
+    @ToolbarContentBuilder
+    private func _toolbarContent() -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                _router.navigate(to: SongListRoute.settings)
+            } label: {
+                Image(systemName: "gearshape")
+            }
+            .accessibilityLabel("Settings")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                let newSong: HarmonicaSong = .new()
+                _router.navigate(to: SongListRoute.showSong(newSong))
+            } label: {
+                Text("Add")
+            }
+        }
     }
 }

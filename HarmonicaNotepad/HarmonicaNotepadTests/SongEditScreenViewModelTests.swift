@@ -5,20 +5,16 @@
 //  Created by Volodymyr Mudrytskyi on 06.12.2026.
 //
 
-import Combine
 @testable import HarmonicaNotepad
-import SwiftData
 import Testing
 
 @Suite("SongEditScreenViewModel")
 struct SongEditScreenViewModelTests {
-    private let _container = Preview().container
-
     @Test("init copies title, artist and comments from the song")
     func initWithSong() {
         let song = Preview().sampleSong()
 
-        let viewModel = SongEditScreenViewModel(song: song, modelContext: _container.mainContext)
+        let viewModel = SongEditScreenViewModel(song: song, onSave: { _ in })
 
         #expect(viewModel.songProperties.title == song.title)
         #expect(viewModel.songProperties.artist == song.artist)
@@ -29,7 +25,7 @@ struct SongEditScreenViewModelTests {
 
     @Test("init without a song gives empty properties and no melody")
     func initWithoutSong() {
-        let viewModel = SongEditScreenViewModel(song: nil, modelContext: _container.mainContext)
+        let viewModel = SongEditScreenViewModel(song: nil, onSave: { _ in })
 
         #expect(viewModel.songProperties.title == .empty)
         #expect(viewModel.songProperties.artist == .empty)
@@ -40,7 +36,7 @@ struct SongEditScreenViewModelTests {
     @Test("bindings write through to the properties, an identical artist is ignored")
     func bindings() {
         let song = Preview().sampleSong()
-        let viewModel = SongEditScreenViewModel(song: song, modelContext: _container.mainContext)
+        let viewModel = SongEditScreenViewModel(song: song, onSave: { _ in })
 
         viewModel.binding(for: .title).wrappedValue = "X"
         #expect(viewModel.songProperties.title == "X")
@@ -55,16 +51,14 @@ struct SongEditScreenViewModelTests {
         #expect(viewModel.songProperties.comments == "Z")
     }
 
-    @Test("saveProperties publishes the current properties")
+    @Test("saveProperties passes the current properties to onSave")
     func saveProperties() {
-        let viewModel = SongEditScreenViewModel(song: nil, modelContext: _container.mainContext)
-        var publishedTitles: [String] = []
-        let cancellable = viewModel.songProperiesPublisher.sink { publishedTitles.append($0.title) }
+        var savedTitles: [String] = []
+        let viewModel = SongEditScreenViewModel(song: nil) { savedTitles.append($0.title) }
 
         viewModel.songProperties.title = "Published"
         viewModel.saveProperties()
 
-        #expect(publishedTitles == ["Published"])
-        cancellable.cancel()
+        #expect(savedTitles == ["Published"])
     }
 }

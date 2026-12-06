@@ -83,13 +83,13 @@ struct SongScreenViewModelTests {
     }
 
     @Test("saved properties update the song and mark unsaved changes")
-    func savedProperties() async {
+    func savedProperties() {
         let song = _makeSong(noteCount: 1)
         let viewModel = _makeViewModel(song: song).viewModel
+        let songEditScreenViewModel = viewModel.makeSongEditScreenViewModel()
 
-        viewModel.songEditScreenViewModel.songProperties.title = "New"
-        viewModel.songEditScreenViewModel.saveProperties()
-        try? await TestWaiting.until { viewModel.hasUnsavedChanges }
+        songEditScreenViewModel.songProperties.title = "New"
+        songEditScreenViewModel.saveProperties()
 
         #expect(song.title == "New")
         #expect(viewModel.hasUnsavedChanges)
@@ -133,6 +133,109 @@ struct SongScreenViewModelTests {
         #expect(remaining.isEmpty)
     }
 
+    @Test("a melody edit view model made after a discarded edit starts from the saved notes")
+    func melodyEditAfterDiscardStartsFromSavedNotes() throws {
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 3)).viewModel
+        let discardedEditViewModel = viewModel.makeMelodyEditScreenViewModel()
+        discardedEditViewModel.onServiceKeyTap(.addSpace)
+        discardedEditViewModel.onCancelTap()
+        let discard = try #require(discardedEditViewModel.alertInfo.buttons.first { $0.title == "Discard" })
+        discard.action()
+
+        let melodyEditScreenViewModel = viewModel.makeMelodyEditScreenViewModel()
+
+        #expect(discardedEditViewModel.notes.count == 4)
+        #expect(melodyEditScreenViewModel.notes.count == 3)
+    }
+
+    @Test("a song edit view model made after closing without save starts from the saved properties")
+    func songEditAfterCloseStartsFromSavedProperties() {
+        let song = _makeSong(noteCount: 1)
+        let viewModel = _makeViewModel(song: song).viewModel
+        let closedEditViewModel = viewModel.makeSongEditScreenViewModel()
+        closedEditViewModel.songProperties.title = "Unsaved"
+
+        let songEditScreenViewModel = viewModel.makeSongEditScreenViewModel()
+
+        #expect(songEditScreenViewModel.songProperties.title == "Song")
+        #expect(song.title == "Song")
+    }
+
+    @Test("service keyboard events reach a second melody edit view model")
+    func serviceKeyboardEventsReachSecondEditor() async throws {
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 3)).viewModel
+        let firstEditViewModel = viewModel.makeMelodyEditScreenViewModel()
+        let firstListening = _listenToServiceKeyboard(of: firstEditViewModel)
+        firstListening.cancel()
+
+        let secondEditViewModel = viewModel.makeMelodyEditScreenViewModel()
+        let secondListening = _listenToServiceKeyboard(of: secondEditViewModel)
+        await Task.yield()
+        secondEditViewModel.serviceKeyboardEvents.send(.addSpace)
+        try await TestWaiting.until { secondEditViewModel.notes.count == 4 }
+        secondListening.cancel()
+
+        #expect(secondEditViewModel !== firstEditViewModel)
+        #expect(secondEditViewModel.notes.count == 4)
+    }
+
+    @Test("applying in the melody editor while playing stops the playback when the editor is released")
+    func applyWhilePlayingStopsOnEditorRelease() async throws {
+        let (viewModel, player) = _makeViewModel(song: _makeSong(noteCount: 3))
+        var melodyEditScreenViewModel: MelodyEditScreenViewModel? = viewModel.makeMelodyEditScreenViewModel()
+        melodyEditScreenViewModel?.onPlayTap()
+        melodyEditScreenViewModel?.onApplyTap()
+        let apply = try #require(melodyEditScreenViewModel?.alertInfo.buttons.first { $0.title == "Apply" })
+        apply.action()
+        #expect(player.stopCallCount == 0)
+
+        melodyEditScreenViewModel = nil
+        try await TestWaiting.until { player.stopCallCount == 1 }
+
+        #expect(player.stopCallCount == 1)
+    }
+
+    @Test("adding and removing the song updates the lists with the song immediately")
+    func addAndRemoveSongUpdatesListsImmediately() {
+        let context = _container.mainContext
+        let list = SongsList(name: "First")
+        context.insert(list)
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 1)).viewModel
+
+        viewModel.addSong(to: list)
+        #expect(viewModel.listsWithSong.map(\.name) == ["First"])
+        #expect(viewModel.isSongListVisible)
+
+        viewModel.removeSong(from: list)
+        #expect(viewModel.listsWithSong.isEmpty)
+        #expect(!viewModel.isSongListVisible)
+    }
+
+    @Test("releasing the song screen while playing stops the playback")
+    func releaseWhilePlayingStops() async throws {
+        let player = FakePlayerService()
+        var viewModel: SongScreenViewModel? = _makeViewModel(song: _makeSong(noteCount: 3), player: player).viewModel
+        viewModel?.onPlayTap()
+
+        viewModel = nil
+        try await TestWaiting.until { player.stopCallCount == 1 }
+
+        #expect(player.stopCallCount == 1)
+    }
+
+    @Test("releasing a discarded second song screen does not stop the first one's playback")
+    func releaseOfDiscardedScreenKeepsPlayback() async throws {
+        let player = FakePlayerService()
+        let playingViewModel = _makeViewModel(song: _makeSong(noteCount: 3), player: player).viewModel
+        playingViewModel.onPlayTap()
+
+        _ = _makeViewModel(song: _makeSong(noteCount: 3), player: player)
+        try await TestWaiting.until(timeout: .milliseconds(200)) { player.stopCallCount > 0 }
+
+        #expect(player.stopCallCount == 0)
+        #expect(player.isPlayingMelody)
+    }
+
     // MARK: - Private
     private func _makeSong(noteCount: Int) -> HarmonicaSong {
         let note = HarmonicaLayout(key: .default).notes[0]
@@ -144,8 +247,10 @@ struct SongScreenViewModelTests {
         return HarmonicaSong(id: UUID(), title: "Song", melody: MelodyWrapper(melody))
     }
 
-    private func _makeViewModel(song: HarmonicaSong) -> (viewModel: SongScreenViewModel, player: FakePlayerService) {
-        let player = FakePlayerService()
+    private func _makeViewModel(
+        song: HarmonicaSong,
+        player: FakePlayerService = FakePlayerService()
+    ) -> (viewModel: SongScreenViewModel, player: FakePlayerService) {
         let melodyService = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl())
         let listsService = SongsListsServiceImpl()
         let dependencies = AppDependencies(
@@ -162,8 +267,16 @@ struct SongScreenViewModelTests {
             melodyService: melodyService,
             listsService: listsService,
             melodyEditScreenAssembly: MelodyEditScreenAssembly(dependencies: dependencies),
-            songEditScreenAssembly: SongEditScreenAssembly(dependencies: dependencies)
+            songEditScreenAssembly: SongEditScreenAssembly()
         )
         return (viewModel, player)
+    }
+
+    private func _listenToServiceKeyboard(of viewModel: MelodyEditScreenViewModel) -> Task<Void, Never> {
+        Task {
+            for await event in viewModel.serviceKeyboardEvents.stream {
+                viewModel.onServiceKeyTap(event)
+            }
+        }
     }
 }

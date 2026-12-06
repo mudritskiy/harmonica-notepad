@@ -1,5 +1,5 @@
 //
-//  HarmonicaSongAdditionalKey.swift
+//  SongAdditionalKey.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 12.04.2026.

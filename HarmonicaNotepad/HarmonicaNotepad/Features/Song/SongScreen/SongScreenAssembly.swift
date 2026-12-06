@@ -24,7 +24,7 @@ struct SongScreenAssembly {
             melodyService: _dependencies.melodyService,
             listsService: _dependencies.songsListsService,
             melodyEditScreenAssembly: MelodyEditScreenAssembly(dependencies: _dependencies),
-            songEditScreenAssembly: SongEditScreenAssembly(dependencies: _dependencies)
+            songEditScreenAssembly: SongEditScreenAssembly()
         )
     }
 }
