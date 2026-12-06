@@ -38,26 +38,25 @@ Useful for learning play on harmonica.
 
 ## 🏗 Architecture
 
+Feature-first. A model or service lives in the feature that owns it; only cross-cutting code sits at the top level.
+Xcode folders are synchronized with disk.
+
 ```
 HarmonicaNotepad/
-├── App/
-│   ├── HarmonicaNotepadApp.swift       # Entry point, SwiftData container setup
-│   └── AppNavigationModel.swift        # Central navigation coordinator
-├── Navigation/
-│   ├── AppRouterImpl.swift             # Generic scoped router
-│   ├── TabRouters.swift                # Type aliases per tab scope
-│   └── Destinations/                   # NavigationDestination modifiers per tab
-├── Models/
-│   ├── Song.swift                      # @Model — song metadata
-│   ├── Melody.swift                    # @Model — tab/note sequence
-│   └── HarmonicaLayoutConfiguration.swift  # @Observable layout config
-├── Views/
-│   ├── SongListView.swift
-│   ├── SongDetailView.swift
-│   ├── MelodyEditorView.swift
-│   └── HarmonicaLayoutView.swift
-└── Components/
-    └── Shared reusable SwiftUI components
+├── App/              Entry point, AppDelegate, ContentTabsView (tab container), ContentTab
+│   └── Navigation/   AppNavigationModel, scoped routers, per-tab destinations
+├── Features/
+│   ├── Song/         Entities/ (HarmonicaSong) · Services/ · SongList/ · SongScreen/ · SongEdit/
+│   ├── Melody/       Entities/ (Melody, MelodyNote, HarmonicaNote…) · Services/ (parser, player)
+│   │                 MelodyEdit/ · NotesPresentation/
+│   ├── SongsLists/   Entities/ · Services/ · list views
+│   ├── Search/       Search tab
+│   ├── Favorites/    Favorites tab (not implemented yet)
+│   └── Settings/     Settings, Backup & Restore, Services/ (BackupService)
+├── Persistence/      SwiftData container service
+├── DesignSystem/     Colors, fonts, theme, modifiers, Components/ (shared SwiftUI views)
+├── Common/           Extensions/, Helpers/, Constants, preview fixtures
+└── Resources/        Assets, harmonica soundfont
 ```
 
 ## 📦 Dependencies
