@@ -20,8 +20,8 @@ enum SongScreenRoute: Hashable {
 
     func hash(into hasher: inout Hasher) {
         switch self {
-            case .editMelody(let vm):
-                hasher.combine(ObjectIdentifier(vm))
+            case .editMelody(let viewModel):
+                hasher.combine(ObjectIdentifier(viewModel))
         }
     }
 }

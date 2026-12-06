@@ -12,7 +12,6 @@ struct ContentTabsView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: ContentTabsViewModel
     @Environment(AppNavigationModel.self) private var _appNavigation
-    @Environment(\.modelContext) private var _context
 
     private let _allTabs: [ContentTab] = [.songs, .lists, .favorites, .search]
 
@@ -23,7 +22,6 @@ struct ContentTabsView: View {
         _viewModel = viewModel
     }
 
-    // MARK: - Render
     var body: some View {
         @Bindable var appNavigation = _appNavigation
 
@@ -34,49 +32,7 @@ struct ContentTabsView: View {
                     systemImage: tab.imageName(selectedTab: appNavigation.selectedTab),
                     value: tab
                 ) {
-                    switch tab {
-                        case .songs:
-                            @Bindable var router = appNavigation.mainRouter
-                            NavigationStack(path: $router.path) {
-                                SongListView(viewModel: _viewModel.songListViewModel)
-                                    .navigationDestination(for: SongListRoute.self) { route in
-                                        switch route {
-                                            case .showSong(let song):
-                                                SongScreenView(
-                                                    viewModel: _viewModel.songScreenAssembly.makeViewModel(song: song)
-                                                )
-                                            case .settings:
-                                                SettingsView()
-                                            case .backupRestore:
-                                                BackupRestoreView(
-                                                    viewModel: _viewModel.backupRestoreAssembly.makeViewModel()
-                                                )
-                                        }
-                                    }
-                                    .modifier(SongScreenDestinations())
-                            }
-                            .environment(router)
-                            .environment(\.currentRouter, router)
-                        case .lists:
-                            @Bindable var router = appNavigation.songsLists
-                            NavigationStack(path: $router.path) {
-                                SongsListsView()
-                            }
-                            .environment(router)
-                        case .favorites:
-                            @Bindable var router = appNavigation.favoriteRouter
-                            NavigationStack(path: $router.path) {
-                                NoteView()
-                            }
-                            .environment(router)
-                        case .search:
-                            @Bindable var router = appNavigation.searchList
-                            NavigationStack(path: $router.path) {
-                                SearchListView()
-                                    .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly))
-                            }
-                            .environment(\.currentRouter, router)
-                    }
+                    _tabContentView(tab: tab, appNavigation: appNavigation)
                 }
             }
         }
@@ -87,8 +43,67 @@ struct ContentTabsView: View {
     }
 
     // MARK: - Private
+    @ViewBuilder
+    private func _tabContentView(tab: ContentTab, appNavigation: AppNavigationModel) -> some View {
+        switch tab {
+            case .songs: _songsTabView(router: appNavigation.mainRouter)
+            case .lists: _listsTabView(router: appNavigation.songsLists)
+            case .favorites: _favoritesTabView(router: appNavigation.favoriteRouter)
+            case .search: _searchTabView(router: appNavigation.searchList)
+        }
+    }
+
+    private func _songsTabView(router: MainRouter) -> some View {
+        @Bindable var router = router
+        return NavigationStack(path: $router.path) {
+            SongListView(viewModel: _viewModel.songListViewModel)
+                .navigationDestination(for: SongListRoute.self, destination: _songListDestinationView)
+                .modifier(SongScreenDestinations())
+        }
+        .environment(router)
+        .environment(\.currentRouter, router)
+    }
+
+    private func _listsTabView(router: SongsListsRouter) -> some View {
+        @Bindable var router = router
+        return NavigationStack(path: $router.path) {
+            SongsListsView()
+        }
+        .environment(router)
+    }
+
+    private func _favoritesTabView(router: FavoritesRouter) -> some View {
+        @Bindable var router = router
+        return NavigationStack(path: $router.path) {
+            NoteView()
+        }
+        .environment(router)
+    }
+
+    private func _searchTabView(router: SearchListRouter) -> some View {
+        @Bindable var router = router
+        return NavigationStack(path: $router.path) {
+            SearchListView()
+                .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly))
+        }
+        .environment(\.currentRouter, router)
+    }
+
+    @ViewBuilder
+    private func _songListDestinationView(route: SongListRoute) -> some View {
+        switch route {
+            case .showSong(let song):
+                SongScreenView(viewModel: _viewModel.songScreenAssembly.makeViewModel(song: song))
+            case .settings:
+                SettingsView()
+            case .backupRestore:
+                BackupRestoreView(viewModel: _viewModel.backupRestoreAssembly.makeViewModel())
+        }
+    }
+
     private func _openIncomingBackupFile(_ fileURL: URL) {
         guard fileURL.isFileURL else { return }
+
         _appNavigation.incomingBackupFileURL = fileURL
         _appNavigation.selectedTab = .songs
         _appNavigation.mainRouter.popToRoot()

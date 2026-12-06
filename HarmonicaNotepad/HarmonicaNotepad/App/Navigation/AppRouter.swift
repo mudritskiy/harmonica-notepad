@@ -24,6 +24,7 @@ extension AppRouter {
 
     func navigateBack() {
         guard !isEmpty else { return }
+
         path.removeLast()
     }
 
@@ -32,7 +33,7 @@ extension AppRouter {
     }
 }
 
-// MARK: - AppRouter
+// MARK: - AppRouterImpl
 @Observable
 final class AppRouterImpl<Scope>: AppRouter {
     var path = NavigationPath()

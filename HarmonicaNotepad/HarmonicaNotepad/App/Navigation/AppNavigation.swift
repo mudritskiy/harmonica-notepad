@@ -1,5 +1,5 @@
 //
-//  AppRouter.swift
+//  AppNavigation.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 21.06.2025.
@@ -21,6 +21,7 @@ class AppNavigationModel {
         enum Favorites {}
     }
 
+    // MARK: - Properties
     var mainRouter = MainRouter()
     var songsLists = SongsListsRouter()
     var searchList = SearchListRouter()
