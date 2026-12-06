@@ -125,6 +125,15 @@
 		FEF53F0A2EDCB3AF007307A7 /* SongListDetailedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF53F092EDCB3AE007307A7 /* SongListDetailedView.swift */; };
 		FEF53F0C2EDCD3A7007307A7 /* SongsListDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF53F0B2EDCD3A6007307A7 /* SongsListDetailsView.swift */; };
 		FEF61F592DE4E66B009A504F /* HarmonicaLayoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF61F582DE4E658009A504F /* HarmonicaLayoutView.swift */; };
+		51EF0481849ED830F6696DEE /* TabTextParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512C8E716F4A74C5D1E8A1E2 /* TabTextParsingTests.swift */; };
+		0BFADDC5A22C236B62258FDE /* HarmonicaLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A6A5C909FD418F89EAE69F0 /* HarmonicaLayoutTests.swift */; };
+		76B843E3879B9A8120B777E8 /* NotePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F6398031C439F5181DDA46 /* NotePresentationTests.swift */; };
+		6384E97AF8D701EE08C2A437 /* MelodyStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D09EB3B6EB3FA61548CAD0C /* MelodyStorageTests.swift */; };
+		7965AB04DEE2506818A46252 /* MelodyRowsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFCD27412DF9807696D8E0E /* MelodyRowsTests.swift */; };
+		CACAC124C6CA3BC298B2D59E /* SongsListsMembershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92510F2F77800C99F25F3E8 /* SongsListsMembershipTests.swift */; };
+		AD6ED19133E13B60899A5E94 /* SongExtraDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33F43BC3EC7EB0AA65E8984A /* SongExtraDataTests.swift */; };
+		B9D7CAD753D1CCA25F1F939A /* TextCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA763FFEE932BF73CFCEC1EB /* TextCleanupTests.swift */; };
+		BCBB7EBE54CDD66B5A69CC97 /* RealBackupSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5869D129CEC0B4D070F0A660 /* RealBackupSnapshotTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -265,6 +274,15 @@
 		FEF53F092EDCB3AE007307A7 /* SongListDetailedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongListDetailedView.swift; sourceTree = "<group>"; };
 		FEF53F0B2EDCD3A6007307A7 /* SongsListDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongsListDetailsView.swift; sourceTree = "<group>"; };
 		FEF61F582DE4E658009A504F /* HarmonicaLayoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarmonicaLayoutView.swift; sourceTree = "<group>"; };
+		512C8E716F4A74C5D1E8A1E2 /* TabTextParsingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TabTextParsingTests.swift; sourceTree = "<group>"; };
+		6A6A5C909FD418F89EAE69F0 /* HarmonicaLayoutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HarmonicaLayoutTests.swift; sourceTree = "<group>"; };
+		29F6398031C439F5181DDA46 /* NotePresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotePresentationTests.swift; sourceTree = "<group>"; };
+		1D09EB3B6EB3FA61548CAD0C /* MelodyStorageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MelodyStorageTests.swift; sourceTree = "<group>"; };
+		DCFCD27412DF9807696D8E0E /* MelodyRowsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MelodyRowsTests.swift; sourceTree = "<group>"; };
+		D92510F2F77800C99F25F3E8 /* SongsListsMembershipTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SongsListsMembershipTests.swift; sourceTree = "<group>"; };
+		33F43BC3EC7EB0AA65E8984A /* SongExtraDataTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SongExtraDataTests.swift; sourceTree = "<group>"; };
+		DA763FFEE932BF73CFCEC1EB /* TextCleanupTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextCleanupTests.swift; sourceTree = "<group>"; };
+		5869D129CEC0B4D070F0A660 /* RealBackupSnapshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RealBackupSnapshotTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -622,6 +640,15 @@
 			children = (
 				FEAF08452C4055850014DA01 /* HarmonicaNotepadTests.swift */,
 				7A452990B943EB01F1E26454 /* BackupServiceTests.swift */,
+				512C8E716F4A74C5D1E8A1E2 /* TabTextParsingTests.swift */,
+				6A6A5C909FD418F89EAE69F0 /* HarmonicaLayoutTests.swift */,
+				29F6398031C439F5181DDA46 /* NotePresentationTests.swift */,
+				1D09EB3B6EB3FA61548CAD0C /* MelodyStorageTests.swift */,
+				DCFCD27412DF9807696D8E0E /* MelodyRowsTests.swift */,
+				D92510F2F77800C99F25F3E8 /* SongsListsMembershipTests.swift */,
+				33F43BC3EC7EB0AA65E8984A /* SongExtraDataTests.swift */,
+				DA763FFEE932BF73CFCEC1EB /* TextCleanupTests.swift */,
+				5869D129CEC0B4D070F0A660 /* RealBackupSnapshotTests.swift */,
 			);
 			path = HarmonicaNotepadTests;
 			sourceTree = "<group>";
@@ -1003,6 +1030,15 @@
 			files = (
 				FEAF08462C4055850014DA01 /* HarmonicaNotepadTests.swift in Sources */,
 				F07106E30150C1099402C0CD /* BackupServiceTests.swift in Sources */,
+				51EF0481849ED830F6696DEE /* TabTextParsingTests.swift in Sources */,
+				0BFADDC5A22C236B62258FDE /* HarmonicaLayoutTests.swift in Sources */,
+				76B843E3879B9A8120B777E8 /* NotePresentationTests.swift in Sources */,
+				6384E97AF8D701EE08C2A437 /* MelodyStorageTests.swift in Sources */,
+				7965AB04DEE2506818A46252 /* MelodyRowsTests.swift in Sources */,
+				CACAC124C6CA3BC298B2D59E /* SongsListsMembershipTests.swift in Sources */,
+				AD6ED19133E13B60899A5E94 /* SongExtraDataTests.swift in Sources */,
+				B9D7CAD753D1CCA25F1F939A /* TextCleanupTests.swift in Sources */,
+				BCBB7EBE54CDD66B5A69CC97 /* RealBackupSnapshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
