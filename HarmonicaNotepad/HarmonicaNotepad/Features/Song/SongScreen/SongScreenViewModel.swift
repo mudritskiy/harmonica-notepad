@@ -25,7 +25,9 @@ final class SongScreenViewModel {
     private let _router: any AppRouter
 
     // MARK: - Properties
-    var song: HarmonicaSong
+    let song: HarmonicaSong
+    private(set) var properties: SongEditableProperties
+    private(set) var melody: MelodyWrapper
     var notes: [MelodyNote]
     private(set) var melodyRows: [MelodyRow]
     var isPlayingMelody = false
@@ -37,12 +39,12 @@ final class SongScreenViewModel {
     )
 
     var songDuration: String {
-        let duration = song.melody.value.duration()
+        let duration = melody.value.duration()
         let result = _formattedDuration(from: duration)
         return result
     }
 
-    var songCount: Int { song.melody.value.count }
+    var songCount: Int { melody.value.count }
 
     private(set) var isSongListVisible = false
     private(set) var listsWithSong: [SongsList] = []
@@ -81,6 +83,8 @@ final class SongScreenViewModel {
 
         let song = song ?? .new()
         self.song = song
+        properties = SongEditableProperties(with: song)
+        melody = song.melody
         notes = song.melody.notes
         melodyRows = melodyService.breakInRows(notes: song.melody.notes)
     }
@@ -105,7 +109,7 @@ final class SongScreenViewModel {
     }
 
     func makeMelodyEditScreenViewModel() -> MelodyEditScreenViewModel {
-        _melodyEditScreenAssembly.makeViewModel(melody: song.melody.value) { [weak self] melody in
+        _melodyEditScreenAssembly.makeViewModel(melody: melody.value) { [weak self] melody in
             self?._updateMelody(melody)
         }
     }
@@ -116,7 +120,11 @@ final class SongScreenViewModel {
     }
 
     func makeSongEditScreenViewModel() -> SongEditScreenViewModel {
-        _songEditScreenAssembly.makeViewModel(song: song) { [weak self] songProperties in
+        _songEditScreenAssembly.makeViewModel(
+            songId: song.id,
+            properties: properties,
+            melody: melody.value
+        ) { [weak self] songProperties in
             self?._updateSong(with: songProperties)
         }
     }
@@ -158,16 +166,42 @@ final class SongScreenViewModel {
             _playerService.stopPlayingMelody()
             _hasStartedPlayback = false
         } else {
-            let tempo = Tempo(bpm: song.melody.bpm)
+            let tempo = Tempo(bpm: melody.bpm)
             _playerService.playMelody(notes, with: tempo)
             _hasStartedPlayback = true
         }
     }
 
     func save(completion: Action) {
+        song.title = properties.title
+        song.artist = properties.artist
+        song.comments = properties.comments
+        song.melody = melody
         _modelContext.insert(song)
         try? _modelContext.save()
+        hasUnsavedChanges = false
         completion()
+    }
+
+    func onCloseTap(dismiss: @escaping Action) {
+        guard hasUnsavedChanges else {
+            dismiss()
+            return
+        }
+
+        alertInfo = AlertInfo(
+            title: "Discard changes?",
+            message: "Your unsaved edits will be lost.",
+            buttons: [
+                AlertButton("Discard", role: .destructive) {
+                    dismiss()
+                },
+                AlertButton("Keep Editing", role: .cancel) { [weak self] in
+                    self?.showAlert = false
+                }
+            ]
+        )
+        showAlert = true
     }
 
     func onDelete(completion: @escaping Action) {
@@ -198,17 +232,15 @@ final class SongScreenViewModel {
         }
     }
 
-    private func _updateMelody(_ melody: Melody) {
-        song.melody = MelodyWrapper(melody)
-        notes = song.melody.notes
+    private func _updateMelody(_ newMelody: Melody) {
+        melody = MelodyWrapper(newMelody)
+        notes = melody.notes
         melodyRows = _melodyService.breakInRows(notes: notes)
         hasUnsavedChanges = true
     }
 
     private func _updateSong(with songProperties: HarmonicaSongProperties) {
-        song.artist = songProperties.artist
-        song.comments = songProperties.comments
-        song.title = songProperties.title
+        properties = SongEditableProperties(with: songProperties)
         hasUnsavedChanges = true
     }
 
