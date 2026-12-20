@@ -93,7 +93,7 @@ nonisolated struct HarmonicaLayout {
 
         let baseSemitones = semitoneMap[.c] ?? 0
         let targetSemitones = (semitoneMap[key.type] ?? 0) + key.accidental.rawValue
-        let semitoneDifference = targetSemitones - baseSemitones
+        let semitoneDifference = ((targetSemitones - baseSemitones) % 12 + 12) % 12
 
         let interval: Interval = switch semitoneDifference {
             case 0: .P1

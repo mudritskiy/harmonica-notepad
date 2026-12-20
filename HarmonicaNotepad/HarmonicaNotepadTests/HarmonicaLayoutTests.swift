@@ -32,7 +32,9 @@ struct HarmonicaLayoutTests {
             (Key(type: .a), 9),
             (Key(type: .f, accidental: .sharp), 6),
             (Key(type: .g, accidental: .flat), 6),
-            (Key(type: .b, accidental: .flat), 10)
+            (Key(type: .b, accidental: .flat), 10),
+            (Key(type: .c, accidental: .flat), 11),
+            (Key(type: .b, accidental: .sharp), 0)
         ]
 
         for (key, semitones) in keys {
