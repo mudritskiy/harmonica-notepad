@@ -94,6 +94,29 @@ struct TabTextParsingTests {
         #expect(_parse("\n\n").isEmpty)
     }
 
+    @Test("10 is hole ten for blow, draw and bends")
+    func holeTen() throws {
+        let expectedNotes = try [
+            _melodyNote(10, .blow, .natural),
+            _melodyNote(10, .draw, .natural),
+            _melodyNote(10, .blow, .bend(.level1))
+        ]
+
+        #expect(_parse("10 -10 10'") == expectedNotes)
+    }
+
+    @Test("digits written together are separate holes, except 10")
+    func joinedDigits() throws {
+        let expectedNotes = try [
+            _melodyNote(4, .blow, .natural),
+            _melodyNote(5, .blow, .natural),
+            _melodyNote(10, .blow, .natural),
+            _melodyNote(1, .blow, .natural)
+        ]
+
+        #expect(_parse("45 101") == expectedNotes)
+    }
+
     // MARK: - Private
     private func _parse(_ text: String) -> [MelodyNote] {
         MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl()).parseNotes(from: text, baseNotes: _cNotes)

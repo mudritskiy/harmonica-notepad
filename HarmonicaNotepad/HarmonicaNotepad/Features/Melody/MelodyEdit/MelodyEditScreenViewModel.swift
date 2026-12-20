@@ -42,6 +42,7 @@ final class MelodyEditScreenViewModel {
     private var _layout: HarmonicaLayout
     private var _notesGrid: HarmonicaLayoutNotesGrid
     private var _playbackTask: Task<Void, Never>?
+    private let _initialMelody: Melody
 
     // MARK: - Init
     init(
@@ -57,6 +58,7 @@ final class MelodyEditScreenViewModel {
         _pasteboard = pasteboard
         _onApply = onApply
 
+        _initialMelody = melody
         let layout = HarmonicaLayout(key: melody.key)
         self.configuration = configuration
         _layout = layout
@@ -181,6 +183,11 @@ final class MelodyEditScreenViewModel {
     }
 
     func onApplyTap() {
+        guard _hasChanges else {
+            dismiss?()
+            return
+        }
+
         alertInfo = AlertInfo(
             title: "Apply changes?",
             message: "Do you want to apply the changes you made?",
@@ -197,6 +204,11 @@ final class MelodyEditScreenViewModel {
     }
 
     func onCancelTap() {
+        guard _hasChanges else {
+            dismiss?()
+            return
+        }
+
         alertInfo = AlertInfo(
             title: "Discard changes?",
             message: "Your unsaved edits will be lost.",
@@ -217,6 +229,10 @@ final class MelodyEditScreenViewModel {
     }
 
     // MARK: - Private
+    private var _hasChanges: Bool {
+        key != _initialMelody.key || tempo.bpm != _initialMelody.tempo.bpm || notes != _initialMelody.notes
+    }
+
     private func _updateNotesGrid() {
         _notesGrid = _layout.layoutGrid(with: configuration)
         _updateLayoutViewProps()

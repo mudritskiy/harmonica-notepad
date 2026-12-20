@@ -7,9 +7,11 @@
 
 struct SongEditScreenAssembly {
     func makeViewModel(
-        song: HarmonicaSong,
+        songId: SongId,
+        properties: HarmonicaSongProperties,
+        melody: Melody,
         onSave: @escaping (HarmonicaSongProperties) -> Void
     ) -> SongEditScreenViewModel {
-        SongEditScreenViewModel(song: song, onSave: onSave)
+        SongEditScreenViewModel(songId: songId, properties: properties, melody: melody, onSave: onSave)
     }
 }

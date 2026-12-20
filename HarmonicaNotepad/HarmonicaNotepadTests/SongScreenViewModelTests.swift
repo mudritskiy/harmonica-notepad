@@ -82,7 +82,7 @@ struct SongScreenViewModelTests {
         #expect(player.playedMelodies.isEmpty)
     }
 
-    @Test("saved properties update the song and mark unsaved changes")
+    @Test("saved properties update the draft, not the song, and mark unsaved changes")
     func savedProperties() {
         let song = _makeSong(noteCount: 1)
         let viewModel = _makeViewModel(song: song).viewModel
@@ -91,8 +91,71 @@ struct SongScreenViewModelTests {
         songEditScreenViewModel.songProperties.title = "New"
         songEditScreenViewModel.saveProperties()
 
-        #expect(song.title == "New")
+        #expect(viewModel.properties.title == "New")
+        #expect(song.title == "Song")
         #expect(viewModel.hasUnsavedChanges)
+    }
+
+    @Test("an applied melody stays out of the song until save")
+    func melodyStaysInDraftUntilSave() throws {
+        let song = _makeSong(noteCount: 3)
+        let viewModel = _makeViewModel(song: song).viewModel
+        let melodyEditScreenViewModel = viewModel.makeMelodyEditScreenViewModel()
+        melodyEditScreenViewModel.onServiceKeyTap(.addSpace)
+        melodyEditScreenViewModel.onApplyTap()
+        let apply = try #require(melodyEditScreenViewModel.alertInfo.buttons.first { $0.title == "Apply" })
+        apply.action()
+
+        #expect(song.melody.notes.count == 3)
+        #expect(viewModel.notes.count == 4)
+
+        viewModel.save {}
+
+        #expect(song.melody.notes.count == 4)
+        #expect(!viewModel.hasUnsavedChanges)
+    }
+
+    @Test("save writes the draft properties into the song")
+    func saveWritesDraft() {
+        let song = _makeSong(noteCount: 1)
+        let viewModel = _makeViewModel(song: song).viewModel
+        let songEditScreenViewModel = viewModel.makeSongEditScreenViewModel()
+        songEditScreenViewModel.songProperties.title = "New"
+        songEditScreenViewModel.saveProperties()
+
+        viewModel.save {}
+
+        #expect(song.title == "New")
+    }
+
+    @Test("close without changes dismisses without asking")
+    func closeWithoutChanges() {
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 1)).viewModel
+        var dismissCount = 0
+
+        viewModel.onCloseTap { dismissCount += 1 }
+
+        #expect(dismissCount == 1)
+        #expect(!viewModel.showAlert)
+    }
+
+    @Test("close with changes asks, Discard dismisses and leaves the song unchanged")
+    func closeWithChangesDiscard() throws {
+        let song = _makeSong(noteCount: 1)
+        let viewModel = _makeViewModel(song: song).viewModel
+        let songEditScreenViewModel = viewModel.makeSongEditScreenViewModel()
+        songEditScreenViewModel.songProperties.title = "New"
+        songEditScreenViewModel.saveProperties()
+        var dismissCount = 0
+
+        viewModel.onCloseTap { dismissCount += 1 }
+        #expect(viewModel.alertInfo.title == "Discard changes?")
+        #expect(dismissCount == 0)
+        let discard = try #require(viewModel.alertInfo.buttons.first { $0.title == "Discard" })
+        discard.action()
+
+        #expect(dismissCount == 1)
+        #expect(song.title == "Song")
     }
 
     @Test("save inserts the song into the context and calls completion")
@@ -199,6 +262,7 @@ struct SongScreenViewModelTests {
         let (viewModel, player) = _makeViewModel(song: _makeSong(noteCount: 3))
         var melodyEditScreenViewModel: MelodyEditScreenViewModel? = viewModel.makeMelodyEditScreenViewModel()
         melodyEditScreenViewModel?.onPlayTap()
+        melodyEditScreenViewModel?.onServiceKeyTap(.addSpace)
         melodyEditScreenViewModel?.onApplyTap()
         let apply = try #require(melodyEditScreenViewModel?.alertInfo.buttons.first { $0.title == "Apply" })
         apply.action()

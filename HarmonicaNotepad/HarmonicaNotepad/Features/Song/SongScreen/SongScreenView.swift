@@ -62,7 +62,10 @@ struct SongScreenView: View {
         SongToolbarContent(
             isApplyButtonVisible: _viewModel.hasUnsavedChanges,
             onCloseTap: {
-                _dismiss()
+                let dismiss = _dismiss
+                _viewModel.onCloseTap {
+                    dismiss()
+                }
             },
             onDeleteTap: {
                 let dismiss = _dismiss
@@ -187,13 +190,13 @@ struct SongScreenView: View {
         VStack(alignment: .leading, spacing: 8) {
             _songTitlesRowView()
                 .frame(minHeight: _titlesMinHeight)
-            if !_viewModel.song.comments.isEmpty {
+            if !_viewModel.properties.comments.isEmpty {
                 CustomDivider.horizontal(
                     color: Theme.colors.background.secondary,
                     lineWidth: 0.5
                 )
                 .padding(.trailing, 8)
-                Text(_viewModel.song.comments)
+                Text(_viewModel.properties.comments)
                     .font(FontToken.body2.value)
                     .foregroundStyle(Theme.colors.text.secondary.color)
             }
@@ -201,7 +204,7 @@ struct SongScreenView: View {
     }
 
     private func _songTitlesRowView() -> some View {
-        let titlesAlignment: VerticalAlignment = _viewModel.song.artist.isEmpty ? .center : .top
+        let titlesAlignment: VerticalAlignment = _viewModel.properties.artist.isEmpty ? .center : .top
         return HStack(alignment: titlesAlignment, spacing: .zero) {
             _songTitlesView()
             Spacer()
@@ -211,11 +214,11 @@ struct SongScreenView: View {
 
     private func _songTitlesView() -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(_viewModel.song.title)
+            Text(_viewModel.properties.title)
                 .font(FontToken.title2.value)
                 .foregroundStyle(Theme.colors.text.contrastSecondary.color)
-            if !_viewModel.song.artist.isEmpty {
-                Text(_viewModel.song.artist)
+            if !_viewModel.properties.artist.isEmpty {
+                Text(_viewModel.properties.artist)
                     .font(FontToken.headline.value)
                     .foregroundStyle(Theme.colors.text.contrastSecondary.color)
             }
@@ -223,8 +226,8 @@ struct SongScreenView: View {
     }
 
     private func _songSummarySection() -> some View {
-        let keyText = Text("Key \(_viewModel.song.melody.key.description)")
-        let tempoText = Text("\(String(format: "%d bpm", Int(_viewModel.song.melody.bpm)))")
+        let keyText = Text("Key \(_viewModel.melody.key.description)")
+        let tempoText = Text("\(String(format: "%d bpm", Int(_viewModel.melody.bpm)))")
         let durationText = Text(_viewModel.songDuration)
         let notesCountText = Text("\(String(_viewModel.songCount)) notes")
         return HStack(spacing: 8) {

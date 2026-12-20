@@ -19,16 +19,23 @@ final class SongEditScreenViewModel {
     var songProperties: HarmonicaSongProperties
 
     // MARK: - Init
-    init(song: HarmonicaSong?, onSave: @escaping (HarmonicaSongProperties) -> Void) {
+    init(
+        songId: SongId,
+        properties: HarmonicaSongProperties,
+        melody: Melody,
+        onSave: @escaping (HarmonicaSongProperties) -> Void
+    ) {
         _onSave = onSave
+        self.songId = songId
+        songProperties = SongEditableProperties(with: properties)
+        self.melody = melody
+    }
+
+    convenience init(song: HarmonicaSong?, onSave: @escaping (HarmonicaSongProperties) -> Void) {
         if let song {
-            songProperties = SongEditableProperties(with: song)
-            songId = song.id
-            melody = song.melody.value
+            self.init(songId: song.id, properties: song, melody: song.melody.value, onSave: onSave)
         } else {
-            songProperties = SongEditableProperties()
-            songId = UUID()
-            melody = Melody()
+            self.init(songId: UUID(), properties: SongEditableProperties(), melody: Melody(), onSave: onSave)
         }
     }
 
