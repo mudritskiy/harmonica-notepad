@@ -51,6 +51,8 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
                 commitCurrent()
                 current = "-"
                 dashPending = true
+            } else if char == "0", current == "1" || current == "-1" {
+                current.append(char)
             } else if char.isNumber {
                 if dashPending {
                     current.append(char)
@@ -115,11 +117,10 @@ struct MelodyNotesParserImpl: MelodyNotesParser {
     }
 
     private func _hole(from text: inout String) -> Int? {
-        guard let firstChar = text.first, firstChar.isNumber,
-              let hole = Int(String(firstChar))
-        else { return nil }
+        let digits = text.prefix { $0.isNumber }
+        guard let hole = Int(digits) else { return nil }
 
-        text = String(text.dropFirst())
+        text = String(text.dropFirst(digits.count))
         return hole
     }
 
