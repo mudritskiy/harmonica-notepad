@@ -79,7 +79,7 @@ struct HarmonicaLayoutView: View {
             _holeView(with: hole)
                 .padding(.vertical, 2)
         } else {
-            Spacer()
+            _emptyKeyItem()
         }
     }
 
@@ -123,13 +123,13 @@ struct HarmonicaLayoutView: View {
         ForEach(1...props.systemKeyboardRowsCount, id: \.self) { _ in
             GridRow {
                 ForEach(props.notesGrid.holesRange, id: \.self) { _ in
-                    _serviceKeyFakeSpaceItem()
+                    _emptyKeyItem()
                 }
             }
         }
     }
 
-    private func _serviceKeyFakeSpaceItem() -> some View {
+    private func _emptyKeyItem() -> some View {
         Color.clear
             .frame(
                 width: props.keySize.width,
