@@ -199,6 +199,7 @@ struct SongScreenViewModelTests {
         let (viewModel, player) = _makeViewModel(song: _makeSong(noteCount: 3))
         var melodyEditScreenViewModel: MelodyEditScreenViewModel? = viewModel.makeMelodyEditScreenViewModel()
         melodyEditScreenViewModel?.onPlayTap()
+        melodyEditScreenViewModel?.onServiceKeyTap(.addSpace)
         melodyEditScreenViewModel?.onApplyTap()
         let apply = try #require(melodyEditScreenViewModel?.alertInfo.buttons.first { $0.title == "Apply" })
         apply.action()

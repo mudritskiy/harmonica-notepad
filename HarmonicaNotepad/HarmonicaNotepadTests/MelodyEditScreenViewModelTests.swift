@@ -132,13 +132,39 @@ struct MelodyEditScreenViewModelTests {
         #expect(viewModel.melodyRows.count == 1)
     }
 
-    @Test("cancel always asks to discard changes, even without edits")
+    @Test("cancel without edits dismisses without asking")
     func cancelWithoutEdits() {
         let viewModel = _makeViewModel(notes: _notes(3)).viewModel
+        var dismissCount = 0
+        viewModel.dismiss = { dismissCount += 1 }
 
         viewModel.onCancelTap()
 
+        #expect(dismissCount == 1)
+        #expect(!viewModel.showAlert)
+    }
+
+    @Test("cancel after an edit asks to discard changes")
+    func cancelAfterEdit() {
+        let viewModel = _makeViewModel(notes: _notes(3)).viewModel
+        var dismissCount = 0
+        viewModel.dismiss = { dismissCount += 1 }
+        viewModel.onServiceKeyTap(.addSpace)
+
+        viewModel.onCancelTap()
+
+        #expect(dismissCount == 0)
         #expect(viewModel.alertInfo.title == "Discard changes?")
+        #expect(viewModel.showAlert)
+    }
+
+    @Test("cancel after a tempo change asks to discard changes")
+    func cancelAfterTempoChange() {
+        let viewModel = _makeViewModel(notes: _notes(3)).viewModel
+
+        viewModel.onTempoChange(to: Tempo(bpm: 90))
+        viewModel.onCancelTap()
+
         #expect(viewModel.showAlert)
     }
 
@@ -149,6 +175,7 @@ struct MelodyEditScreenViewModelTests {
         var dismissCount = 0
         viewModel?.dismiss = { dismissCount += 1 }
         viewModel?.onPlayTap()
+        viewModel?.onServiceKeyTap(.addSpace)
 
         viewModel?.onCancelTap()
         let discard = try #require(viewModel?.alertInfo.buttons.first { $0.title == "Discard" })
@@ -168,14 +195,29 @@ struct MelodyEditScreenViewModelTests {
         var dismissCount = 0
         viewModel.dismiss = { dismissCount += 1 }
 
+        viewModel.onServiceKeyTap(.addSpace)
         viewModel.onApplyTap()
         #expect(viewModel.alertInfo.title == "Apply changes?")
         let apply = try #require(viewModel.alertInfo.buttons.first { $0.title == "Apply" })
         apply.action()
 
         #expect(appliedMelodies.count == 1)
-        #expect(appliedMelodies.first?.notes == notes)
+        #expect(appliedMelodies.first?.notes.count == notes.count + 1)
         #expect(dismissCount == 1)
+    }
+
+    @Test("apply without edits dismisses without asking or applying")
+    func applyWithoutEdits() {
+        var appliedCount = 0
+        let viewModel = _makeViewModel(notes: _notes(3), onApply: { _ in appliedCount += 1 }).viewModel
+        var dismissCount = 0
+        viewModel.dismiss = { dismissCount += 1 }
+
+        viewModel.onApplyTap()
+
+        #expect(dismissCount == 1)
+        #expect(appliedCount == 0)
+        #expect(!viewModel.showAlert)
     }
 
     @Test("tempo change updates the tempo and closes the sheet, key tap opens the key sheet and stops playback")
