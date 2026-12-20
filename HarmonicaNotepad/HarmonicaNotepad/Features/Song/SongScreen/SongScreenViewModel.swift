@@ -18,6 +18,7 @@ final class SongScreenViewModel {
     // MARK: - Dependencies
     private let _modelContext: ModelContext
     private let _playerService: PlayerService
+    private let _melodyService: MelodyService
     private let _listsService: SongsListsService
     private let _melodyEditScreenAssembly: MelodyEditScreenAssembly
     private let _songEditScreenAssembly: SongEditScreenAssembly
@@ -26,7 +27,7 @@ final class SongScreenViewModel {
     // MARK: - Properties
     var song: HarmonicaSong
     var notes: [MelodyNote]
-    let melodyRows: [MelodyRow]
+    private(set) var melodyRows: [MelodyRow]
     var isPlayingMelody = false
     var showAlert = false
     let listSelectionProps = AutoSizingBottomSheetProps(
@@ -55,7 +56,7 @@ final class SongScreenViewModel {
     )
 
     private(set) var alertInfo: AlertInfo = .empty
-    @ObservationIgnored private(set) var hasUnsavedChanges = false
+    private(set) var hasUnsavedChanges = false
 
     @ObservationIgnored private var _hasStartedPlayback = false
 
@@ -72,6 +73,7 @@ final class SongScreenViewModel {
     ) {
         _modelContext = modelContext
         _playerService = playerService
+        _melodyService = melodyService
         _listsService = listsService
         _melodyEditScreenAssembly = melodyEditScreenAssembly
         _songEditScreenAssembly = songEditScreenAssembly
@@ -104,7 +106,7 @@ final class SongScreenViewModel {
 
     func makeMelodyEditScreenViewModel() -> MelodyEditScreenViewModel {
         _melodyEditScreenAssembly.makeViewModel(melody: song.melody.value) { [weak self] melody in
-            self?.song.melody = MelodyWrapper(melody)
+            self?._updateMelody(melody)
         }
     }
 
@@ -194,6 +196,13 @@ final class SongScreenViewModel {
         if !isPlaying {
             _hasStartedPlayback = false
         }
+    }
+
+    private func _updateMelody(_ melody: Melody) {
+        song.melody = MelodyWrapper(melody)
+        notes = song.melody.notes
+        melodyRows = _melodyService.breakInRows(notes: notes)
+        hasUnsavedChanges = true
     }
 
     private func _updateSong(with songProperties: HarmonicaSongProperties) {

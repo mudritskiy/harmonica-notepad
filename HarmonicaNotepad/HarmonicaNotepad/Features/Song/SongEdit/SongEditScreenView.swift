@@ -10,14 +10,12 @@ import SwiftUI
 struct SongEditScreenView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: SongEditScreenViewModel
-    @Binding private var _hasUnsavedChanges: Bool
 
     @Environment(\.dismiss) private var _dismiss
 
     // MARK: - Init
-    init(viewModel: SongEditScreenViewModel, hasUnsavedChanges: Binding<Bool> = .constant(false)) {
+    init(viewModel: SongEditScreenViewModel) {
         _viewModel = viewModel
-        __hasUnsavedChanges = hasUnsavedChanges
     }
 
     var body: some View {
@@ -47,7 +45,6 @@ struct SongEditScreenView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 _viewModel.saveProperties()
-                _hasUnsavedChanges = true
                 _dismiss()
             } label: {
                 Image(systemName: "checkmark")

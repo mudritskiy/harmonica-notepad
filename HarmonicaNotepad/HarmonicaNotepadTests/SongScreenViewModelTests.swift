@@ -133,6 +133,21 @@ struct SongScreenViewModelTests {
         #expect(remaining.isEmpty)
     }
 
+    @Test("applying an edited melody refreshes the notes and rows and marks unsaved changes")
+    func applyMelodyRefreshesNotesAndRows() throws {
+        let viewModel = _makeViewModel(song: _makeSong(noteCount: 3)).viewModel
+        let melodyEditScreenViewModel = viewModel.makeMelodyEditScreenViewModel()
+        melodyEditScreenViewModel.onServiceKeyTap(.addSpace)
+        melodyEditScreenViewModel.onApplyTap()
+        let apply = try #require(melodyEditScreenViewModel.alertInfo.buttons.first { $0.title == "Apply" })
+        apply.action()
+
+        let melodyService = MelodyServiceImpl(melodyNotesParser: MelodyNotesParserImpl())
+        #expect(viewModel.notes.count == 4)
+        #expect(viewModel.melodyRows == melodyService.breakInRows(notes: viewModel.notes))
+        #expect(viewModel.hasUnsavedChanges)
+    }
+
     @Test("a melody edit view model made after a discarded edit starts from the saved notes")
     func melodyEditAfterDiscardStartsFromSavedNotes() throws {
         let viewModel = _makeViewModel(song: _makeSong(noteCount: 3)).viewModel

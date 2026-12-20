@@ -18,7 +18,6 @@ struct SongScreenView: View {
     @Environment(\.dismiss) private var _dismiss
 
     @State private var _modalRoute: ModalRoute?
-    @State private var _hasUnsavedChanges = false
     @State private var _isListSelectionPresented = false
 
     @State private var _viewModel: SongScreenViewModel
@@ -39,9 +38,6 @@ struct SongScreenView: View {
             }
             .toolbar(.hidden, for: .tabBar)
             .navigationBarBackButtonHidden()
-            .onFirstAppear {
-                _hasUnsavedChanges = false
-            }
             .alertInfo(isPresented: $_viewModel.showAlert, _viewModel.alertInfo)
             .sheet(item: $_modalRoute, content: _modalSheetView)
             .autoSizingBottomSheet(
@@ -64,7 +60,7 @@ struct SongScreenView: View {
     @ToolbarContentBuilder
     private func _toolbarContent() -> some ToolbarContent {
         SongToolbarContent(
-            isApplyButtonVisible: _hasUnsavedChanges,
+            isApplyButtonVisible: _viewModel.hasUnsavedChanges,
             onCloseTap: {
                 _dismiss()
             },
@@ -92,17 +88,14 @@ struct SongScreenView: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(.thinMaterial)
-        .interactiveDismissDisabled(_hasUnsavedChanges)
+        .interactiveDismissDisabled(_viewModel.hasUnsavedChanges)
     }
 
     @ViewBuilder
     private func _modalView(for route: SongScreenViewModel.Route) -> some View {
         switch route {
             case .editSong(let viewModel):
-                SongEditScreenView(
-                    viewModel: viewModel,
-                    hasUnsavedChanges: $_hasUnsavedChanges
-                )
+                SongEditScreenView(viewModel: viewModel)
         }
     }
 
