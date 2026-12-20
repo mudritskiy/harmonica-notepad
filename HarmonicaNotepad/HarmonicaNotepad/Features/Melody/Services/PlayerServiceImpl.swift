@@ -16,17 +16,13 @@ final class PlayerServiceImpl: PlayerService {
 
     private(set) var isPlayingMelody = false {
         didSet {
-            _isPlayingMelodyContinuation?.yield(isPlayingMelody)
+            _isPlayingMelodyEmitter.send(isPlayingMelody)
         }
     }
 
-    var isPlayingMelodyStream: AsyncStream<Bool> {
-        AsyncStream { [weak self] continuation in
-            self?._isPlayingMelodyContinuation = continuation
-        }
-    }
+    var isPlayingMelodyStream: AsyncStream<Bool> { _isPlayingMelodyEmitter.stream() }
 
-    private var _isPlayingMelodyContinuation: AsyncStream<Bool>.Continuation?
+    private let _isPlayingMelodyEmitter = EventEmitter<Bool>()
     private var _playbackTask: Task<Void, Never>?
     private var _currentlyPlayingNote: MelodyNote?
 
@@ -38,6 +34,7 @@ final class PlayerServiceImpl: PlayerService {
 
     isolated deinit {
         playerEvents.finish()
+        _isPlayingMelodyEmitter.finish()
     }
 
     func playNote(_ note: MelodyNote, with tempo: Tempo) async {
@@ -64,9 +61,7 @@ final class PlayerServiceImpl: PlayerService {
     func stopPlayingMelody() {
         _playbackTask?.cancel()
         _playbackTask = nil
-        Task {
-            _didFinishPlayMelody()
-        }
+        _didFinishPlayMelody()
     }
 
     func playMelody(_ notes: [MelodyNote], with tempo: Tempo) {
@@ -102,6 +97,7 @@ final class PlayerServiceImpl: PlayerService {
 
     // MARK: - Private
     private func _didFinishPlayMelody() {
+        _playbackTask = nil
         playerEvents.send(PlayerEvent.stop)
         isPlayingMelody = false
     }
