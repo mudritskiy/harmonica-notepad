@@ -11,23 +11,23 @@ enum ThemeShadowStyle {
     case primary
     case secondary
 
-    fileprivate var props: ThemeShadowModifier.Props {
+    fileprivate var _props: ThemeShadowModifier.Props {
         switch self {
             case .primary:
                 ThemeShadowModifier.Props(
-                    radius: 1,
-                    offset: CGPoint(x: 1, y: 1)
+                    radius: 2,
+                    offset: CGPoint(x: 2, y: 2)
                 )
             case .secondary:
                 ThemeShadowModifier.Props(
-                    radius: 2,
-                    offset: CGPoint(x: 2, y: 2)
+                    radius: 4,
+                    offset: CGPoint(x: 3, y: 3)
                 )
         }
     }
 }
 
-
+// MARK: - ThemeShadowModifier
 private struct ThemeShadowModifier: ViewModifier {
     struct Props {
         let radius: CGFloat
@@ -35,28 +35,27 @@ private struct ThemeShadowModifier: ViewModifier {
     }
 
     let props: Props
-    let radius: CGFloat = 2
-    let offset: CGPoint = CGPoint(x: 2, y: 2)
-    
+
     func body(content: Content) -> some View {
         content
             .shadow(
                 color: Theme.colors.background.shadow.color,
-                radius: 2
+                radius: props.radius
             )
             .shadow(
                 color: Theme.colors.background.shadow.color,
-                radius: 2,
-                x: offset.x,
-                y: offset.y
+                radius: props.radius,
+                x: props.offset.x,
+                y: props.offset.y
             )
     }
 }
 
+// MARK: - View
 extension View {
     func themeShadow(_ style: ThemeShadowStyle = .primary) -> some View {
         modifier(
-            ThemeShadowModifier(props: style.props)
+            ThemeShadowModifier(props: style._props)
         )
     }
 }

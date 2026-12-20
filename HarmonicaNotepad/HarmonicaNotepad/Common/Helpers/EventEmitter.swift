@@ -5,9 +5,9 @@
 //  Created by Volodymyr Mudrik on 27.03.2026.
 //
 
-import SwiftUI
+import Foundation
 
-final class EventEmitter<Event> {
+final class EventEmitter<Event: Sendable> {
     private var _continuations: [UUID: AsyncStream<Event>.Continuation] = [:]
 
     func stream() -> AsyncStream<Event> {
@@ -17,7 +17,9 @@ final class EventEmitter<Event> {
             _continuations[id] = continuation
 
             continuation.onTermination = { [weak self] _ in
-                self?._continuations.removeValue(forKey: id)
+                Task { @MainActor in
+                    self?._continuations.removeValue(forKey: id)
+                }
             }
         }
     }

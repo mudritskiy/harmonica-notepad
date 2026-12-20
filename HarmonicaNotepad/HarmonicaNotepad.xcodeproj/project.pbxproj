@@ -125,6 +125,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = FEAF08552C4055850014DA01 /* Build configuration list for PBXNativeTarget "HarmonicaNotepad" */;
 			buildPhases = (
+				A10000000000000000000001 /* SwiftLint */,
 				FEAF08282C4055840014DA01 /* Sources */,
 				FEAF08292C4055840014DA01 /* Frameworks */,
 				FEAF082A2C4055840014DA01 /* Resources */,
@@ -207,7 +208,6 @@
 				};
 			};
 			buildConfigurationList = FEAF08272C4055840014DA01 /* Build configuration list for PBXProject "HarmonicaNotepad" */;
-			preferredProjectObjectVersion = 77;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -218,6 +218,7 @@
 			packageReferences = (
 				FE5732D02DE35836000F2B8E /* XCRemoteSwiftPackageReference "MusicTheory" */,
 			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = FEAF082D2C4055840014DA01 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -252,6 +253,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000000001 /* SwiftLint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = SwiftLint;
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"$HOME/.mint/bin:/opt/homebrew/bin:$PATH\"\nif which swiftlint >/dev/null; then\n  cd \"$SRCROOT/..\" && swiftlint lint --quiet --config .swiftlint.yml\nelse\n  echo \"warning: SwiftLint not installed\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		FEAF08282C4055840014DA01 /* Sources */ = {
@@ -422,6 +441,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"HarmonicaNotepad/Preview Content\"";
 				DEVELOPMENT_TEAM = GTSZ7HVDBG;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HarmonicaNotepad/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -439,8 +459,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.vmudrytskiy.HarmonicaNotepad-1.dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -456,6 +478,7 @@
 				DEVELOPMENT_ASSET_PATHS = "\"HarmonicaNotepad/Preview Content\"";
 				DEVELOPMENT_TEAM = GTSZ7HVDBG;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HarmonicaNotepad/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -473,8 +496,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.vmudrytskiy.HarmonicaNotepad-1.dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -492,8 +517,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sygic.OpenAISwift.HarmonicaNotepadTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HarmonicaNotepad.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HarmonicaNotepad";
 			};
@@ -512,8 +539,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sygic.OpenAISwift.HarmonicaNotepadTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HarmonicaNotepad.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HarmonicaNotepad";
 			};
@@ -530,8 +559,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sygic.OpenAISwift.HarmonicaNotepadUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = HarmonicaNotepad;
 			};
@@ -548,8 +579,10 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sygic.OpenAISwift.HarmonicaNotepadUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = HarmonicaNotepad;
 			};
@@ -614,7 +647,6 @@
 			productName = MusicTheory;
 		};
 /* End XCSwiftPackageProductDependency section */
-
 	};
 	rootObject = FEAF08242C4055840014DA01 /* Project object */;
 }

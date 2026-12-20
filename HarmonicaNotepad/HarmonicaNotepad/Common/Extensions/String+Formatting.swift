@@ -7,10 +7,10 @@
 
 import Foundation
 
-public extension String {
-    func minimizingWhitespaces() -> String {
+extension String {
+    public func minimizingWhitespaces() -> String {
         guard !isEmpty else { return self }
-        
+
         let pattern = "\\s{2,}"
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return self }
 
@@ -19,18 +19,18 @@ public extension String {
             in: self,
             options: [],
             range: range,
-            withTemplate: " "
+            withTemplate: .space
         )
         return replacedString
     }
 
-    func trimmingNewLines() -> String {
-        self.trimmingCharacters(in: .whitespacesAndNewlines)
+    public func trimmingNewLines() -> String {
+        trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    func replacedNewLinesWithOneNewLine() -> String {
+    public func replacedNewLinesWithOneNewLine() -> String {
         guard !isEmpty else { return self }
-        
+
         let pattern = "\\n{2,}"
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return self }
 
@@ -39,7 +39,7 @@ public extension String {
             in: self,
             options: [],
             range: range,
-            withTemplate: "\n"
+            withTemplate: .newLine
         )
         return replacedString
     }

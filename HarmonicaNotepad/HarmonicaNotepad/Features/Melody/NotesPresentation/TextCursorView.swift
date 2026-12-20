@@ -8,40 +8,41 @@
 import SwiftUI
 
 struct TextCursorView: View {
-    let color: Color = Theme.colors.text.secondary.color
-    let width: CGFloat = 2
-    let height: CGFloat = 16
-    let tailWidth: CGFloat = 6
-    let tailHeight: CGFloat = 2
-    let blinkDuration: Double = 0.8
+    // MARK: - Properties
+    @State private var _isVisible = true
 
-    @State private var isVisible = true
+    private let _color: Color = Theme.colors.text.secondary.color
+    private let _width: CGFloat = 2
+    private let _height: CGFloat = 16
+    private let _tailWidth: CGFloat = 6
+    private let _tailHeight: CGFloat = 2
+    private let _blinkDuration = 0.8
 
     var body: some View {
         VStack(spacing: 0) {
-            // Top tail
-            Rectangle()
-                .fill(color)
-                .frame(width: tailWidth, height: tailHeight)
+            _tailView()
 
-            // Main cursor
             Rectangle()
-                .fill(color)
-                .frame(width: width, height: height)
+                .fill(_color)
+                .frame(width: _width, height: _height)
 
-            // Bottom tail
-            Rectangle()
-                .fill(color)
-                .frame(width: tailWidth, height: tailHeight)
+            _tailView()
         }
-        .opacity(isVisible ? 1 : 0)
+        .opacity(_isVisible ? 1 : 0)
         .onAppear {
             withAnimation(
-                .easeOut(duration: blinkDuration)
-                .repeatForever(autoreverses: true)
+                .easeOut(duration: _blinkDuration)
+                    .repeatForever(autoreverses: true)
             ) {
-                isVisible.toggle()
+                _isVisible.toggle()
             }
         }
+    }
+
+    // MARK: - Private
+    private func _tailView() -> some View {
+        Rectangle()
+            .fill(_color)
+            .frame(width: _tailWidth, height: _tailHeight)
     }
 }

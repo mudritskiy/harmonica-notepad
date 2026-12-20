@@ -12,9 +12,9 @@ enum SearchListRoute: Hashable {
     case showSong(HarmonicaSong)
 
     static func == (lhs: SearchListRoute, rhs: SearchListRoute) -> Bool {
-        switch(lhs, rhs) {
-            case let (.showSong(lhsSong), .showSong(rhsSong)):
-                return lhsSong == rhsSong
+        switch (lhs, rhs) {
+            case (.showSong(let lhsSong), .showSong(let rhsSong)):
+                lhsSong == rhsSong
         }
     }
 
@@ -28,11 +28,15 @@ enum SearchListRoute: Hashable {
 
 // MARK: - Destination
 struct SearchListDestinations: ViewModifier {
+    let songScreenAssembly: SongScreenAssembly
+    let router: SearchListRouter
+
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: SearchListRoute.self) { route in
                 switch route {
-                    case .showSong(let song): SongScreenView(song: song)
+                    case .showSong(let song):
+                        SongScreenView(viewModel: songScreenAssembly.makeViewModel(song: song, router: router))
                 }
             }
     }

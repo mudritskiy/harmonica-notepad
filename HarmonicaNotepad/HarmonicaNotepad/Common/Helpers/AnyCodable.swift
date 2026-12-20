@@ -7,16 +7,18 @@
 
 import Foundation
 
-struct AnyCodable: Codable, Hashable, Equatable {
+nonisolated struct AnyCodable: Codable, Hashable, Equatable {
+    // MARK: - Properties
     let value: Any
 
+    // MARK: - Init
     init(_ value: Any) {
         self.value = value
     }
 
     // MARK: - Equatable
     static func == (lhs: AnyCodable, rhs: AnyCodable) -> Bool {
-        // Compare by description as a safe fallback for mixed types
+        // `Any` has no equality, so mixed types compare by their description.
         String(describing: lhs.value) == String(describing: rhs.value)
     }
 
@@ -25,7 +27,7 @@ struct AnyCodable: Codable, Hashable, Equatable {
         hasher.combine(String(describing: value))
     }
 
-    // Encoding
+    // MARK: - Codable
     func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
 
@@ -38,12 +40,10 @@ struct AnyCodable: Codable, Hashable, Equatable {
             case let array as [Any]: try container.encode(array.map(AnyCodable.init))
             case let dict as [String: Any]: try container.encode(dict.mapValues(AnyCodable.init))
             default:
-                // For unsupported types, fall back to description or throw if you prefer strictness
                 try container.encode(String(describing: value))
         }
     }
 
-    // Decoding (simplified — extend as needed)
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         if let bool = try? container.decode(Bool.self) { value = bool }

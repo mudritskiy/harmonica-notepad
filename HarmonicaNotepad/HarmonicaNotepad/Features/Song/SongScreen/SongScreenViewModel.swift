@@ -5,102 +5,120 @@
 //  Created by Volodymyr Mudrik on 23.11.2025.
 //
 
-import Combine
 import MusicTheory
 import SwiftData
 import SwiftUI
 
 @Observable
 final class SongScreenViewModel {
-    enum Route: Hashable {
-        case editSong
+    enum Route {
+        case editSong(SongEditScreenViewModel)
     }
 
     // MARK: - Dependencies
+    private let _modelContext: ModelContext
     private let _playerService: PlayerService
-    private var _songService: SongService?
-    let _listsService: SongsListsService
-
-    // MARK: - View Context
-    var context: ModelContext?
-
-    private(set) var isSongListVisible: Bool = false
-    private(set) var listsWithSong: [SongsList] = []
-    private(set) var listsWithSongWrappedItems: [WrappedTextListView.Item] = []
-    private(set) var listsWithSongProps: WrappedTextListItemViewProps = WrappedTextListItemViewProps(
-        color: Theme.colors.songList.textSelected,
-        backgroundColor: Theme.colors.songList.backgoundSelected,
-        borderColor: Theme.colors.songList.borderSelected,
-        cornerRadius: 8,
-        insets: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
-    )
+    private let _melodyService: MelodyService
+    private let _listsService: SongsListsService
+    private let _melodyEditScreenAssembly: MelodyEditScreenAssembly
+    private let _songEditScreenAssembly: SongEditScreenAssembly
+    private let _router: any AppRouter
 
     // MARK: - Properties
     var song: HarmonicaSong
     var notes: [MelodyNote]
-    let melodyRows: [MelodyRow]
-    var songDuration: String {
-        let duration = song.melody.value.duration()
-        let result = _formattedDuration(from: duration)
-        return result
-    }
-    var songCount: Int {
-        song.melody.value.count
-    }
-
-    @ObservationIgnored private(set) var hasUnsavedChanges: Bool = false
-    @ObservationIgnored let melodyEditScreenViewModel: MelodyEditScreenViewModel
-    @ObservationIgnored let songEditScreenViewModel: SongEditScreenViewModel
-
-    private var _cancellables = Set<AnyCancellable>()
-    private var _playbackTask: Task<Void, Never>?
-    var isPlayingMelody: Bool = false
-
-    var showAlert: Bool = false
-    private(set) var alertInfo: AlertInfo = .empty()
-
-    func playerEventStream() -> AsyncStream<PlayerEvent> {
-        _playerService.playerEvents.stream()
-    }
-
-    let listSelectionProps: AutoSizingBottomSheetProps = AutoSizingBottomSheetProps(
+    private(set) var melodyRows: [MelodyRow]
+    var isPlayingMelody = false
+    var showAlert = false
+    let listSelectionProps = AutoSizingBottomSheetProps(
         title: "Select lists",
         backgroundColor: Theme.colors.background.primary,
         dragIndicatorVisibility: .visible
     )
 
+    var songDuration: String {
+        let duration = song.melody.value.duration()
+        let result = _formattedDuration(from: duration)
+        return result
+    }
+
+    var songCount: Int { song.melody.value.count }
+
+    private(set) var isSongListVisible = false
+    private(set) var listsWithSong: [SongsList] = []
+    private(set) var listsWithSongWrappedItems: [WrappedTextListView.Item] = []
+    private(set) var listsWithSongProps = WrappedTextListItemViewProps(
+        color: Theme.colors.songList.textSelected,
+        backgroundColor: Theme.colors.songList.backgroundSelected,
+        borderColor: Theme.colors.songList.borderSelected,
+        cornerRadius: 8,
+        insets: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+    )
+
+    private(set) var alertInfo: AlertInfo = .empty
+    private(set) var hasUnsavedChanges = false
+
+    @ObservationIgnored private var _hasStartedPlayback = false
+
     // MARK: - Init
     init(
-        song: HarmonicaSong? = nil,
-        playerService: PlayerService = .shared,
+        song: HarmonicaSong?,
+        modelContext: ModelContext,
+        playerService: PlayerService,
         melodyService: MelodyService,
-        listsService: SongsListsService = SongsListsServiceImpl.shared
+        listsService: SongsListsService,
+        melodyEditScreenAssembly: MelodyEditScreenAssembly,
+        songEditScreenAssembly: SongEditScreenAssembly,
+        router: any AppRouter
     ) {
+        _modelContext = modelContext
         _playerService = playerService
+        _melodyService = melodyService
         _listsService = listsService
+        _melodyEditScreenAssembly = melodyEditScreenAssembly
+        _songEditScreenAssembly = songEditScreenAssembly
+        _router = router
 
         let song = song ?? .new()
         self.song = song
-        self.notes = song.melody.notes
-        self.melodyRows = melodyService.breakInRows(notes: song.melody.notes)
-
-
-        melodyEditScreenViewModel = MelodyEditScreenAssembly.makeViewModel(with: song.melody.value)
-        songEditScreenViewModel = SongEditScreenViewModel(song: song)
-
-        _playbackTask = Task {
-            for await isPlaying in _playerService.isPlayingMelodyStream {
-                isPlayingMelody = isPlaying
-            }
-        }
-
-        _bindStates()
+        notes = song.melody.notes
+        melodyRows = melodyService.breakInRows(notes: song.melody.notes)
     }
 
-    deinit {
-        _playbackTask?.cancel()
-        _playbackTask = nil
+    isolated deinit {
+        guard _hasStartedPlayback else { return }
+
         _playerService.stopPlayingMelody()
+    }
+
+    func observePlayingState() async {
+        let isPlayingMelodyStream = _playerService.isPlayingMelodyStream
+        _updatePlayingState(_playerService.isPlayingMelody)
+
+        for await isPlaying in isPlayingMelodyStream {
+            _updatePlayingState(isPlaying)
+        }
+    }
+
+    func playerEventStream() -> AsyncStream<PlayerEvent> {
+        _playerService.playerEvents.stream()
+    }
+
+    func makeMelodyEditScreenViewModel() -> MelodyEditScreenViewModel {
+        _melodyEditScreenAssembly.makeViewModel(melody: song.melody.value) { [weak self] melody in
+            self?._updateMelody(melody)
+        }
+    }
+
+    func showMelodyEdit() {
+        let melodyEditScreenViewModel = makeMelodyEditScreenViewModel()
+        _router.navigate(to: SongScreenRoute.editMelody(melodyEditScreenViewModel))
+    }
+
+    func makeSongEditScreenViewModel() -> SongEditScreenViewModel {
+        _songEditScreenAssembly.makeViewModel(song: song) { [weak self] songProperties in
+            self?._updateSong(with: songProperties)
+        }
     }
 
     func fetchLists() {
@@ -114,59 +132,42 @@ final class SongScreenViewModel {
             sortBy: [SortDescriptor(\.addedDate)]
         )
 
-        let result = (try? context?.fetch(descriptor)) ?? []
+        let result = (try? _modelContext.fetch(descriptor)) ?? []
 
-        listsWithSong = result.compactMap { $0.songsList }
+        listsWithSong = result.compactMap(\.songsList)
         listsWithSongWrappedItems = listsWithSong.map {
-            WrappedTextListView.Item(text: $0.name) { }
+            WrappedTextListView.Item(text: $0.name) {}
         }
         isSongListVisible = !listsWithSong.isEmpty
     }
 
-    private func _bindStates() {
-        melodyEditScreenViewModel.melodyPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] melody in
-                self?.song.melody = MelodyWrapper(melody)
-            }
-            .store(in: &_cancellables)
-
-        songEditScreenViewModel.songProperiesPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] songProperties in
-                self?._updateSong(with: songProperties)
-            }
-            .store(in: &_cancellables)
+    func addSong(to list: SongsList) {
+        _listsService.add(song.id, to: list.id, in: _modelContext)
+        fetchLists()
     }
 
-    private func _updateSong(with songProperties: HarmonicaSongProperties) {
-        song.artist = songProperties.artist
-        song.comments = songProperties.comments
-        song.title = songProperties.title
-        hasUnsavedChanges = true
+    func removeSong(from list: SongsList) {
+        _listsService.removeSong(song.id, from: list, in: _modelContext)
+        fetchLists()
     }
 
-    // MARK: - View Methods
     func onPlayTap() {
         guard !notes.isEmpty else { return }
 
         if _playerService.isPlayingMelody {
             _playerService.stopPlayingMelody()
+            _hasStartedPlayback = false
         } else {
             let tempo = Tempo(bpm: song.melody.bpm)
             _playerService.playMelody(notes, with: tempo)
+            _hasStartedPlayback = true
         }
     }
 
-    func save(completion: @escaping Action) {
-        guard let context else { return }
-        Task {
-            context.insert(song)
-            try? context.save()
-            await MainActor.run {
-                completion()
-            }
-        }
+    func save(completion: Action) {
+        _modelContext.insert(song)
+        try? _modelContext.save()
+        completion()
     }
 
     func onDelete(completion: @escaping Action) {
@@ -175,21 +176,40 @@ final class SongScreenViewModel {
             message: "Song will be lost.",
             buttons: [
                 AlertButton("Confirm", role: .destructive) { [weak self] in
-                    guard let song = self?.song, let context = self?.context else { return }
-                    Task {
-                        context.delete(song)
-                        try? context.save()
-                        await MainActor.run {
-                            completion()
-                        }
-                    }
+                    guard let self else { return }
+
+                    _modelContext.delete(song)
+                    try? _modelContext.save()
+                    completion()
                 },
-                AlertButton("Cancel", role: .cancel) {
-                    self.showAlert = false
+                AlertButton("Cancel", role: .cancel) { [weak self] in
+                    self?.showAlert = false
                 }
             ]
         )
         showAlert = true
+    }
+
+    // MARK: - Private
+    private func _updatePlayingState(_ isPlaying: Bool) {
+        isPlayingMelody = isPlaying
+        if !isPlaying {
+            _hasStartedPlayback = false
+        }
+    }
+
+    private func _updateMelody(_ melody: Melody) {
+        song.melody = MelodyWrapper(melody)
+        notes = song.melody.notes
+        melodyRows = _melodyService.breakInRows(notes: notes)
+        hasUnsavedChanges = true
+    }
+
+    private func _updateSong(with songProperties: HarmonicaSongProperties) {
+        song.artist = songProperties.artist
+        song.comments = songProperties.comments
+        song.title = songProperties.title
+        hasUnsavedChanges = true
     }
 
     private func _formattedDuration(from time: TimeInterval) -> String {
@@ -202,7 +222,8 @@ final class SongScreenViewModel {
         var parts: [String] = []
 
         if hours > 0 {
-            parts.append("\(hours) hour" + (hours == 1 ? "" : "s"))
+            let hoursSuffix = hours == 1 ? String.empty : "s"
+            parts.append("\(hours) hour" + hoursSuffix)
         }
 
         if minutes > 0 {
@@ -210,7 +231,8 @@ final class SongScreenViewModel {
         }
 
         if seconds > 0 {
-            parts.append("\(seconds) " + (minutes > 0 ? "s" : "sec"))
+            let secondsUnit = minutes > 0 ? "s" : "sec"
+            parts.append("\(seconds) " + secondsUnit)
         }
 
         return parts.isEmpty ? "0 sec" : parts.joined(separator: " ")

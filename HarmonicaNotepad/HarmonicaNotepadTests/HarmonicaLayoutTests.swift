@@ -1,6 +1,6 @@
-import Testing
-import MusicTheory
 @testable import HarmonicaNotepad
+import MusicTheory
+import Testing
 
 @Suite("Harmonica layout")
 struct HarmonicaLayoutTests {
@@ -8,10 +8,15 @@ struct HarmonicaLayoutTests {
 
     @Test("C harp has the well-known pitches")
     func cHarpPitches() {
-        #expect(_midi(1, .blow, .natural) == 60) // C4
-        #expect(_midi(4, .blow, .natural) == 72) // C5
-        #expect(_midi(4, .draw, .natural) == 74) // D5
-        #expect(_midi(3, .draw, .bend(.level2)) == 69) // A4
+        let midiC4 = 60
+        let midiC5 = 72
+        let midiD5 = 74
+        let midiA4 = 69
+
+        #expect(_midi(1, .blow, .natural) == midiC4)
+        #expect(_midi(4, .blow, .natural) == midiC5)
+        #expect(_midi(4, .draw, .natural) == midiD5)
+        #expect(_midi(3, .draw, .bend(.level2)) == midiA4)
     }
 
     @Test("C harp covers all ten holes")

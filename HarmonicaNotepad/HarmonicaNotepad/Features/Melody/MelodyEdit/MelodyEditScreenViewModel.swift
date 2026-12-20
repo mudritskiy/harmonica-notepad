@@ -5,88 +5,63 @@
 //  Created by Volodymyr Mudrik on 30.05.2025.
 //
 
-import Combine
 import MusicTheory
 import SwiftUI
 
-enum MelodyEditScreenAssembly {
-    static func makeViewModel(
-        with melody: Melody
-    ) -> MelodyEditScreenViewModel {
-        MelodyEditScreenViewModel(
-            melody: melody,
-            playerService: .shared,
-            melodyService: MelodyServiceImpl()
-        )
-    }
-}
-
 @Observable
 final class MelodyEditScreenViewModel {
-    enum ActiveSheet: Identifiable {
-        case tempo
-        case key
-        case layout
-
-        var id: Int { hashValue }
-    }
-
-    // MARK: Depenencies
+    // MARK: - Dependencies
     private let _playerService: PlayerService
     private let _melodyService: MelodyService
     private let _pasteboard: UIPasteboard
+    private let _onApply: (Melody) -> Void
 
-    // MARK: - Published properties
+    // MARK: - Properties
+    let configuration: HarmonicaLayoutConfiguration
     var showAlert = false
     var activeSheet: ActiveSheet? {
         didSet {
-            _stopPlayingMelody(activeSheet != nil)
+            guard activeSheet != nil else { return }
+
+            _playerService.stopPlayingMelody()
         }
     }
 
-    // MARK: - Properties
+    var cursorIndex: Int?
+
     @ObservationIgnored var key: Key = .default
     @ObservationIgnored var notes: [MelodyNote] = []
     @ObservationIgnored var tempo: Tempo
-    @ObservationIgnored var dismiss: (() -> Void)?
+    @ObservationIgnored var dismiss: Action?
+    @ObservationIgnored let serviceKeyboardEvents = EventStream<ServiceKeyboardEvent>()
+    @ObservationIgnored var layoutViewProps: HarmonicaLayoutViewProps?
 
-    private(set) var alertInfo: AlertInfo = .empty()
+    private(set) var alertInfo: AlertInfo = .empty
     private(set) var melodyRows: [MelodyRow] = []
-    var cursorIndex: Int?
 
-    private var _configuration: HarmonicaLayoutConfiguration
     private var _layout: HarmonicaLayout
     private var _notesGrid: HarmonicaLayoutNotesGrid
-
     private var _playbackTask: Task<Void, Never>?
-    private var _cancellables = Set<AnyCancellable>()
-    private var _serviceKeyboardTask: Task<Void, Never>?
-
-    @ObservationIgnored let serviceKeyboardEvents = EventStream<ServiceKeyboardEvent>()
-    @ObservationIgnored let melodyPublisher = PassthroughSubject<Melody, Never>()
-    @ObservationIgnored var layoutViewProps: HarmonicaLayoutViewProps?
 
     // MARK: - Init
     init(
         melody: Melody,
+        onApply: @escaping (Melody) -> Void,
         playerService: PlayerService,
         melodyService: MelodyService,
-        pasteboard: UIPasteboard = .general,
-        configuration: HarmonicaLayoutConfiguration = HarmonicaLayoutConfiguration()
+        pasteboard: UIPasteboard,
+        configuration: HarmonicaLayoutConfiguration
     ) {
         _playerService = playerService
         _melodyService = melodyService
         _pasteboard = pasteboard
+        _onApply = onApply
 
-        let melodyKey = melody.key
-        let layout = HarmonicaLayout(key: melodyKey)
-
-        _configuration = configuration
-        let notesGrid = layout.layoutGrid(with: configuration)
-        self._notesGrid = notesGrid
-
+        let layout = HarmonicaLayout(key: melody.key)
+        self.configuration = configuration
         _layout = layout
-        key = melodyKey
+        _notesGrid = layout.layoutGrid(with: configuration)
+        key = melody.key
         notes = melody.notes
         tempo = melody.tempo
         cursorIndex = melody.notes.count - 1
@@ -95,13 +70,12 @@ final class MelodyEditScreenViewModel {
         _updateMelodyRows()
     }
 
-    deinit {
+    isolated deinit {
         _playbackTask?.cancel()
         _playbackTask = nil
         _playerService.stopPlayingMelody()
     }
 
-    // MARK: - View Methods
     func playerEventStream() -> AsyncStream<PlayerEvent> {
         _playerService.playerEvents.stream()
     }
@@ -134,18 +108,13 @@ final class MelodyEditScreenViewModel {
     func onKeyChange(to key: Key) {
         self.key = key
         _layout = HarmonicaLayout(key: key)
-        updateNoteGrid(with: _layout)
+        _updateNotesGrid()
         activeSheet = nil
     }
 
-    private func _stopPlayingMelody(_ shouldStop: Bool) {
-        guard shouldStop else { return }
-        _playerService.stopPlayingMelody()
-    }
-
-    // MARK: - Action Panel
     func onPlayTap() {
         guard !notes.isEmpty else { return }
+
         if _playerService.isPlayingMelody {
             _playerService.stopPlayingMelody()
         } else {
@@ -160,27 +129,10 @@ final class MelodyEditScreenViewModel {
             case .addSpace:
                 _addMelodyNote(MelodyNote.silence)
             case .removeLast:
-                _removeLastNote()
+                _removeNoteAtCursor()
             case .showSettings:
                 activeSheet = .layout
         }
-    }
-
-    private func _addMelodyNote(_ note: MelodyNote) {
-        if let cursorIndex {
-            notes.insert(note, at: cursorIndex + 1)
-            self.cursorIndex = cursorIndex + 1
-        } else {
-            notes.append(note)
-        }
-        _updateMelodyRows()
-    }
-
-    private func _removeLastNote() {
-        guard !notes.isEmpty, let cursorIndex else { return }
-        notes.remove(at: cursorIndex)
-        self.cursorIndex = cursorIndex - 1
-        _updateMelodyRows()
     }
 
     func onClearTap() {
@@ -189,7 +141,6 @@ final class MelodyEditScreenViewModel {
         _updateMelodyRows()
     }
 
-    // MARK: - Toolbar actions
     func onPasteTap() {
         defer {
             showAlert = true
@@ -245,75 +196,82 @@ final class MelodyEditScreenViewModel {
         showAlert = true
     }
 
-    private func _applyMelody() {
-        _updateMelody()
-        dismiss?()
-    }
-
-    private func _updateMelody() {
-        let melody = Melody(
-            key: key,
-            tempo: tempo,
-            notes: notes
-        )
-        melodyPublisher.send(melody)
-    }
-
     func onCancelTap() {
         alertInfo = AlertInfo(
             title: "Discard changes?",
             message: "Your unsaved edits will be lost.",
             buttons: [
-                AlertButton("Discard", role: .destructive) {
-                    self.dismiss?()
+                AlertButton("Discard", role: .destructive) { [weak self] in
+                    self?.dismiss?()
                 },
-                AlertButton("Keep Editing", role: .cancel) {
-                    self.showAlert = false
+                AlertButton("Keep Editing", role: .cancel) { [weak self] in
+                    self?.showAlert = false
                 }
             ]
         )
         showAlert = true
     }
 
-    private func _updateMelodyRows() {
-        melodyRows = _melodyService.breakInRows(notes: notes)
+    func applyConfiguration() {
+        _updateNotesGrid()
     }
 
-    // MARK: -
-    func applyConfiguration(with congif: HarmonicaLayoutConfiguration) {
-        _configuration = congif
-        updateNoteGrid(with: _layout)
-    }
-
-    // MARK: - Layout Actions
-    func updateNoteGrid(with layout: HarmonicaLayout) {
-        _notesGrid = layout.layoutGrid(with: _configuration)
+    // MARK: - Private
+    private func _updateNotesGrid() {
+        _notesGrid = _layout.layoutGrid(with: configuration)
         _updateLayoutViewProps()
     }
 
     private func _updateLayoutViewProps() {
-        let layoutViewProps = HarmonicaLayoutViewProps(
-            congif: _configuration,
+        layoutViewProps = HarmonicaLayoutViewProps(
+            configuration: configuration,
             notesGrid: _notesGrid,
             font: .title3,
             serviceKeyboardEvents: serviceKeyboardEvents
-        )  { [weak self] note in
+        ) { [weak self] note in
             let melodyNote = MelodyNote(note: note, value: NoteValue(type: .quarter))
             self?._addAndPlayNote(melodyNote)
         }
-        self.layoutViewProps = layoutViewProps
     }
 
     private func _addAndPlayNote(_ note: MelodyNote) {
         _playbackTask?.cancel()
         _playbackTask = Task {
-            await _addNote(note)
+            _addMelodyNote(note)
             await _playerService.playNote(note, with: tempo)
         }
     }
 
-    @MainActor
-    private func _addNote(_ note: MelodyNote) {
-        _addMelodyNote(note)
+    private func _addMelodyNote(_ note: MelodyNote) {
+        if let cursorIndex {
+            notes.insert(note, at: cursorIndex + 1)
+            self.cursorIndex = cursorIndex + 1
+        } else {
+            notes.append(note)
+        }
+        _updateMelodyRows()
+    }
+
+    private func _removeNoteAtCursor() {
+        guard !notes.isEmpty, let cursorIndex
+        else { return }
+
+        notes.remove(at: cursorIndex)
+        self.cursorIndex = cursorIndex - 1
+        _updateMelodyRows()
+    }
+
+    private func _updateMelodyRows() {
+        melodyRows = _melodyService.breakInRows(notes: notes)
+    }
+
+    private func _applyMelody() {
+        let melody = Melody(
+            key: key,
+            tempo: tempo,
+            notes: notes
+        )
+        _onApply(melody)
+        dismiss?()
     }
 }

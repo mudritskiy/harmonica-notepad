@@ -35,9 +35,3 @@ enum MelodyNotePresentationStyle {
         }
     }
 }
-
-struct MelodyNotePresentationState {
-    let note: HarmonicaNote
-    let type: MelodyNoteType
-    let isPlaying: Bool
-}

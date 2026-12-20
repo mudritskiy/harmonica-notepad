@@ -6,10 +6,12 @@
 //
 
 final class SongEditableProperties: HarmonicaSongProperties {
+    // MARK: - Properties
     var title: String
     var artist: String
     var comments: String
 
+    // MARK: - Init
     private init(
         title: String,
         artist: String,

@@ -1,8 +1,8 @@
-import Testing
-import SwiftData
 import Foundation
-import MusicTheory
 @testable import HarmonicaNotepad
+import MusicTheory
+import SwiftData
+import Testing
 
 @Suite("Real backup snapshot")
 struct RealBackupSnapshotTests {
@@ -17,10 +17,13 @@ struct RealBackupSnapshotTests {
         let backupService = BackupServiceImpl()
         let original = try backupService.decode(Data(contentsOf: URL(fileURLWithPath: path)))
 
-        let context = ModelContext(SwiftDataCoreServiceImpl.shared.previewContainer())
+        let context = ModelContext(SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer())
         try backupService.restore(original, into: context)
         let exported = try backupService.makeBackupPayload(from: context)
-        let reDecoded = try backupService.decode(try backupService.encode(exported))
+        let reDecoded = try backupService.decode(backupService.encode(exported))
 
         #expect(!original.songs.isEmpty)
         #expect(_summary(reDecoded) == _summary(original))

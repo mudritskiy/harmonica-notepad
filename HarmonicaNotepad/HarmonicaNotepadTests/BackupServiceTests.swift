@@ -1,15 +1,18 @@
-import Testing
-import SwiftData
 import Foundation
-import UniformTypeIdentifiers
-import MusicTheory
 @testable import HarmonicaNotepad
+import MusicTheory
+import SwiftData
+import Testing
+import UniformTypeIdentifiers
 
 @Suite("BackupService")
 struct BackupServiceTests {
     @Test("round-trips songs, lists, and list membership through encode/decode")
     func roundTrip() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let song = HarmonicaSong.new()
@@ -64,7 +67,10 @@ struct BackupServiceTests {
         #expect(decodedMelody.notes[1].note.technique == .natural)
         #expect(decodedMelody.notes[1].value.rate == NoteValue(type: .eighth).rate)
 
-        let freshContainer = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let freshContainer = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let freshContext = ModelContext(freshContainer)
         try backupService.restore(decodedPayload, into: freshContext)
 
@@ -101,14 +107,17 @@ struct BackupServiceTests {
 
         let legacyJSONWithoutMilliseconds = """
         {"formatVersion":1,"exportedAt":"2026-01-01T00:00:00Z","songs":[],"songsLists":[],"songsListData":[]}
-        """.data(using: .utf8)!
-        let decodedLegacyPayload = try backupService.decode(legacyJSONWithoutMilliseconds)
+        """.utf8
+        let decodedLegacyPayload = try backupService.decode(Data(legacyJSONWithoutMilliseconds))
         #expect(decodedLegacyPayload.exportedAt == Date(timeIntervalSince1970: 1_767_225_600))
     }
 
     @Test("restore replaces existing data rather than merging")
     func restoreReplacesExisting() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let staleSong = HarmonicaSong.new()
@@ -172,7 +181,10 @@ struct BackupServiceTests {
 
     @Test("restoring onto matching existing ids does not throw or duplicate")
     func restoreOntoMatchingIds() throws {
-        let container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        let container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
         let context = ModelContext(container)
 
         let song = HarmonicaSong.new()
@@ -216,10 +228,10 @@ struct BackupServiceTests {
     }
 
     @Test("file name is the short prefix plus the export time")
-    func fileName() {
+    func fileName() throws {
         let exportedAt = Date(timeIntervalSince1970: 1_764_425_100) // 2025-11-29 14:05 UTC
         let payload = BackupPayload(songs: [], songsLists: [], songsListData: [], exportedAt: exportedAt)
-        let utc = TimeZone(identifier: "UTC")!
+        let utc = try #require(TimeZone(identifier: "UTC"))
 
         #expect(payload.fileName(timeZone: utc) == "harpnote-251129-1405")
     }
@@ -229,10 +241,10 @@ struct BackupServiceTests {
         let backupService = BackupServiceImpl()
         let futureVersionJSON = """
         {"formatVersion":999,"exportedAt":"2026-01-01T00:00:00Z","songs":[],"songsLists":[],"songsListData":[]}
-        """.data(using: .utf8)!
+        """.utf8
 
         #expect(throws: BackupError.self) {
-            try backupService.decode(futureVersionJSON)
+            try backupService.decode(Data(futureVersionJSON))
         }
     }
 }

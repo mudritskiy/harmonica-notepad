@@ -9,17 +9,19 @@ import SwiftUI
 
 @main
 struct HarmonicaNotepadApp: App {
-    @Bindable private var _appNavigation = AppNavigationModel()
-    @State private var _layoutConfig = HarmonicaLayoutConfiguration()
+    // MARK: - Properties
+    @State private var _contentTabsViewModel: ContentTabsViewModel
 
-    @UIApplicationDelegateAdaptor(AppDelegate.self)
-    var appDelegate
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var _appDelegate
+
+    // MARK: - Init
+    init() {
+        __contentTabsViewModel = State(initialValue: ContentTabsViewModel(dependencies: .live))
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentTabsView(viewModel: ContentTabsViewModel())
-                .environment(_appNavigation)
-                .environment(_layoutConfig)
+            ContentTabsView(viewModel: _contentTabsViewModel)
         }
     }
 }

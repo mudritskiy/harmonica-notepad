@@ -8,7 +8,6 @@
 import UIKit
 
 enum ScreenOrientation {
-
     static func lock(_ orientation: UIInterfaceOrientationMask) {
         AppDelegate.orientationLock = orientation
     }

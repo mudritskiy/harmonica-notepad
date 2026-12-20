@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct HarmonicaLayoutViewProps: Equatable {
+    // MARK: - Properties
     let notesGrid: HarmonicaLayoutNotesGrid
     let systemKeyboardRowsCount: Int
     let keySize: CGSize
@@ -19,8 +20,9 @@ struct HarmonicaLayoutViewProps: Equatable {
 
     let onNoteTap: (HarmonicaNote) -> Void
 
+    // MARK: - Init
     init(
-        congif: HarmonicaLayoutConfiguration,
+        configuration: HarmonicaLayoutConfiguration,
         notesGrid: HarmonicaLayoutNotesGrid,
         font: FontToken,
         fontColor: ColorToken = Theme.colors.text.contrastSecondary,
@@ -42,14 +44,14 @@ struct HarmonicaLayoutViewProps: Equatable {
             events: serviceKeyboardEvents
         )
 
-        var systemKeyboardRowsCount: Int = 2
+        var systemKeyboardRowsCount = 2
         let drawRowsCount = notesGrid.rowsCount - notesGrid.holesRowIndex
         if drawRowsCount == 4 {
             systemKeyboardRowsCount = 0
         } else if drawRowsCount == 3 {
-            systemKeyboardRowsCount = congif.isOverbandsOn ? 1 : 0
+            systemKeyboardRowsCount = configuration.isOverbandsOn ? 1 : 0
         } else if drawRowsCount == 2 {
-            systemKeyboardRowsCount = congif.isOverbandsOn ? 2 : 1
+            systemKeyboardRowsCount = configuration.isOverbandsOn ? 2 : 1
         }
 
         self.notesGrid = notesGrid
@@ -64,11 +66,11 @@ struct HarmonicaLayoutViewProps: Equatable {
 
     static func == (lhs: HarmonicaLayoutViewProps, rhs: HarmonicaLayoutViewProps) -> Bool {
         lhs.notesGrid == rhs.notesGrid &&
-        lhs.systemKeyboardRowsCount == rhs.systemKeyboardRowsCount &&
-        lhs.keySize == rhs.keySize &&
-        lhs.font == rhs.font &&
-        lhs.fontColor.color == rhs.fontColor.color &&
-        lhs.backgroundColor.color == rhs.backgroundColor.color &&
-        lhs.serviceKeyboardProps == rhs.serviceKeyboardProps
+            lhs.systemKeyboardRowsCount == rhs.systemKeyboardRowsCount &&
+            lhs.keySize == rhs.keySize &&
+            lhs.font == rhs.font &&
+            lhs.fontColor.color == rhs.fontColor.color &&
+            lhs.backgroundColor.color == rhs.backgroundColor.color &&
+            lhs.serviceKeyboardProps == rhs.serviceKeyboardProps
     }
 }

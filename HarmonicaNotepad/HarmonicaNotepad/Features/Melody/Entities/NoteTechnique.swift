@@ -5,9 +5,7 @@
 //  Created by Volodymyr Mudrik on 25.05.2025.
 //
 
-import Foundation
-
-enum NoteTechnique: Equatable, Codable, Identifiable {
+nonisolated enum NoteTechnique: Equatable, Codable, Identifiable {
     enum BendLevel: Int, Codable, Comparable, CaseIterable, Equatable {
         case none
         case level1
@@ -37,7 +35,8 @@ enum NoteTechnique: Equatable, Codable, Identifiable {
         switch self {
             case .natural: .empty
             case .bend(let level): String(repeating: .apostrophe, count: level.rawValue)
-            case .overblow, .overdraw: .degree
+            case .overblow,
+                 .overdraw: .degree
         }
     }
 }

@@ -8,15 +8,17 @@
 import SwiftUI
 
 public struct HorizontalGeometryReader<Content: View>: View {
-    public var content: (CGFloat) -> Content
-    @State private var width: CGFloat = 0
+    // MARK: - Properties
+    private let _content: (CGFloat) -> Content
+    @State private var _width: CGFloat = 0
 
+    // MARK: - Init
     public init(@ViewBuilder content: @escaping (CGFloat) -> Content) {
-        self.content = content
+        _content = content
     }
 
     public var body: some View {
-        content(width)
+        _content(_width)
             .frame(minWidth: 0, maxWidth: .infinity)
             .background(
                 GeometryReader { geometry in
@@ -25,13 +27,14 @@ public struct HorizontalGeometryReader<Content: View>: View {
                 }
             )
             .onPreferenceChange(WidthPreferenceKey.self) { width in
-                self.width = width
+                _width = width
             }
     }
 }
 
-private struct WidthPreferenceKey: @preconcurrency PreferenceKey, Equatable {
-    @MainActor static var defaultValue: CGFloat = 0
+// MARK: - WidthPreferenceKey
+private nonisolated struct WidthPreferenceKey: PreferenceKey, Equatable {
+    static let defaultValue: CGFloat = 0
 
     static func reduce(value _: inout CGFloat, nextValue _: () -> CGFloat) {}
 }

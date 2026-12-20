@@ -28,10 +28,10 @@ struct Palette {
     let lavaBlack60: UIColor
     let lavaBlack10: UIColor
 
-    let lavaBlackPersistant90: UIColor
-    let lavaBlackPersistant70: UIColor
-    let lavaBlackPersistant30: UIColor
-    let lavaBlackPersistant10: UIColor
+    let lavaBlackPersistent90: UIColor
+    let lavaBlackPersistent70: UIColor
+    let lavaBlackPersistent30: UIColor
+    let lavaBlackPersistent10: UIColor
 
     // MARK: - Shadow
     let shadow: UIColor
@@ -63,11 +63,10 @@ extension Palette {
         lavaBlack60: UIColor(hex: "#544a55"),
         lavaBlack10: UIColor(hex: "#7d6f7f"),
 
-        lavaBlackPersistant90: UIColor(hex: "#352f36"),
-        lavaBlackPersistant70: UIColor(hex: "#aca2ae"),
-        lavaBlackPersistant30: UIColor(hex: "#dbd7dc"),
-        lavaBlackPersistant10: UIColor(hex: "#eeecee"),
-//        lavaBlackOp60: UIColor(hex: "#d2ccd3"),
+        lavaBlackPersistent90: UIColor(hex: "#352f36"),
+        lavaBlackPersistent70: UIColor(hex: "#aca2ae"),
+        lavaBlackPersistent30: UIColor(hex: "#dbd7dc"),
+        lavaBlackPersistent10: UIColor(hex: "#eeecee"),
 
         shadow: UIColor(hex: "1A1A1A").withAlphaComponent(0.25),
 
@@ -99,16 +98,16 @@ extension Palette {
         lavaBlack60: UIColor(hex: "#d2ccd3"),
         lavaBlack10: UIColor(hex: "#87788a"),
 
-        lavaBlackPersistant90: UIColor(hex: "#2b262c"),
-        lavaBlackPersistant70: UIColor(hex: "#5e5460"),
-        lavaBlackPersistant30: UIColor(hex: "#b6adb7"),
-        lavaBlackPersistant10: UIColor(hex: "#eeecee"),
+        lavaBlackPersistent90: UIColor(hex: "#2b262c"),
+        lavaBlackPersistent70: UIColor(hex: "#5e5460"),
+        lavaBlackPersistent30: UIColor(hex: "#b6adb7"),
+        lavaBlackPersistent10: UIColor(hex: "#eeecee"),
 
         shadow: UIColor(hex: "5A5A5A").withAlphaComponent(0.25),
 
         neutral10: UIColor(hex: "1C1C1C"),
         neutral20: UIColor(hex: "2C2C2C"),
-        sand30: UIColor(hex: "7B6A53"), //2E2A14
+        sand30: UIColor(hex: "7B6A53"),
         clay40: UIColor(hex: "6F3D2F"),
 
         draw: UIColor(hex: "2e416f"),

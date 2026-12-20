@@ -7,14 +7,14 @@
 
 import MusicTheory
 
-extension Key {
-    static var `default`: Key {
-        Key(type: .c)
-    }
+nonisolated extension Key {
+    static var `default`: Key { Key(type: .c) }
 }
 
-extension Tempo {
-    static var `default`: Tempo {
-        Tempo(bpm: Double(TempoStyle.andante.rawValue))
-    }
+nonisolated extension Pitch {
+    static var `default`: Pitch { Pitch(key: Key(type: .c), octave: 4) }
+}
+
+nonisolated extension Tempo {
+    static var `default`: Tempo { Tempo(bpm: Double(TempoStyle.andante.rawValue)) }
 }

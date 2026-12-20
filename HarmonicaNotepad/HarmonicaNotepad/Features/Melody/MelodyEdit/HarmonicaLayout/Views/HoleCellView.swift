@@ -1,5 +1,5 @@
 //
-//  HoleCell.swift
+//  HoleCellView.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 20.06.2025.
@@ -7,66 +7,52 @@
 
 import SwiftUI
 
-struct HoleCell: View {
+struct HoleCellView: View {
     // MARK: - Properties
     let note: HarmonicaNote
-    let color: Color
     let font: FontToken
     let keySize: CGSize
-
     let onTap: Action
 
-    // MARK: - Init
-    init(
-        note: HarmonicaNote,
-        font: FontToken,
-        keySize: CGSize,
-        onTap: @escaping () -> Void
-    ) {
-        self.note = note
-        self.color = note.layoutColor
-        self.font = font
-        self.keySize = keySize
-        self.onTap = onTap
-    }
-
-    // MARK: - Render
     var body: some View {
         Button(action: onTap) {
             _cellContent()
         }
     }
 
-    private func _cellContent() -> some View {
-        let border = note.technique == .overblow || note.technique == .overdraw
-        return Text(note.basePitch.key.description)
-            .font(font.value)
-            .foregroundColor(border ? color : Theme.colors.text.contrastSecondary.color)
-            .frame(width: keySize.width, height: keySize.height)
-            .background(border ? Theme.colors.background.primaryTinted.color : color)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(color, lineWidth: 1)
-            )
-            .cornerRadius(8)
-    }
-}
+    // MARK: - Private
+    private var _isOverblowOrOverdraw: Bool { note.technique == .overblow || note.technique == .overdraw }
 
-// MARK: - HarmonicaNote Color
-private extension HarmonicaNote {
-    var layoutColor: Color {
-        switch self.technique {
+    private var _color: Color {
+        switch note.technique {
             case .natural:
-                switch self.direction {
+                switch note.direction {
                     case .blow: Theme.colors.background.blow.color
                     case .draw: Theme.colors.background.draw.color
                 }
             case .bend:
-                switch self.direction {
+                switch note.direction {
                     case .blow: Theme.colors.background.blow.color.opacity(0.7)
                     case .draw: Theme.colors.background.draw.color.opacity(0.7)
                 }
-            case .overblow, .overdraw: Theme.colors.text.tertiary.color
+            case .overblow,
+                 .overdraw: Theme.colors.text.tertiary.color
         }
+    }
+
+    private var _foregroundColor: Color { _isOverblowOrOverdraw ? _color : Theme.colors.text.contrastSecondary.color }
+    private var _backgroundColor: Color { _isOverblowOrOverdraw ? Theme.colors.background.primaryTinted.color : _color }
+
+    private func _cellContent() -> some View {
+        Text(note.basePitch.key.description)
+            .font(font.value)
+            .foregroundColor(_foregroundColor)
+            .frame(width: keySize.width, height: keySize.height)
+            .background(_backgroundColor)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(_color, lineWidth: 1)
+            )
+            .cornerRadius(8)
     }
 }

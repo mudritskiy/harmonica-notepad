@@ -12,22 +12,14 @@ struct HarmonicaTextEditField: View {
     let placeholder: String
     @Binding var text: String
 
-    var titleWidth: CGFloat {
-        let displayText = text.isEmpty ? placeholder : text
-        let font = UIFont.systemFont(ofSize: 17)
-        let attributes = [NSAttributedString.Key.font: font]
-        let size = (displayText as NSString).size(withAttributes: attributes)
-        return size.width
-    }
-
     var body: some View {
         Rectangle()
             .frame(
-                width: titleWidth + 32,
+                width: _titleWidth + 32,
                 height: 0.5
             )
             .foregroundColor(.gray)
-            .animation(.easeInOut, value: titleWidth)
+            .animation(.easeInOut, value: _titleWidth)
         VStack(spacing: 4) {
             TextField(placeholder, text: $text)
                 .multilineTextAlignment(.center)
@@ -35,15 +27,24 @@ struct HarmonicaTextEditField: View {
                 .textFieldStyle(.plain)
             Rectangle()
                 .frame(
-                    width: titleWidth + 32,
+                    width: _titleWidth + 32,
                     height: 0.5
                 )
                 .foregroundColor(.gray)
-                .animation(.easeInOut, value: titleWidth)
+                .animation(.easeInOut, value: _titleWidth)
             Text(title)
                 .font(.caption)
                 .foregroundColor(.gray)
                 .padding(.top, 4)
         }
+    }
+
+    // MARK: - Private
+    private var _titleWidth: CGFloat {
+        let displayText = text.isEmpty ? placeholder : text
+        let font = UIFont.systemFont(ofSize: 17)
+        let attributes = [NSAttributedString.Key.font: font]
+        let size = (displayText as NSString).size(withAttributes: attributes)
+        return size.width
     }
 }

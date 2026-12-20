@@ -8,137 +8,24 @@
 import SwiftUI
 
 struct MelodyEditScreenView: View {
-    @Bindable var viewModel: MelodyEditScreenViewModel
-    @Environment(HarmonicaLayoutConfiguration.self) private var config: HarmonicaLayoutConfiguration
-    @Environment(\.dismiss) var dismiss
+    // MARK: - Properties
+    @Bindable private var _viewModel: MelodyEditScreenViewModel
+    @Environment(\.dismiss) private var _dismiss
 
-    private var configSnapshot: HarmonicaLayoutConfiguration.ConfigSnapshot {
-        HarmonicaLayoutConfiguration.ConfigSnapshot(
-            bendsLevel: config.bendsLevel,
-            isOverbandsOn: config.isOverbandsOn,
-            isDrawBendsOn: config.isDrawBendsOn,
-            isBlowBendsOn: config.isBlowBendsOn
-        )
+    // MARK: - Init
+    init(viewModel: MelodyEditScreenViewModel) {
+        _viewModel = viewModel
     }
 
     var body: some View {
         _contentView()
-            .screenBaseStyle()
-            .screenToolbars(viewModel: viewModel)
-            .screenLifecycle(viewModel: viewModel, dismiss: dismiss)
-            .alertInfo(isPresented: $viewModel.showAlert, viewModel.alertInfo)
-            .sheet(item: $viewModel.activeSheet, content: _sheetView)
-            .onChange(of: configSnapshot) { _, _ in
-                viewModel.applyConfiguration(with: config)
-            }
-    }
-
-    private func _contentView() -> some View  {
-        VStack {
-            ZStack(alignment: .bottom) {
-                MelodyNotesPresentationView(
-                    props: MelodyNotesPresentationViewProps(
-                        melodyRows: viewModel.melodyRows,
-                        playerEventStream: viewModel.playerEventStream()
-                    ),
-                    cursorIndex: $viewModel.cursorIndex
-                )
-                .stretching(.vertical)
-
-                _melodyToolbarView()
-            }
-            .padding(.horizontal, 16)
-
-            if let layoutViewProps = viewModel.layoutViewProps {
-                HarmonicaLayoutView(props: layoutViewProps)
-                    .padding(.horizontal, 8)
-                    .padding(.top, 8)
-            }
-        }
-        .animation(.snappy, value: viewModel.layoutViewProps)
-    }
-
-    private func _melodyToolbarView() -> some View {
-        MelodyToolbarView(
-            props: viewModel.melodyToolbarViewProps()
-        )
-    }
-
-    // MARK: - Sheets
-    @ViewBuilder
-    private func _sheetView(_ sheet: MelodyEditScreenViewModel.ActiveSheet) -> some View {
-        Group {
-            switch sheet {
-                case .tempo:
-                    TempoSetupView(tempo: viewModel.tempo.bpm) { tempo in
-                        viewModel.onTempoChange(to: tempo)
-                    }
-                    .presentationDetents([.large])
-                case .key:
-                    KeySetupView(key: viewModel.key) { key in
-                        viewModel.onKeyChange(to: key)
-                    }
-                    .presentationDetents([.medium])
-                case .layout:
-                    HarmonicaLayoutConfigurationView()
-                        .presentationDetents([.fraction(0.6)])
-            }
-        }
-        .presentationDragIndicator(.visible)
-        .interactiveDismissDisabled(false)
-        .presentationBackgroundInteraction(.disabled)
-        .presentationContentInteraction(.resizes)
-    }
-}
-
-// MARK: - Base screen style
-private extension View {
-    func screenBaseStyle() -> some View {
-        self
             .background(Theme.colors.background.primary.color)
             .toolbarVisibility(.hidden, for: .tabBar)
             .navigationBarBackButtonHidden()
-    }
-}
-
-// MARK: - Toolbar
-private extension View {
-    func screenToolbars(viewModel: MelodyEditScreenViewModel) -> some View {
-        self.toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    viewModel.onCancelTap()
-                } label: {
-                    Text("Cancel")
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    viewModel.onPasteTap()
-                } label: {
-                    Image(systemName: "rectangle.portrait.badge.plus")
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    viewModel.onApplyTap()
-                } label: {
-                    Text("Apply")
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Lifecycle
-private extension View {
-    func screenLifecycle(
-        viewModel: MelodyEditScreenViewModel,
-        dismiss: DismissAction
-    ) -> some View {
-        self
+            .toolbar { _toolbarContent() }
             .onFirstAppear {
-                viewModel.dismiss = { dismiss() }
+                let dismiss = _dismiss
+                _viewModel.dismiss = { dismiss() }
             }
             .onAppear {
                 ScreenOrientation.lock(.portrait)
@@ -147,9 +34,108 @@ private extension View {
                 ScreenOrientation.unlock()
             }
             .task {
-                for await event in viewModel.serviceKeyboardEvents.stream {
-                    viewModel.onServiceKeyTap(event)
-                }
+                await _observeServiceKeyboardEvents()
             }
+            .alertInfo(isPresented: $_viewModel.showAlert, _viewModel.alertInfo)
+            .sheet(item: $_viewModel.activeSheet, content: _sheetView)
+            .onChange(of: _configurationSnapshot) { _, _ in
+                _viewModel.applyConfiguration()
+            }
+    }
+
+    // MARK: - Private
+    private var _configurationSnapshot: HarmonicaLayoutConfiguration.ConfigSnapshot {
+        let configuration = _viewModel.configuration
+        return HarmonicaLayoutConfiguration.ConfigSnapshot(
+            bendsLevel: configuration.bendsLevel,
+            isOverbandsOn: configuration.isOverbandsOn,
+            isDrawBendsOn: configuration.isDrawBendsOn,
+            isBlowBendsOn: configuration.isBlowBendsOn
+        )
+    }
+
+    private func _contentView() -> some View {
+        VStack {
+            _notesAndMelodyToolbarView()
+                .padding(.horizontal, 16)
+
+            if let layoutViewProps = _viewModel.layoutViewProps {
+                HarmonicaLayoutView(props: layoutViewProps)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 8)
+            }
+        }
+        .animation(.snappy, value: _viewModel.layoutViewProps)
+    }
+
+    private func _notesAndMelodyToolbarView() -> some View {
+        ZStack(alignment: .bottom) {
+            _melodyNotesView()
+                .stretching(.vertical)
+
+            _melodyToolbarView()
+        }
+    }
+
+    private func _melodyNotesView() -> some View {
+        let props = MelodyNotesPresentationViewProps(
+            melodyRows: _viewModel.melodyRows,
+            playerEventStream: _viewModel.playerEventStream()
+        )
+        return MelodyNotesPresentationView(props: props, cursorIndex: $_viewModel.cursorIndex)
+    }
+
+    private func _melodyToolbarView() -> some View {
+        let props = _viewModel.melodyToolbarViewProps()
+        return MelodyToolbarView(props: props)
+    }
+
+    @ToolbarContentBuilder
+    private func _toolbarContent() -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button(action: _viewModel.onCancelTap) {
+                Text("Cancel")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: _viewModel.onPasteTap) {
+                Image(systemName: "rectangle.portrait.badge.plus")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: _viewModel.onApplyTap) {
+                Text("Apply")
+            }
+        }
+    }
+
+    private func _sheetView(_ sheet: MelodyEditScreenViewModel.ActiveSheet) -> some View {
+        Group {
+            switch sheet {
+                case .tempo:
+                    TempoSetupView(tempo: _viewModel.tempo.bpm) { tempo in
+                        _viewModel.onTempoChange(to: tempo)
+                    }
+                    .presentationDetents([.large])
+                case .key:
+                    KeySetupView(key: _viewModel.key) { key in
+                        _viewModel.onKeyChange(to: key)
+                    }
+                    .presentationDetents([.medium])
+                case .layout:
+                    HarmonicaLayoutConfigurationView(configuration: _viewModel.configuration)
+                        .presentationDetents([.fraction(0.6)])
+            }
+        }
+        .presentationDragIndicator(.visible)
+        .interactiveDismissDisabled(false)
+        .presentationBackgroundInteraction(.disabled)
+        .presentationContentInteraction(.resizes)
+    }
+
+    private func _observeServiceKeyboardEvents() async {
+        for await event in _viewModel.serviceKeyboardEvents.stream {
+            _viewModel.onServiceKeyTap(event)
+        }
     }
 }

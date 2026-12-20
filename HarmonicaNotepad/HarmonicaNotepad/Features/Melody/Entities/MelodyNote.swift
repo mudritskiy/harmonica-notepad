@@ -5,19 +5,17 @@
 //  Created by Volodymyr Mudrik on 01.07.2025.
 //
 
-import MusicTheory
+@preconcurrency import MusicTheory
 
-enum MelodyNoteType: Int, Codable {
-    case normal
-    case silence
-    case newLine
-}
-
-struct MelodyNote: Equatable {
+nonisolated struct MelodyNote: Equatable {
+    // MARK: - Properties
     let type: MelodyNoteType
     let note: HarmonicaNote
     let value: NoteValue
 
+    var isServiceNote: Bool { type == .silence || type == .newLine }
+
+    // MARK: - Init
     init(
         type: MelodyNoteType = .normal,
         note: HarmonicaNote,
@@ -30,7 +28,7 @@ struct MelodyNote: Equatable {
 }
 
 // MARK: - Presets
-extension MelodyNote {
+nonisolated extension MelodyNote {
     static let silence = MelodyNote(
         type: .silence,
         note: .default,
@@ -42,8 +40,4 @@ extension MelodyNote {
         note: .default,
         value: NoteValue(type: .quarter)
     )
-
-    var isServiceNote: Bool {
-        type == .silence || type == .newLine
-    }
 }

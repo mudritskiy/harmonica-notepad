@@ -1,23 +1,28 @@
 //
-//  LayoutNotesGrid.swift
+//  HarmonicaLayoutNotesGrid.swift
 //  HarmonicaNotepad
 //
 //  Created by Volodymyr Mudrik on 01.06.2025.
 //
 
 struct HarmonicaLayoutNotesGrid: Equatable {
-    private let notes: [[HarmonicaNote?]]
     let holesRowIndex: Int
-    var rowsCount: Int { notes.count}
     let holesRange: ClosedRange<Int> = 1...10
+
+    var rowsCount: Int { _notes.count }
+
+    private let _notes: [[HarmonicaNote?]]
 }
 
 extension HarmonicaLayoutNotesGrid {
     subscript(row: Int, hole: Int) -> HarmonicaNote? {
-        guard row >= 0, row < rowsCount, hole >= 0 else { return nil }
-        let column = notes[row]
+        guard row >= 0, row < rowsCount, hole >= 0
+        else { return nil }
+
+        let column = _notes[row]
         guard hole <= column.count else { return nil }
-        return notes[row][hole - 1]
+
+        return column[hole - 1]
     }
 
     init(with notes: [HarmonicaNote]) {
@@ -35,30 +40,33 @@ extension HarmonicaLayoutNotesGrid {
         let columns = holeRange.count
         let rows = maxBlowNotesPerHole + 1 + maxDrawNotesPerHole
 
-        var grid = Array(repeating: Array<HarmonicaNote?>(repeating: nil, count: columns), count: rows)
+        var grid = Array(repeating: [HarmonicaNote?](repeating: nil, count: columns), count: rows)
 
         for notes in groupedNotes {
             guard let hole = notes.first?.hole else { continue }
+
             let holeIndex = hole - 1
             let blowNotes = notes.filter { $0.direction == .blow }
             let drawNotes = notes.filter { $0.direction == .draw }
 
             let blowShift = maxBlowNotesPerHole - blowNotes.count
-            for (i, note) in blowNotes.reversed().enumerated() {
-                grid[blowShift + i][holeIndex] = note
+            for (index, note) in blowNotes.reversed().enumerated() {
+                grid[blowShift + index][holeIndex] = note
             }
 
             let rowForHolesShift = 1
-            let initialDraIndex = maxBlowNotesPerHole + rowForHolesShift
-            for (i, note) in drawNotes.enumerated() {
-                grid[initialDraIndex + i][holeIndex] = note
+            let initialDrawIndex = maxBlowNotesPerHole + rowForHolesShift
+            for (index, note) in drawNotes.enumerated() {
+                grid[initialDrawIndex + index][holeIndex] = note
             }
         }
 
-        self.init(notes: grid, holesRowIndex: maxBlowNotesPerHole + 1)
+        let holesRowIndex = maxBlowNotesPerHole + 1
+        self.init(holesRowIndex: holesRowIndex, _notes: grid)
     }
 }
 
+// MARK: - HarmonicaLayout
 extension HarmonicaLayout {
     func layoutGrid(with configuration: HarmonicaLayoutConfiguration) -> HarmonicaLayoutNotesGrid {
         let notes = _notes(by: configuration)
@@ -70,8 +78,9 @@ extension HarmonicaLayout {
         let notes = self.notes.filter { note in
             if note.technique == .overdraw || note.technique == .overblow {
                 return configuration.isOverbandsOn
-            } else if case let .bend(level) = note.technique {
+            } else if case .bend(let level) = note.technique {
                 guard level <= configuration.bendsLevel else { return false }
+
                 if level > .none {
                     if !configuration.isBlowBendsOn, note.direction == .blow {
                         return false

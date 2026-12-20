@@ -7,15 +7,13 @@
 
 import SwiftUI
 
-public typealias Action = @MainActor () -> Void
-public typealias ContainerContent<Content> = () -> Content
-
 public struct CardContainer<Content: View>: View {
-    let cornerRadius: CGFloat
-    let borderWidth: CGFloat
-    let backgroundColor: Color
-    let borderColor: Color
-    let content: Content
+    // MARK: - Properties
+    private let _cornerRadius: CGFloat
+    private let _borderWidth: CGFloat
+    private let _backgroundColor: Color
+    private let _borderColor: Color
+    private let _content: Content
 
     // MARK: - Init
     public init(
@@ -23,37 +21,37 @@ public struct CardContainer<Content: View>: View {
         borderWidth: CGFloat = 1,
         backgroundColor: Color = .clear,
         borderColor: Color = .gray,
-        @ViewBuilder content: ContainerContent<Content>
+        @ViewBuilder content: () -> Content
     ) {
-        self.cornerRadius = cornerRadius
-        self.borderWidth = borderWidth
-        self.backgroundColor = backgroundColor
-        self.borderColor = borderColor
-        self.content = content()
+        _cornerRadius = cornerRadius
+        _borderWidth = borderWidth
+        _backgroundColor = backgroundColor
+        _borderColor = borderColor
+        _content = content()
     }
 
-    // MARK: - Render
     public var body: some View {
         _contentView()
-            .background(backgroundColor)
+            .background(_backgroundColor)
             .clipShape(
-                RoundedRectangle(cornerRadius: cornerRadius)
+                RoundedRectangle(cornerRadius: _cornerRadius)
             )
     }
 
+    // MARK: - Private
     @ViewBuilder
     private func _contentView() -> some View {
-        if borderWidth > 0 {
-            content
+        if _borderWidth > 0 {
+            _content
                 .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius)
+                    RoundedRectangle(cornerRadius: _cornerRadius)
                         .strokeBorder(
-                            borderColor,
-                            lineWidth: borderWidth
+                            _borderColor,
+                            lineWidth: _borderWidth
                         )
                 )
         } else {
-            content
+            _content
         }
     }
 }

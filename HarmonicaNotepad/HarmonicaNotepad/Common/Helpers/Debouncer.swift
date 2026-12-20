@@ -7,22 +7,22 @@
 
 import Foundation
 
-// TODO: - Not used?
 final class Debouncer {
+    // MARK: - Properties
     private let _delay: TimeInterval
     private var _timer: Timer?
-    private var _action: (() -> Void)?
+    private var _action: Action?
 
-    public init(delay: TimeInterval) {
+    // MARK: - Init
+    init(delay: TimeInterval) {
         _delay = delay
     }
 
-    // MARK: - Dealloc
-    deinit {
+    isolated deinit {
         invalidate()
     }
 
-    public func run(repeats: Bool = false, _ action: @escaping () -> Void) {
+    func run(repeats: Bool = false, _ action: @escaping Action) {
         _action = action
         _timer?.invalidate()
 
@@ -30,18 +30,19 @@ final class Debouncer {
             withTimeInterval: _delay,
             repeats: repeats
         ) { [weak self] timer in
-            guard let self, timer.isValid else { return }
+            let isTimerValid = timer.isValid
+            MainActor.assumeIsolated {
+                guard let self, isTimerValid else { return }
 
-            self._action?()
-
-            // If not repeating → clear after first fire
-            if !repeats {
-                self._action = nil
+                self._action?()
+                if !repeats {
+                    self._action = nil
+                }
             }
         }
     }
 
-    public func invalidate() {
+    func invalidate() {
         _timer?.invalidate()
         _action = nil
     }

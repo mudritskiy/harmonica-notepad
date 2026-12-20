@@ -10,19 +10,20 @@ import SwiftData
 import SwiftUI
 
 struct Preview {
+    // MARK: - Properties
     let container: ModelContainer
 
+    // MARK: - Init
     init() {
-        container = SwiftDataCoreServiceImpl.shared.previewContainer()
+        container = SwiftDataCoreServiceImpl(
+            fileFactory: SwiftDataServiceFileFactoryImpl(),
+            fileEncryptor: FileEncryptorImpl()
+        ).previewContainer()
     }
 
-    func populate(with examples: [any PersistentModel]) {
-        Task { @MainActor in
-            examples.forEach { example in
-                container.mainContext.insert(example)
-            }
-            try container.mainContext.save()
-        }
+    func populate(with examples: [any PersistentModel]) throws {
+        examples.forEach { container.mainContext.insert($0) }
+        try container.mainContext.save()
     }
 
     func sampleSong(
@@ -32,11 +33,16 @@ struct Preview {
         hasNotes: Bool = true
     ) -> HarmonicaSong {
         let melody = sampleMelody(hasNotes: hasNotes)
+        let comments = """
+        Chord progression, Strong Lyrics, Solid song structure (chord and lyrics have to come together), \
+        Ability to evoke reaction and emotion, and having that Special hook with certain musical interlude \
+        that can embed itself in your listeners’ brains.
+        """
         let song = HarmonicaSong(
             id: UUID(),
             title: "All You Need Is Love",
-            artist: hasArtist ? "The Beatles" : "",
-            comments: hasComments ? "Chord progression, Strong Lyrics, Solid song structure (chord and lyrics have to come together), Ability to evoke reaction and emotion, and having that Special hook with certain musical interlude that can embed itself in your listeners’ brains." : "",
+            artist: hasArtist ? "The Beatles" : .empty,
+            comments: hasComments ? comments : .empty,
             melody: MelodyWrapper(melody)
         )
         return song
@@ -62,6 +68,6 @@ struct Preview {
     }
 
     func sampleLayout(with key: Key = .default) -> HarmonicaLayout {
-        HarmonicaLayout.init(key: key)
+        HarmonicaLayout(key: key)
     }
 }

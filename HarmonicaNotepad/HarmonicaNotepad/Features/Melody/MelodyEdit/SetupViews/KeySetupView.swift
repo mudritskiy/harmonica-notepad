@@ -5,17 +5,16 @@
 //  Created by Volodymyr Mudrik on 31.05.2025.
 //
 
-import SwiftUI
 import MusicTheory
+import SwiftUI
 
 struct KeySetupView: View {
-    @State private var selectedKey: Key
-    private let onSelect: (Key) -> Void
+    // MARK: - Properties
+    @State private var _selectedKey: Key
 
-    private let allKeys: [Key] = Key.keysWithSharps
-
-    // MARK: - Grid layout configuration
-    private let columns = [
+    private let _onSelect: (Key) -> Void
+    private let _allKeys: [Key] = Key.keysWithSharps
+    private let _columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
@@ -23,49 +22,60 @@ struct KeySetupView: View {
 
     // MARK: - Init
     init(key: Key, onSelect: @escaping (Key) -> Void) {
-        self._selectedKey = State(initialValue: key)
-        self.onSelect = onSelect
+        __selectedKey = State(initialValue: key)
+        _onSelect = onSelect
     }
 
-    // MARK: Render
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    Text("Choose Key")
-                        .font(FontToken.title3.value)
-                        .foregroundStyle(Theme.colors.text.secondary.color)
-                        .padding(.top, 8)
+            _contentView()
+                .navigationTitle("Set Key")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { _toolbarContent() }
+        }
+    }
 
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(Array(allKeys.enumerated()), id: \.offset) { index, key in
-                            Button {
-                                selectedKey = key
-                            } label: {
-                                _cellContent(with: key)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+    // MARK: - Private
+    private func _contentView() -> some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                Text("Choose Key")
+                    .font(FontToken.title3.value)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
+                    .padding(.top, 8)
+
+                _keysGrid()
                     .padding(.horizontal, 16)
-                }
             }
-            .navigationTitle("Set Key")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Select") {
-                        onSelect(selectedKey)
-                    }
+        }
+    }
+
+    private func _keysGrid() -> some View {
+        LazyVGrid(columns: _columns, spacing: 12) {
+            ForEach(Array(_allKeys.enumerated()), id: \.offset) { _, key in
+                Button {
+                    _selectedKey = key
+                } label: {
+                    _cellContent(with: key)
                 }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func _toolbarContent() -> some ToolbarContent {
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Select") {
+                _onSelect(_selectedKey)
             }
         }
     }
 
     private func _cellContent(with key: Key) -> some View {
-        Text(key.description)
+        let fontWeight: Font.Weight = _selectedKey == key ? .bold : .regular
+        return Text(key.description)
             .font(FontToken.title3.value)
-            .fontWeight(selectedKey == key ? .bold : .regular)
+            .fontWeight(fontWeight)
             .foregroundStyle(Theme.colors.text.secondary.color)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
@@ -76,15 +86,14 @@ struct KeySetupView: View {
     }
 
     private func _cellContentBackground(with key: Key) -> some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(
-                selectedKey == key
-                ? Theme.colors.background.primaryTinted.color
-                : Color.clear
-            )
+        let isSelected = _selectedKey == key
+        let fillColor = isSelected ? Theme.colors.background.primaryTinted.color : Color.clear
+        let lineWidth: CGFloat = isSelected ? 2 : 1
+        return RoundedRectangle(cornerRadius: 12)
+            .fill(fillColor)
             .strokeBorder(
                 Theme.colors.text.secondary.color,
-                lineWidth: selectedKey == key ? 2 : 1
+                lineWidth: lineWidth
             )
     }
 }

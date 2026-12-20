@@ -9,11 +9,13 @@ import SwiftUI
 
 @Observable
 final class HarmonicaLayoutConfiguration {
+    // MARK: - Properties
     var bendsLevel: NoteTechnique.BendLevel
     var isOverbandsOn: Bool
     var isDrawBendsOn: Bool
     var isBlowBendsOn: Bool
 
+    // MARK: - Init
     init(
         bendsLevel: NoteTechnique.BendLevel = .level3,
         isOverbandsOn: Bool = true,
@@ -27,6 +29,7 @@ final class HarmonicaLayoutConfiguration {
     }
 }
 
+// MARK: - ConfigSnapshot
 extension HarmonicaLayoutConfiguration {
     struct ConfigSnapshot: Equatable {
         let bendsLevel: NoteTechnique.BendLevel

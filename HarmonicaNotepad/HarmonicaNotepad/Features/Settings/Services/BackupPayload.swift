@@ -1,12 +1,11 @@
-import Foundation
-import UniformTypeIdentifiers
+//
+//  BackupPayload.swift
+//  HarmonicaNotepad
+//
+//  Created by Volodymyr Mudrytskyi on 06.12.2026.
+//
 
-extension UTType {
-    // Declared in Info.plist (UTExportedTypeDeclarations); the identifier must match it. The content is JSON, but the
-    // type conforms to public.data, not public.json: with public.json, Files opens it in its own text viewer
-    // instead of handing it to the app.
-    static let harmonicaBackup = UTType(exportedAs: "com.vmudrytskiy.harmonicanotepad.backup")
-}
+import Foundation
 
 struct BackupPayload: Codable {
     static let currentFormatVersion = 1
@@ -45,29 +44,4 @@ extension BackupPayload {
             songsListData: songsListData
         )
     }
-}
-
-struct SongBackup: Codable {
-    let id: SongId
-    let title: String
-    let artist: String
-    let comments: String
-    let melody: MelodyWrapper
-    let additionalData: SongAdditionalData
-}
-
-struct SongsListBackup: Codable {
-    let id: SongsListId
-    let createdDate: Date
-    let name: String
-    let color: String
-    let comment: String
-    let isDefault: Bool
-}
-
-struct SongsListDataBackup: Codable {
-    let id: SongsListDataId
-    let songsListId: SongsListId
-    let songId: SongId
-    let addedDate: Date
 }

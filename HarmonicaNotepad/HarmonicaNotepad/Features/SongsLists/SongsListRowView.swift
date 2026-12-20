@@ -10,41 +10,44 @@ import SwiftUI
 struct SongsListRowView: View {
     let songsList: SongsList
 
-    private var lastAddedDate: Date {
-        songsList.songsData.max(by: { $0.addedDate < $1.addedDate })?.addedDate ?? songsList.createdDate
-    }
-
     var body: some View {
         HStack {
-            Circle()
-                .fill(Color(hex: songsList.color))
-                .frame(width: 20, height: 20)
-                .overlay(
-                    Circle()
-                        .stroke(Color.primary.opacity(0.3), lineWidth: songsList.isDefault ? 3 : 0)
-                )
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(songsList.name)
-                    .font(.headline)
-                    .foregroundStyle(songsList.isDefault ? .blue : .primary)
-
-                HStack {
-                    Text("\(songsList.songsData.count) songs")
-                    Text("•")
-                    Text(lastAddedDate, style: .relative)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-
+            _colorMarkView()
+            _infoView()
             Spacer()
-//
-//            Image(systemName: "chevron.right")
-//                .foregroundStyle(.secondary)
-//                .font(.caption)
         }
         .stretching()
         .padding(.vertical, 4)
+    }
+
+    // MARK: - Private
+    private func _colorMarkView() -> some View {
+        Circle()
+            .fill(Color(hex: songsList.color))
+            .frame(width: 20, height: 20)
+            .overlay(
+                Circle()
+                    .stroke(Color.primary.opacity(0.3), lineWidth: songsList.isDefault ? 3 : 0)
+            )
+    }
+
+    private func _infoView() -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(songsList.name)
+                .font(.headline)
+                .foregroundStyle(songsList.isDefault ? .blue : .primary)
+
+            _detailsView()
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func _detailsView() -> some View {
+        HStack {
+            Text("\(songsList.songsData.count) songs")
+            Text("•")
+            Text(songsList.lastAddedDate, style: .relative)
+        }
     }
 }

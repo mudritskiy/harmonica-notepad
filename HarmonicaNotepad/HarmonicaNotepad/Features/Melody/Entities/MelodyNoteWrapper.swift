@@ -7,7 +7,7 @@
 
 import MusicTheory
 
-struct MelodyNoteWrapper: Codable {
+nonisolated struct MelodyNoteWrapper: Codable {
     var type: MelodyNoteType
     let position: HarmonicaNotePosition
     let value: NoteValueWrapper
@@ -15,7 +15,8 @@ struct MelodyNoteWrapper: Codable {
     func value(from notes: [HarmonicaNote]) -> MelodyNote? {
         switch type {
             case .normal:
-                guard let note = notes.first(where: { $0.position == self.position }) else { return nil }
+                guard let note = notes.first(where: { $0.position == position }) else { return nil }
+
                 return MelodyNote(
                     type: type,
                     note: note,
@@ -29,7 +30,7 @@ struct MelodyNoteWrapper: Codable {
     }
 }
 
-extension MelodyNoteWrapper {
+nonisolated extension MelodyNoteWrapper {
     init(_ value: MelodyNote) {
         self.init(
             type: value.type,
@@ -39,11 +40,11 @@ extension MelodyNoteWrapper {
     }
 }
 
-extension Array where Element == MelodyNoteWrapper {
+nonisolated extension [MelodyNoteWrapper] {
     func values(for key: Key) -> [MelodyNote] {
         let layout = HarmonicaLayout(key: key)
         let layoutNotes = layout.notes
-        let notes = self.compactMap { $0.value(from: layoutNotes) }
+        let notes = compactMap { $0.value(from: layoutNotes) }
         return notes
     }
 }

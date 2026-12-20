@@ -12,16 +12,16 @@ enum SongScreenRoute: Hashable {
     case editMelody(MelodyEditScreenViewModel)
 
     static func == (lhs: SongScreenRoute, rhs: SongScreenRoute) -> Bool {
-        switch(lhs, rhs) {
+        switch (lhs, rhs) {
             case (.editMelody, .editMelody):
-                return true
+                true
         }
     }
 
     func hash(into hasher: inout Hasher) {
         switch self {
-            case .editMelody(let vm):
-                hasher.combine(ObjectIdentifier(vm))
+            case .editMelody(let viewModel):
+                hasher.combine(ObjectIdentifier(viewModel))
         }
     }
 }

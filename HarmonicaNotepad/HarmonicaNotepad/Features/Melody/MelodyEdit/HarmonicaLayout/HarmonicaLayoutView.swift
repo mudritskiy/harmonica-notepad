@@ -10,11 +10,11 @@ import SwiftUI
 struct HarmonicaLayoutView: View {
     let props: HarmonicaLayoutViewProps
 
-    // MARK: - Render
     var body: some View {
         _keyboardContainerView()
     }
 
+    // MARK: - Private
     private func _keyboardContainerView() -> some View {
         CardContainer(
             cornerRadius: 24,
@@ -22,47 +22,57 @@ struct HarmonicaLayoutView: View {
             backgroundColor: props.backgroundColor.color,
             borderColor: props.backgroundColor.color
         ) {
-            ZStack(alignment: .bottomTrailing) {
-                _keyboardView()
-                    .frame(maxWidth: .infinity)
-                ServiceKeyboardView(props: props.serviceKeyboardProps)
-                    .padding(.horizontal, 2)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
+            _keyboardWithServiceKeysView()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
         }
         .themeShadow()
     }
 
+    private func _keyboardWithServiceKeysView() -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            _keyboardView()
+                .frame(maxWidth: .infinity)
+            ServiceKeyboardView(props: props.serviceKeyboardProps)
+                .padding(.horizontal, 2)
+        }
+    }
+
     private func _keyboardView() -> some View {
         VStack(spacing: .zero) {
-            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
-                ForEach(1...props.notesGrid.rowsCount, id: \.self) { row in
-                    GridRow {
-                        ForEach(props.notesGrid.holesRange, id: \.self) { hole in
-                            _cellContent(row: row, hole: hole)
-                                .transition(.asymmetric(
-                                    insertion:
-                                            .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
-                                            .combined(with: .opacity),
-                                    removal:
-                                            .move(edge: row < props.notesGrid.holesRowIndex ? .bottom : .top)
-                                            .combined(with: .opacity)
-                                )
-)
-                        }
-                    }
-                }
-                if props.systemKeyboardRowsCount > 0 {
-                    _serviceKeysFakeSpace()
-                }
+            _notesGridView()
+        }
+    }
+
+    private func _notesGridView() -> some View {
+        Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+            ForEach(1...props.notesGrid.rowsCount, id: \.self) { row in
+                _notesGridRow(row: row)
+            }
+            if props.systemKeyboardRowsCount > 0 {
+                _serviceKeysFakeSpace()
             }
         }
     }
 
+    private func _notesGridRow(row: Int) -> some View {
+        GridRow {
+            ForEach(props.notesGrid.holesRange, id: \.self) { hole in
+                _cellContent(row: row, hole: hole)
+                    .transition(_cellTransition(row: row))
+            }
+        }
+    }
+
+    private func _cellTransition(row: Int) -> AnyTransition {
+        let edge: Edge = row < props.notesGrid.holesRowIndex ? .bottom : .top
+        let transition = AnyTransition.move(edge: edge).combined(with: .opacity)
+        return .asymmetric(insertion: transition, removal: transition)
+    }
+
     @ViewBuilder
     private func _cellContent(row: Int, hole: Int) -> some View {
-        if let note = props.notesGrid[(row - 1), hole] {
+        if let note = props.notesGrid[row - 1, hole] {
             _noteView(with: note)
                 .padding(2)
         } else if row == props.notesGrid.holesRowIndex {
@@ -73,9 +83,8 @@ struct HarmonicaLayoutView: View {
         }
     }
 
-    // MARK: - Note
     private func _noteView(with note: HarmonicaNote) -> some View {
-        HoleCell(note: note, font: props.font, keySize: props.keySize) {
+        HoleCellView(note: note, font: props.font, keySize: props.keySize) {
             props.onNoteTap(note)
         }
         .shadow(
@@ -86,7 +95,6 @@ struct HarmonicaLayoutView: View {
         )
     }
 
-    // MARK: - Hole
     private func _holeView(with hole: Int) -> some View {
         Text("\(hole)")
             .font(props.font.value)
@@ -111,11 +119,10 @@ struct HarmonicaLayoutView: View {
         }
     }
 
-    // MARK: - Service Keys Space
     private func _serviceKeysFakeSpace() -> some View {
-        ForEach(1...props.systemKeyboardRowsCount, id: \.self) { row in
+        ForEach(1...props.systemKeyboardRowsCount, id: \.self) { _ in
             GridRow {
-                ForEach(props.notesGrid.holesRange, id: \.self) { hole in
+                ForEach(props.notesGrid.holesRange, id: \.self) { _ in
                     _serviceKeyFakeSpaceItem()
                 }
             }

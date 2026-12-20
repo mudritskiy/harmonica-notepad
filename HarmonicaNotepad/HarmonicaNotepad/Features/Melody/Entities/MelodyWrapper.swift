@@ -7,7 +7,7 @@
 
 import MusicTheory
 
-struct MelodyWrapper: Codable {
+nonisolated struct MelodyWrapper: Codable {
     var key: Key
     var bpm: Double
     var notesWrapped: [MelodyNoteWrapper]
@@ -25,7 +25,7 @@ struct MelodyWrapper: Codable {
     }
 }
 
-extension MelodyWrapper {
+nonisolated extension MelodyWrapper {
     init(_ value: Melody) {
         self.init(
             key: value.key,
