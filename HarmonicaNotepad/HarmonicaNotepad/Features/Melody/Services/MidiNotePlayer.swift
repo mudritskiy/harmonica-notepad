@@ -37,11 +37,10 @@ final class MidiNotePlayer {
         _audioEngine.attach(_samplerNode)
 
         let format = AVAudioFormat(standardFormatWithSampleRate: _sampleRate, channels: 2)
-        _audioEngine.connect(_samplerNode, to: _audioEngine.mainMixerNode, format: format)
-
         try? _configureAudioSession()
 
         do {
+            try _audioEngine.connectNode(_samplerNode, to: _audioEngine.mainMixerNode, format: format)
             try _audioEngine.start()
         } catch {
             return

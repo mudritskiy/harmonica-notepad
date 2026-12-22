@@ -12,8 +12,6 @@ struct HarmonicaNotepadApp: App {
     // MARK: - Properties
     @State private var _contentTabsViewModel: ContentTabsViewModel
 
-    @UIApplicationDelegateAdaptor(AppDelegate.self) private var _appDelegate
-
     // MARK: - Init
     init() {
         __contentTabsViewModel = State(initialValue: ContentTabsViewModel(dependencies: .live))
