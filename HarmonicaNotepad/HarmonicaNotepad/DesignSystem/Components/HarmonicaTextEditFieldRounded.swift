@@ -46,7 +46,7 @@ struct HarmonicaTextEditFieldRounded: View {
     }
 }
 
-#Preview {
+#Preview(traits: .sizeThatFitsLayout) {
     HarmonicaEditFieldPreview()
 }
 
@@ -61,7 +61,6 @@ private struct HarmonicaEditFieldPreview: View {
             text: $_text,
             limit: 30
         )
-        .previewLayout(.sizeThatFits)
         .padding()
     }
 }

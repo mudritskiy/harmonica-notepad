@@ -27,12 +27,6 @@ struct MelodyEditScreenView: View {
                 let dismiss = _dismiss
                 _viewModel.dismiss = { dismiss() }
             }
-            .onAppear {
-                ScreenOrientation.lock(.portrait)
-            }
-            .onDisappear {
-                ScreenOrientation.unlock()
-            }
             .task {
                 await _observeServiceKeyboardEvents()
             }
