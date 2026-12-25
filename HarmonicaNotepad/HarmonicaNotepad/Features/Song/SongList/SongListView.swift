@@ -23,6 +23,7 @@ struct SongListView: View {
         ScrollView {
             _songsView()
         }
+        .background(Theme.colors.background.page.color)
         .onAppear {
             _viewModel.fetchSongs()
         }
