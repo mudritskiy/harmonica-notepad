@@ -11,69 +11,48 @@ struct ServiceKeyboardView: View {
     let props: ServiceKeyboardProps
 
     var body: some View {
-        _serviceKeys()
-            .font(props.font.value)
-            .foregroundColor(props.fontColor)
-            .shadow(
-                color: Theme.colors.background.shadow.color,
-                radius: 1,
-                x: 0,
-                y: 0
-            )
+        HStack(alignment: .center, spacing: 6) {
+            _keyButton(event: .showSettings, accessibilityLabel: "Keyboard settings") {
+                Image(systemName: "gearshape")
+            }
+            .frame(width: props.keySize.width * 1.3)
+
+            _keyButton(event: .addSpace, accessibilityLabel: "Space") {
+                Text("space")
+            }
+
+            _keyButton(event: .removeLast, accessibilityLabel: "Delete") {
+                Image(systemName: "delete.left")
+            }
+            .frame(width: props.keySize.width * 1.6)
+
+            _keyButton(event: .addNewLine, accessibilityLabel: "New line") {
+                Image(systemName: "return")
+            }
+            .frame(width: props.keySize.width * 1.6)
+        }
+        .font(props.font.value)
+        .foregroundStyle(Theme.colors.text.primary.color)
     }
 
     // MARK: - Private
-    private func _serviceKeys() -> some View {
-        VStack(
-            alignment: .trailing,
-            spacing: 0
-        ) {
-            _keyButton(event: .removeLast, widthMultiplier: 1.5) {
-                Image(systemName: "delete.left.fill")
-            }
-            .padding(2)
-
-            _bottomKeysRow()
-                .padding(2)
-        }
-    }
-
-    private func _bottomKeysRow() -> some View {
-        HStack(
-            alignment: .center,
-            spacing: 4
-        ) {
-            _keyButton(event: .showSettings, widthMultiplier: 1) {
-                Image(systemName: "gearshape.fill")
-            }
-            _keyButton(event: .addSpace, widthMultiplier: 5) {
-                Text("space")
-            }
-            _keyButton(event: .addNewLine, widthMultiplier: 2) {
-                Image(systemName: "return")
-            }
-        }
-    }
-
     private func _keyButton(
         event: ServiceKeyboardEvent,
-        widthMultiplier: CGFloat,
+        accessibilityLabel: String,
         @ViewBuilder label: () -> some View
     ) -> some View {
         Button {
             props.events.send(event)
         } label: {
             label()
-                .frame(
-                    width: props.keySize.width * widthMultiplier,
-                    height: props.keySize.height
+                .frame(maxWidth: .infinity)
+                .frame(height: props.keySize.height)
+                .background(
+                    Theme.colors.background.header.color,
+                    in: RoundedRectangle(cornerRadius: props.cornerRadius)
                 )
-                .background(props.backgroundColor)
-                .overlay(
-                    RoundedRectangle(cornerRadius: props.cornerRadius)
-                        .stroke(props.borderColor, lineWidth: 1)
-                )
-                .cornerRadius(props.cornerRadius)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
     }
 }

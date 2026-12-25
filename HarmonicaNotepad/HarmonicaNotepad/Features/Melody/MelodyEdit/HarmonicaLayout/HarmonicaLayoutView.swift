@@ -18,19 +18,19 @@ struct HarmonicaLayoutView: View {
     private func _keyboardContainerView() -> some View {
         CardContainer(
             cornerRadius: 24,
-            borderWidth: 1,
-            backgroundColor: props.backgroundColor.color,
-            borderColor: props.backgroundColor.color
+            borderWidth: 0,
+            backgroundColor: Theme.colors.background.surface.color,
+            borderColor: Theme.colors.background.surface.color
         ) {
             _keyboardWithServiceKeysView()
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 12)
         }
         .themeShadow()
     }
 
     private func _keyboardWithServiceKeysView() -> some View {
-        ZStack(alignment: .bottomTrailing) {
+        VStack(alignment: .center, spacing: 6) {
             _keyboardView()
                 .frame(maxWidth: .infinity)
             ServiceKeyboardView(props: props.serviceKeyboardProps)
@@ -48,9 +48,6 @@ struct HarmonicaLayoutView: View {
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             ForEach(1...props.notesGrid.rowsCount, id: \.self) { row in
                 _notesGridRow(row: row)
-            }
-            if props.systemKeyboardRowsCount > 0 {
-                _serviceKeysFakeSpace()
             }
         }
     }
@@ -87,24 +84,18 @@ struct HarmonicaLayoutView: View {
         HoleCellView(note: note, font: props.font, keySize: props.keySize) {
             props.onNoteTap(note)
         }
-        .shadow(
-            color: Theme.colors.background.shadow.color,
-            radius: 1,
-            x: 0,
-            y: 0
-        )
     }
 
     private func _holeView(with hole: Int) -> some View {
         Text("\(hole)")
             .font(props.font.value)
-            .foregroundStyle(props.fontColor.color)
+            .foregroundStyle(Theme.colors.text.onAccent.color)
             .frame(maxWidth: .infinity)
             .background(
                 Theme.colors.background.accent.color
                     .clipShape(
                         RoundedCorner(
-                            radius: 8,
+                            radius: 12,
                             corners: _corners(with: hole)
                         )
                     )
@@ -116,16 +107,6 @@ struct HarmonicaLayoutView: View {
             case 1: [.topLeft, .bottomLeft]
             case 10: [.topRight, .bottomRight]
             default: []
-        }
-    }
-
-    private func _serviceKeysFakeSpace() -> some View {
-        ForEach(1...props.systemKeyboardRowsCount, id: \.self) { _ in
-            GridRow {
-                ForEach(props.notesGrid.holesRange, id: \.self) { _ in
-                    _emptyKeyItem()
-                }
-            }
         }
     }
 

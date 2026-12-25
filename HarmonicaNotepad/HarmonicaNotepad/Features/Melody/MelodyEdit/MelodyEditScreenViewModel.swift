@@ -240,7 +240,6 @@ final class MelodyEditScreenViewModel {
 
     private func _updateLayoutViewProps() {
         layoutViewProps = HarmonicaLayoutViewProps(
-            configuration: configuration,
             notesGrid: _notesGrid,
             font: .title3,
             serviceKeyboardEvents: serviceKeyboardEvents

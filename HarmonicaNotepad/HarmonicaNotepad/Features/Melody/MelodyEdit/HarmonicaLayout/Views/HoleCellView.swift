@@ -14,45 +14,46 @@ struct HoleCellView: View {
     let keySize: CGSize
     let onTap: Action
 
+    private let _cornerRadius: CGFloat = 9
+
     var body: some View {
         Button(action: onTap) {
             _cellContent()
         }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Private
     private var _isOverblowOrOverdraw: Bool { note.technique == .overblow || note.technique == .overdraw }
 
-    private var _color: Color {
+    private var _backgroundColor: Color {
         switch note.technique {
-            case .natural:
-                switch note.direction {
-                    case .blow: Theme.colors.background.key.color
-                    case .draw: Theme.colors.background.key.color
-                }
-            case .bend:
-                switch note.direction {
-                    case .blow: Theme.colors.background.key.color.opacity(0.7)
-                    case .draw: Theme.colors.background.key.color.opacity(0.7)
-                }
+            case .natural: Theme.colors.background.key.color
+            case .bend: Theme.colors.background.bend.color
             case .overblow,
-                 .overdraw: Theme.colors.text.secondary.color
+                 .overdraw: Color.clear
         }
     }
-
-    private var _foregroundColor: Color { _isOverblowOrOverdraw ? _color : Theme.colors.text.primary.color }
-    private var _backgroundColor: Color { _isOverblowOrOverdraw ? Theme.colors.background.surface.color : _color }
 
     private func _cellContent() -> some View {
         Text(note.basePitch.key.description)
             .font(font.value)
-            .foregroundColor(_foregroundColor)
+            .foregroundStyle(Theme.colors.text.primary.color)
             .frame(width: keySize.width, height: keySize.height)
-            .background(_backgroundColor)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(_color, lineWidth: 1)
-            )
-            .cornerRadius(8)
+            .background(_backgroundColor, in: RoundedRectangle(cornerRadius: _cornerRadius))
+            .overlay {
+                _overblowBorder()
+            }
+    }
+
+    @ViewBuilder
+    private func _overblowBorder() -> some View {
+        if _isOverblowOrOverdraw {
+            RoundedRectangle(cornerRadius: _cornerRadius)
+                .strokeBorder(
+                    Theme.colors.text.secondary.color,
+                    style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])
+                )
+        }
     }
 }
