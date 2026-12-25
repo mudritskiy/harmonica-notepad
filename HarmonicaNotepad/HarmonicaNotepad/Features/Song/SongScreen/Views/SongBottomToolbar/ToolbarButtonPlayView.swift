@@ -52,7 +52,7 @@ struct ToolbarButtonPlayView: View {
             .frame(width: 28, height: 28)
             .scaleEffect(_isAnimating ? 0.9 : 1)
             .offset(x: isPlaying ? 1 : 4)
-            .foregroundStyle(Theme.colors.background.secondary.color)
+            .foregroundStyle(Theme.colors.background.header.color)
             .padding(.all, 16)
             .background {
                 ButtonBackgroundView()

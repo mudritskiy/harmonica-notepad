@@ -118,7 +118,7 @@ struct SongScreenView: View {
             _bottomToolbar()
         }
         .padding(.horizontal, 16)
-        .background(Theme.colors.background.primary.color)
+        .background(Theme.colors.background.page.color)
     }
 
     private func _bottomToolbar() -> some View {
@@ -148,8 +148,8 @@ struct SongScreenView: View {
         CardContainer(
             cornerRadius: 20,
             borderWidth: 1,
-            backgroundColor: Theme.colors.background.secondary.color,
-            borderColor: Theme.colors.background.secondary.color
+            backgroundColor: Theme.colors.background.header.color,
+            borderColor: Theme.colors.background.header.color
         ) {
             _songCardContentView()
         }
@@ -192,7 +192,7 @@ struct SongScreenView: View {
                 .frame(minHeight: _titlesMinHeight)
             if !_viewModel.properties.comments.isEmpty {
                 CustomDivider.horizontal(
-                    color: Theme.colors.background.secondary,
+                    color: Theme.colors.background.header,
                     lineWidth: 0.5
                 )
                 .padding(.trailing, 8)
@@ -216,11 +216,11 @@ struct SongScreenView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(_viewModel.properties.title)
                 .font(FontToken.title2.value)
-                .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+                .foregroundStyle(Theme.colors.text.primary.color)
             if !_viewModel.properties.artist.isEmpty {
                 Text(_viewModel.properties.artist)
                     .font(FontToken.headline.value)
-                    .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
         }
     }
@@ -241,7 +241,7 @@ struct SongScreenView: View {
                 .frame(maxWidth: .infinity)
         }
         .font(FontToken.caption.value)
-        .foregroundStyle(Theme.colors.text.contrast.color)
+        .foregroundStyle(Theme.colors.text.primary.color)
     }
 
     private func _summaryItemView(systemImage: String, text: Text) -> some View {
@@ -269,7 +269,7 @@ struct SongScreenView: View {
         } label: {
             Image(systemName: "square.and.pencil")
                 .resizable()
-                .foregroundStyle(Theme.colors.icon.secondary.color)
+                .foregroundStyle(Theme.colors.text.secondary.color)
                 .font(FontToken.body2.value)
                 .frame(
                     width: _buttonEditTitlesSize,

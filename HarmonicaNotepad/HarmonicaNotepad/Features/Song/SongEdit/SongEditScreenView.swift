@@ -29,7 +29,7 @@ struct SongEditScreenView: View {
         .toolbar {
             _toolbarContent()
         }
-        .background(Theme.colors.background.primary.color)
+        .background(Theme.colors.background.page.color)
     }
 
     // MARK: - Private

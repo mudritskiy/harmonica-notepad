@@ -27,21 +27,21 @@ struct HoleCellView: View {
         switch note.technique {
             case .natural:
                 switch note.direction {
-                    case .blow: Theme.colors.background.blow.color
-                    case .draw: Theme.colors.background.draw.color
+                    case .blow: Theme.colors.background.key.color
+                    case .draw: Theme.colors.background.key.color
                 }
             case .bend:
                 switch note.direction {
-                    case .blow: Theme.colors.background.blow.color.opacity(0.7)
-                    case .draw: Theme.colors.background.draw.color.opacity(0.7)
+                    case .blow: Theme.colors.background.key.color.opacity(0.7)
+                    case .draw: Theme.colors.background.key.color.opacity(0.7)
                 }
             case .overblow,
-                 .overdraw: Theme.colors.text.tertiary.color
+                 .overdraw: Theme.colors.text.secondary.color
         }
     }
 
-    private var _foregroundColor: Color { _isOverblowOrOverdraw ? _color : Theme.colors.text.contrastSecondary.color }
-    private var _backgroundColor: Color { _isOverblowOrOverdraw ? Theme.colors.background.primaryTinted.color : _color }
+    private var _foregroundColor: Color { _isOverblowOrOverdraw ? _color : Theme.colors.text.primary.color }
+    private var _backgroundColor: Color { _isOverblowOrOverdraw ? Theme.colors.background.surface.color : _color }
 
     private func _cellContent() -> some View {
         Text(note.basePitch.key.description)

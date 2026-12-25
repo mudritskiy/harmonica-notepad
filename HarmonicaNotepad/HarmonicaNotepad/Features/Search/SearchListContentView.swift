@@ -33,7 +33,7 @@ struct SearchListContentView: View {
 
     var body: some View {
         if _songs.isEmpty {
-            Theme.colors.background.primary.color
+            Theme.colors.background.page.color
         } else {
             _contentView
         }

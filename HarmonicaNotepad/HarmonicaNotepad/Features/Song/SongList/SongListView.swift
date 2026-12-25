@@ -51,8 +51,8 @@ struct SongListView: View {
 
     private func _songCardView(song: HarmonicaSong) -> some View {
         CardContainer(
-            backgroundColor: Theme.colors.background.highlight.color,
-            borderColor: Theme.colors.background.highlight.color
+            backgroundColor: Theme.colors.background.surface.color,
+            borderColor: Theme.colors.background.surface.color
         ) {
             _songTitleView(song: song)
                 .padding(.all, 16)
@@ -63,7 +63,7 @@ struct SongListView: View {
         HStack(alignment: .center, spacing: .zero) {
             Text(song.title)
                 .font(FontToken.body1.value)
-                .foregroundStyle(Theme.colors.text.highlight.color)
+                .foregroundStyle(Theme.colors.text.primary.color)
             Spacer()
         }
     }

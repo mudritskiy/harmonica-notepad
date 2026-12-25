@@ -19,7 +19,7 @@ struct MelodyEditScreenView: View {
 
     var body: some View {
         _contentView()
-            .background(Theme.colors.background.primary.color)
+            .background(Theme.colors.background.page.color)
             .toolbarVisibility(.hidden, for: .tabBar)
             .navigationBarBackButtonHidden()
             .toolbar { _toolbarContent() }

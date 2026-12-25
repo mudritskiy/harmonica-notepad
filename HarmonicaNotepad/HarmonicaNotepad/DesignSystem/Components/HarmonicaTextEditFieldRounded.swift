@@ -24,7 +24,7 @@ struct HarmonicaTextEditFieldRounded: View {
     private var _titleView: some View {
         Text(title)
             .font(FontToken.body2.value)
-            .foregroundColor(Theme.colors.text.tertiary.color)
+            .foregroundColor(Theme.colors.text.secondary.color)
             .padding(.leading, 8)
     }
 

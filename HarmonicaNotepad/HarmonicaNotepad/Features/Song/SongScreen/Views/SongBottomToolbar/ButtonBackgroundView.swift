@@ -19,7 +19,7 @@ struct ButtonBackgroundView: View {
                 .themeShadow()
             Circle()
                 .stroke(
-                    Theme.colors.background.secondary.color,
+                    Theme.colors.background.header.color,
                     lineWidth: _innerStrokeWidth
                 )
                 .padding(_innerStrokePadding)

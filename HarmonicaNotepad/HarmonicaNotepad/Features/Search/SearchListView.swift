@@ -20,7 +20,7 @@ struct SearchListView: View {
 
     var body: some View {
         SearchListContentView(searchText: _searchText, router: _router)
-            .background(Theme.colors.background.primary.color)
+            .background(Theme.colors.background.page.color)
             .searchable(
                 text: $_searchText,
                 placement: .navigationBarDrawer,

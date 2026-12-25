@@ -19,7 +19,7 @@ struct AutoSizingBottomSheetProps {
     // MARK: - Init
     init(
         title: String = .empty,
-        backgroundColor: ColorToken = Theme.colors.background.primary,
+        backgroundColor: ColorToken = Theme.colors.background.page,
         dragIndicatorVisibility: Visibility = .visible
     ) {
         self.title = title

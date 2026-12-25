@@ -25,8 +25,8 @@ struct HarmonicaLayoutViewProps: Equatable {
         configuration: HarmonicaLayoutConfiguration,
         notesGrid: HarmonicaLayoutNotesGrid,
         font: FontToken,
-        fontColor: ColorToken = Theme.colors.text.contrastSecondary,
-        backgroundColor: ColorToken = Theme.colors.background.primaryTinted,
+        fontColor: ColorToken = Theme.colors.text.primary,
+        backgroundColor: ColorToken = Theme.colors.background.surface,
         serviceKeyboardEvents: EventStream<ServiceKeyboardEvent>,
         onNoteTap: @escaping (HarmonicaNote) -> Void
     ) {
@@ -39,8 +39,8 @@ struct HarmonicaLayoutViewProps: Equatable {
             keySize: keySize,
             font: font,
             fontColor: fontColor.color,
-            backgroundColor: Theme.colors.text.tertiary.color.opacity(0.25),
-            borderColor: Theme.colors.background.primaryTinted.color,
+            backgroundColor: Theme.colors.text.secondary.color.opacity(0.25),
+            borderColor: Theme.colors.background.surface.color,
             events: serviceKeyboardEvents
         )
 

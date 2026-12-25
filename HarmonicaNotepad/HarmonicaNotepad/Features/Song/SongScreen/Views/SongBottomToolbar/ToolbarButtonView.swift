@@ -29,7 +29,7 @@ struct ToolbarButtonView: View {
             .resizable()
             .frame(width: 28, height: 28)
             .padding(.all, 16)
-            .foregroundStyle(Theme.colors.background.secondary.color)
+            .foregroundStyle(Theme.colors.background.header.color)
             .background {
                 ButtonBackgroundView()
             }

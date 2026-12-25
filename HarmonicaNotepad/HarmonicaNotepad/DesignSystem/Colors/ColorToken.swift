@@ -22,13 +22,9 @@ nonisolated struct ColorToken {
 }
 
 extension ColorToken {
-    static func from(
-        light: KeyPath<Palette, UIColor>,
-        dark: KeyPath<Palette, UIColor>
-    ) -> ColorToken {
-        ColorToken(
-            light: Palette.light[keyPath: light],
-            dark: Palette.dark[keyPath: dark]
-        )
+    init(_ palette: Palette, _ step: KeyPath<Palette.Ramps, UIColor>) {
+        let light = palette.light[keyPath: step]
+        let dark = palette.dark[keyPath: step]
+        self.init(light: light, dark: dark)
     }
 }

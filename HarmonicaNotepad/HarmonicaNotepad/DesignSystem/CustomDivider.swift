@@ -15,7 +15,7 @@ struct CustomDivider: View {
 
     // MARK: - Init
     init(
-        color: ColorToken = Theme.colors.background.highlight,
+        color: ColorToken = Theme.colors.separator,
         width: CGFloat? = nil,
         height: CGFloat? = nil
     ) {
@@ -30,7 +30,7 @@ struct CustomDivider: View {
     }
 
     public static func horizontal(
-        color: ColorToken = Theme.colors.text.secondary,
+        color: ColorToken = Theme.colors.separator,
         lineWidth: CGFloat = 1
     ) -> some View {
         CustomDivider(
@@ -40,7 +40,7 @@ struct CustomDivider: View {
     }
 
     public static func vertical(
-        color: ColorToken = Theme.colors.text.secondary,
+        color: ColorToken = Theme.colors.separator,
         lineWidth: CGFloat = 1
     ) -> some View {
         CustomDivider(

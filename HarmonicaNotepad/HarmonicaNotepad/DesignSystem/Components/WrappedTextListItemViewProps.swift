@@ -22,7 +22,7 @@ struct WrappedTextListItemViewProps {
         itemLineLimit: Int = 1,
         font: FontToken = .body2,
         color: ColorToken = Theme.colors.text.primary,
-        backgroundColor: ColorToken = Theme.colors.background.secondary,
+        backgroundColor: ColorToken = Theme.colors.background.header,
         borderColor: ColorToken? = nil,
         cornerRadius: CGFloat = 24,
         insets: EdgeInsets
