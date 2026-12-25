@@ -30,25 +30,12 @@ struct MelodyToolbarView: View {
     }
 
     private func _buttonsRow() -> some View {
-        HStack(
-            alignment: .bottom,
-            spacing: .zero
-        ) {
+        HStack(alignment: .center, spacing: 8) {
             _playButton()
-            Spacer()
-            _tempoAndKeyButtons()
-            Spacer()
-            _clearButton()
-        }
-    }
-
-    private func _tempoAndKeyButtons() -> some View {
-        HStack(
-            alignment: .center,
-            spacing: 12
-        ) {
             _tempoButton()
             _keyButton()
+            Spacer()
+            _clearButton()
         }
     }
 
@@ -63,24 +50,30 @@ struct MelodyToolbarView: View {
     }
 
     private func _tempoButton() -> some View {
-        MelodyToolbarButtonTempoView(
-            subtitle: props.tempoTitle,
-            onTap: props.onTempoTap
-        )
+        let title = "Tempo \(props.tempoTitle)"
+        return MelodyToolbarChipView(title: title, onTap: props.onTempoTap)
     }
 
     private func _keyButton() -> some View {
-        MelodyToolbarButtonKeyView(
-            subtitle: props.keyTitle,
-            onTap: props.onKeyTap
-        )
+        let keyTitle = props.keyTitle.uppercased()
+        let title = "Key \(keyTitle)"
+        return MelodyToolbarChipView(title: title, onTap: props.onKeyTap)
     }
 
     private func _clearButton() -> some View {
-        ToolbarButtonView(
-            icon: Image(systemName: "eraser.line.dashed.fill"),
-            onTap: props.onClearTap
-        )
+        Button(action: props.onClearTap) {
+            Image(systemName: "eraser.line.dashed.fill")
+                .font(FontToken.body1.value)
+                .foregroundStyle(Theme.colors.text.primary.color)
+                .frame(width: 44, height: 44)
+                .background(Theme.colors.background.surface.color, in: Circle())
+                .overlay {
+                    Circle()
+                        .strokeBorder(Theme.colors.separator.color, lineWidth: 1.5)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Clear")
     }
 
     private func _observePlayerEvents() async {

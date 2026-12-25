@@ -89,17 +89,28 @@ struct MelodyEditScreenView: View {
         ToolbarItem(placement: .topBarLeading) {
             Button(action: _viewModel.onCancelTap) {
                 Text("Cancel")
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
+        }
+        ToolbarItem(placement: .principal) {
+            Text("Melody")
+                .font(FontToken.headline.value)
+                .foregroundStyle(Theme.colors.text.primary.color)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: _viewModel.onPasteTap) {
                 Image(systemName: "rectangle.portrait.badge.plus")
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
+            .accessibilityLabel("Paste")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: _viewModel.onApplyTap) {
                 Text("Apply")
+                    .foregroundStyle(Theme.colors.text.onAccent.color)
             }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.colors.background.accent.color)
         }
     }
 
