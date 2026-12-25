@@ -68,7 +68,7 @@ struct TempoSetupView: View {
     }
 
     private func _rowBackground(for style: TempoStyle) -> Color {
-        _selectedBpm == style ? Theme.colors.background.surface.color.opacity(0.5) : Color.clear
+        _selectedBpm == style ? Theme.colors.background.header.color : Color.clear
     }
 
     private func _tempoItem(with style: TempoStyle) -> some View {

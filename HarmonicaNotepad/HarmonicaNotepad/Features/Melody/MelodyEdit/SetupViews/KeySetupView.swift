@@ -87,7 +87,7 @@ struct KeySetupView: View {
 
     private func _cellContentBackground(with key: Key) -> some View {
         let isSelected = _selectedKey == key
-        let fillColor = isSelected ? Theme.colors.background.surface.color : Color.clear
+        let fillColor = isSelected ? Theme.colors.background.header.color : Color.clear
         let lineWidth: CGFloat = isSelected ? 2 : 1
         return RoundedRectangle(cornerRadius: 12)
             .fill(fillColor)
