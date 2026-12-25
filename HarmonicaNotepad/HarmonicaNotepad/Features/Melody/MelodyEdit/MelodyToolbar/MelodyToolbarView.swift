@@ -55,6 +55,9 @@ struct MelodyToolbarView: View {
     private func _playButton() -> some View {
         ToolbarButtonPlayView(
             isPlaying: _isPlaying,
+            diameter: 44,
+            backgroundColor: Theme.colors.background.header,
+            iconColor: Theme.colors.text.primary,
             onTap: props.onPlayTap
         )
     }

@@ -118,8 +118,12 @@ struct SongScreenView: View {
     }
 
     private func _bottomToolbar() -> some View {
-        SongBottomToolbarView(
+        let melody = _viewModel.melody.value
+        let playerEventStream = _viewModel.playerEventStream()
+        return SongBottomToolbarView(
             isPlaying: _viewModel.isPlayingMelody,
+            melody: melody,
+            playerEventStream: playerEventStream,
             onPlayTap: {
                 _viewModel.onPlayTap()
             },

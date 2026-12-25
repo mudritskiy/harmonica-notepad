@@ -12,6 +12,9 @@ struct ToolbarButtonPlayView: View {
     @State private var _isAnimating = false
 
     let isPlaying: Bool
+    let diameter: CGFloat
+    let backgroundColor: ColorToken
+    let iconColor: ColorToken
     let onTap: Action
     private let _animationDuration: TimeInterval = 0.75
 
@@ -33,6 +36,7 @@ struct ToolbarButtonPlayView: View {
             _iconPlay()
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? "Pause" : "Play")
     }
 
     private func _iconPlay() -> some View {
@@ -47,16 +51,18 @@ struct ToolbarButtonPlayView: View {
     }
 
     private func _iconPlayContent() -> some View {
-        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+        let iconSize = diameter * 0.4
+        let playOffset = isPlaying ? 0 : iconSize * 0.1
+        let icon = Image(systemName: isPlaying ? "pause.fill" : "play.fill")
             .resizable()
-            .frame(width: 28, height: 28)
+            .scaledToFit()
+            .frame(width: iconSize, height: iconSize)
             .scaleEffect(_isAnimating ? 0.9 : 1)
-            .offset(x: isPlaying ? 1 : 4)
-            .foregroundStyle(Theme.colors.background.header.color)
-            .padding(.all, 16)
-            .background {
-                ButtonBackgroundView()
-            }
+            .offset(x: playOffset)
+            .foregroundStyle(iconColor.color)
+            .frame(width: diameter, height: diameter)
+            .background(backgroundColor.color, in: Circle())
+        return icon
     }
 
     private func _animatePlaying() async {
