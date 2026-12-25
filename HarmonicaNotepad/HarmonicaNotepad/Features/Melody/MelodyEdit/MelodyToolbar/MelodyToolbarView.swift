@@ -84,7 +84,8 @@ struct MelodyToolbarView: View {
     }
 
     private func _observePlayerEvents() async {
-        for await event in props.playerEventStream {
+        let stream = props.playerEventStream()
+        for await event in stream {
             let isPlaying = _isPlayEvent(event)
             if _isPlaying != isPlaying {
                 _isPlaying = isPlaying

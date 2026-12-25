@@ -11,7 +11,7 @@ struct SongBottomToolbarView: View {
     // MARK: - Properties
     let isPlaying: Bool
     let melody: Melody
-    let playerEventStream: AsyncStream<PlayerEvent>
+    let playerEventStream: () -> AsyncStream<PlayerEvent>
     let onPlayTap: Action
     let onEditTap: Action
 

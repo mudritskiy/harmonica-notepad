@@ -11,7 +11,7 @@ struct MelodyNotesPresentationViewProps: Equatable {
     // MARK: - Properties
     let presentationStyle: MelodyNotePresentationStyle
     let melodyRows: [MelodyRow]
-    let playerEventStream: AsyncStream<PlayerEvent>
+    let playerEventStream: () -> AsyncStream<PlayerEvent>
 
     let rowHeight: CGFloat
     let itemWidth: CGFloat
@@ -20,7 +20,7 @@ struct MelodyNotesPresentationViewProps: Equatable {
     init(
         presentationStyle: MelodyNotePresentationStyle = .numbersPrimary,
         melodyRows: [MelodyRow],
-        playerEventStream: AsyncStream<PlayerEvent>
+        playerEventStream: @escaping () -> AsyncStream<PlayerEvent>
     ) {
         self.presentationStyle = presentationStyle
         self.melodyRows = melodyRows

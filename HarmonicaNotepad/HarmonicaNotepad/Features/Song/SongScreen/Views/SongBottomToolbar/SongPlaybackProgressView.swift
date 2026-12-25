@@ -10,7 +10,7 @@ import SwiftUI
 struct SongPlaybackProgressView: View {
     // MARK: - Properties
     let melody: Melody
-    let playerEventStream: AsyncStream<PlayerEvent>
+    let playerEventStream: () -> AsyncStream<PlayerEvent>
 
     @State private var _progress: Double = 0
     @State private var _elapsed: TimeInterval = 0
@@ -52,7 +52,8 @@ struct SongPlaybackProgressView: View {
     }
 
     private func _observePlayerEvents() async {
-        for await event in playerEventStream {
+        let stream = playerEventStream()
+        for await event in stream {
             switch event {
                 case .play(let index):
                     guard let index else { continue }

@@ -84,7 +84,7 @@ final class MelodyEditScreenViewModel {
 
     func melodyToolbarViewProps() -> MelodyToolbarViewProps {
         MelodyToolbarViewProps(
-            playerEventStream: _playerService.playerEvents.stream(),
+            playerEventStream: playerEventStream,
             tempoTitle: "\(Int(tempo.bpm))",
             keyTitle: key.description,
             onPlayTap: onPlayTap,

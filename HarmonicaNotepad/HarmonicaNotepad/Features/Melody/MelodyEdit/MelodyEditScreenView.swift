@@ -74,7 +74,7 @@ struct MelodyEditScreenView: View {
     private func _melodyNotesView() -> some View {
         let props = MelodyNotesPresentationViewProps(
             melodyRows: _viewModel.melodyRows,
-            playerEventStream: _viewModel.playerEventStream()
+            playerEventStream: _viewModel.playerEventStream
         )
         return MelodyNotesPresentationView(props: props, cursorIndex: $_viewModel.cursorIndex)
     }

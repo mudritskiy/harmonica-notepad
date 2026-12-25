@@ -119,11 +119,10 @@ struct SongScreenView: View {
 
     private func _bottomToolbar() -> some View {
         let melody = _viewModel.melody.value
-        let playerEventStream = _viewModel.playerEventStream()
         return SongBottomToolbarView(
             isPlaying: _viewModel.isPlayingMelody,
             melody: melody,
-            playerEventStream: playerEventStream,
+            playerEventStream: _viewModel.playerEventStream,
             onPlayTap: {
                 _viewModel.onPlayTap()
             },
@@ -252,7 +251,7 @@ struct SongScreenView: View {
     private func _melodyNotesView() -> some View {
         let props = MelodyNotesPresentationViewProps(
             melodyRows: _viewModel.melodyRows,
-            playerEventStream: _viewModel.playerEventStream()
+            playerEventStream: _viewModel.playerEventStream
         )
         return MelodyNotesPresentationView(
             props: props,

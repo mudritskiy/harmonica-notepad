@@ -6,7 +6,7 @@
 //
 
 struct MelodyToolbarViewProps: Equatable {
-    let playerEventStream: AsyncStream<PlayerEvent>
+    let playerEventStream: () -> AsyncStream<PlayerEvent>
 
     let tempoTitle: String
     let keyTitle: String
