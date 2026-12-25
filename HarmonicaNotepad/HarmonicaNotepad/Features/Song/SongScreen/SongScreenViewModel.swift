@@ -53,8 +53,8 @@ final class SongScreenViewModel {
         color: Theme.colors.text.primary,
         backgroundColor: Theme.colors.background.surface,
         borderColor: Theme.colors.separator,
-        cornerRadius: 8,
-        insets: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+        cornerRadius: 16,
+        insets: EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14)
     )
 
     private(set) var alertInfo: AlertInfo = .empty

@@ -22,10 +22,6 @@ struct SongScreenView: View {
 
     @State private var _viewModel: SongScreenViewModel
 
-    private let _buttonEditTitlesSize: CGFloat = 20
-    private let _buttonEditTitlesInsets: CGFloat = 8
-    private var _titlesMinHeight: CGFloat { _buttonEditTitlesSize + _buttonEditTitlesSize }
-
     // MARK: - Init
     init(viewModel: SongScreenViewModel) {
         __viewModel = State(initialValue: viewModel)
@@ -145,57 +141,24 @@ struct SongScreenView: View {
     }
 
     private func _songCardView() -> some View {
-        CardContainer(
-            cornerRadius: 20,
-            borderWidth: 1,
-            backgroundColor: Theme.colors.background.header.color,
-            borderColor: Theme.colors.background.header.color
-        ) {
-            _songCardContentView()
-        }
-        .themeShadow()
-    }
-
-    private func _songCardContentView() -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            _songHeaderCardView()
-                .shadow(
-                    color: Theme.colors.background.shadow.color,
-                    radius: 2,
-                    x: 0,
-                    y: 1
-                )
-            _songSummarySection()
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-        }
-    }
-
-    private func _songHeaderCardView() -> some View {
-        CardContainer(
-            cornerRadius: 20,
-            borderWidth: 0,
-            backgroundColor: Theme.colors.background.accent.color,
-            borderColor: Theme.colors.background.accent.color
-        ) {
+        VStack(alignment: .leading, spacing: 16) {
             _songHeaderView()
-                .stretching()
-                .padding(.leading, 16)
-                .padding(.trailing, 8)
-                .padding(.vertical, 8)
+            _songSummarySection()
         }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.colors.background.header.color, in: RoundedRectangle(cornerRadius: 24))
+        .themeShadow()
     }
 
     private func _songHeaderView() -> some View {
         VStack(alignment: .leading, spacing: 8) {
             _songTitlesRowView()
-                .frame(minHeight: _titlesMinHeight)
             if !_viewModel.properties.comments.isEmpty {
                 CustomDivider.horizontal(
-                    color: Theme.colors.background.header,
+                    color: Theme.colors.separator,
                     lineWidth: 0.5
                 )
-                .padding(.trailing, 8)
                 Text(_viewModel.properties.comments)
                     .font(FontToken.body2.value)
                     .foregroundStyle(Theme.colors.text.secondary.color)
@@ -204,51 +167,65 @@ struct SongScreenView: View {
     }
 
     private func _songTitlesRowView() -> some View {
-        let titlesAlignment: VerticalAlignment = _viewModel.properties.artist.isEmpty ? .center : .top
-        return HStack(alignment: titlesAlignment, spacing: .zero) {
+        HStack(alignment: .top, spacing: 12) {
             _songTitlesView()
-            Spacer()
+            Spacer(minLength: 0)
             _buttonEditTitles()
         }
     }
 
     private func _songTitlesView() -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(_viewModel.properties.title)
-                .font(FontToken.title2.value)
+                .font(FontToken.title1.value)
                 .foregroundStyle(Theme.colors.text.primary.color)
             if !_viewModel.properties.artist.isEmpty {
                 Text(_viewModel.properties.artist)
-                    .font(FontToken.headline.value)
-                    .foregroundStyle(Theme.colors.text.primary.color)
+                    .font(FontToken.body1.value)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
             }
         }
     }
 
     private func _songSummarySection() -> some View {
-        let keyText = Text("Key \(_viewModel.melody.key.description)")
-        let tempoText = Text("\(String(format: "%d bpm", Int(_viewModel.melody.bpm)))")
-        let durationText = Text(_viewModel.songDuration)
-        let notesCountText = Text("\(String(_viewModel.songCount)) notes")
-        return HStack(spacing: 8) {
-            _summaryItemView(systemImage: "key", text: keyText)
-                .frame(maxWidth: .infinity)
-            _summaryItemView(systemImage: "metronome", text: tempoText)
-                .frame(maxWidth: .infinity)
-            _summaryItemView(systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90", text: durationText)
-                .frame(maxWidth: .infinity)
-            _summaryItemView(systemImage: "music.note.list", text: notesCountText)
-                .frame(maxWidth: .infinity)
+        let keyValue = _viewModel.melody.key.description
+        let tempoValue = String(Int(_viewModel.melody.bpm))
+        let lengthValue = _viewModel.songDuration
+        let notesValue = String(_viewModel.songCount)
+        return HStack(alignment: .top, spacing: 8) {
+            _summaryItemView(label: "Key", value: keyValue)
+            _summaryItemView(label: "Tempo", value: tempoValue)
+            _summaryItemView(label: "Length", value: lengthValue)
+            _summaryItemView(label: "Notes", value: notesValue)
         }
-        .font(FontToken.caption.value)
-        .foregroundStyle(Theme.colors.text.primary.color)
     }
 
-    private func _summaryItemView(systemImage: String, text: Text) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: systemImage)
-            text
+    private func _summaryItemView(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(FontToken.caption.value)
+                .textCase(.uppercase)
+                .tracking(1)
+                .foregroundStyle(Theme.colors.text.secondary.color)
+            Text(value)
+                .font(FontToken.headline.value)
+                .foregroundStyle(Theme.colors.text.primary.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func _buttonEditTitles() -> some View {
+        Button {
+            _showSongEdit()
+        } label: {
+            Image(systemName: "pencil")
+                .font(FontToken.title3.value)
+                .foregroundStyle(Theme.colors.text.primary.color)
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Edit song details")
     }
 
     private func _songListsView() -> some View {
@@ -261,23 +238,6 @@ struct SongScreenView: View {
             elementSpacing: 8
         )
         .stretching()
-    }
-
-    private func _buttonEditTitles() -> some View {
-        Button {
-            _showSongEdit()
-        } label: {
-            Image(systemName: "square.and.pencil")
-                .resizable()
-                .foregroundStyle(Theme.colors.text.secondary.color)
-                .font(FontToken.body2.value)
-                .frame(
-                    width: _buttonEditTitlesSize,
-                    height: _buttonEditTitlesSize,
-                    alignment: .center
-                )
-                .padding(_buttonEditTitlesInsets)
-        }
     }
 
     private func _showSongEdit() {
