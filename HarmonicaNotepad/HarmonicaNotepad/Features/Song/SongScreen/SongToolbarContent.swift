@@ -20,7 +20,7 @@ struct SongToolbarContent: ToolbarContent {
             Button(action: onCloseTap) {
                 Image(systemName: "xmark")
                     .font(FontToken.body2.value)
-                    .foregroundStyle(Theme.colors.icon.secondary.color)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
             }
         }
 
@@ -28,7 +28,7 @@ struct SongToolbarContent: ToolbarContent {
             Button(action: onDeleteTap) {
                 Image(systemName: "trash")
                     .font(FontToken.body2.value)
-                    .foregroundStyle(Theme.colors.icon.accent.color)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
             }
         }
 
@@ -45,7 +45,7 @@ struct SongToolbarContent: ToolbarContent {
             Button(action: onListsTap) {
                 Image(systemName: "heart")
                     .font(FontToken.body1.value)
-                    .foregroundStyle(Theme.colors.icon.secondary.color)
+                    .foregroundStyle(Theme.colors.text.secondary.color)
             }
             .padding(.leading, _itemsInsets)
 
@@ -53,7 +53,7 @@ struct SongToolbarContent: ToolbarContent {
                 Button(action: onSaveTap) {
                     Image(systemName: "checkmark")
                         .font(FontToken.body1.value)
-                        .foregroundStyle(Theme.colors.icon.secondary.color)
+                        .foregroundStyle(Theme.colors.text.secondary.color)
                 }
                 .padding(.trailing, _itemsInsets)
             }

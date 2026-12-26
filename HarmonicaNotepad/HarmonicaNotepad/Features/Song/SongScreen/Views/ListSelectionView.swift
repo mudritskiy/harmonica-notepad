@@ -19,9 +19,9 @@ struct ListSelectionView: View {
     private let _listTapAnimation = Animation.spring(response: 0.38, dampingFraction: 0.82)
     private let _selectedListsProps = WrappedTextListItemViewProps(
         font: .body1,
-        color: Theme.colors.songList.textSelected,
-        backgroundColor: Theme.colors.songList.backgroundSelected,
-        borderColor: Theme.colors.songList.borderSelected,
+        color: Theme.colors.text.onAccent,
+        backgroundColor: Theme.colors.background.accent,
+        borderColor: Theme.colors.background.accent,
         cornerRadius: 20,
         insets: EdgeInsets(
             top: 8,
@@ -59,7 +59,7 @@ struct ListSelectionView: View {
             }
             _availableLists()
         }
-        .background(Theme.colors.background.primary.color)
+        .background(Theme.colors.background.page.color)
         .animation(.linear, value: _listsWithSong.count)
     }
 

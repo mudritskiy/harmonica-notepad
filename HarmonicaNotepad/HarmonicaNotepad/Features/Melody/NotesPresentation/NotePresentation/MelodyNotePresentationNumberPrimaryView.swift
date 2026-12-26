@@ -22,10 +22,19 @@ struct MelodyNotePresentationNumberPrimaryView: View {
     // MARK: - Private
     private var _background: some View {
         RoundedRectangle(cornerRadius: 4)
-            .fill(Theme.colors.background.accent.color)
+            .fill(Theme.colors.background.nowPlaying.color)
             .opacity(state.isPlaying ? 1 : 0)
             .animation(.easeOut(duration: 0.4), value: state.isPlaying)
     }
+
+    private var _directionColor: Color {
+        switch state.note.direction {
+            case .blow: Theme.colors.text.blow.color
+            case .draw: Theme.colors.text.draw.color
+        }
+    }
+
+    private var _holeColor: Color { state.isPlaying ? Theme.colors.text.onNowPlaying.color : _directionColor }
 
     private func _silentNoteContent() -> some View {
         HStack(alignment: .top, spacing: .zero) {
@@ -41,7 +50,7 @@ struct MelodyNotePresentationNumberPrimaryView: View {
             _noteHoleContent(with: state.note.hole.description)
             _noteTechniqueContent(with: state.note.technique.presentation)
         }
-        .foregroundStyle(Theme.colors.text.secondary.color)
+        .foregroundStyle(_directionColor)
     }
 
     private func _noteDirectionContent(with text: String) -> some View {
@@ -53,10 +62,12 @@ struct MelodyNotePresentationNumberPrimaryView: View {
     private func _noteHoleContent(with text: String) -> some View {
         Text(text)
             .font(props.baseFont.value)
+            .foregroundStyle(_holeColor)
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .frame(width: props.holeWidth)
             .background(_background)
+            .animation(.easeOut(duration: 0.4), value: state.isPlaying)
     }
 
     private func _noteTechniqueContent(with text: String) -> some View {

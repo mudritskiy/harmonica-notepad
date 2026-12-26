@@ -63,12 +63,12 @@ struct TempoSetupView: View {
         } header: {
             Text("Available Tempos")
                 .font(FontToken.title3.value)
-                .foregroundStyle(Theme.colors.text.tertiary.color)
+                .foregroundStyle(Theme.colors.text.secondary.color)
         }
     }
 
     private func _rowBackground(for style: TempoStyle) -> Color {
-        _selectedBpm == style ? Theme.colors.background.primaryTinted.color.opacity(0.5) : Color.clear
+        _selectedBpm == style ? Theme.colors.background.header.color : Color.clear
     }
 
     private func _tempoItem(with style: TempoStyle) -> some View {
@@ -81,7 +81,7 @@ struct TempoSetupView: View {
 
             Text("\(style.rawValue) bpm")
                 .font(FontToken.headline.value)
-                .foregroundStyle(Theme.colors.text.tertiary.color)
+                .foregroundStyle(Theme.colors.text.secondary.color)
                 .font(.body.monospacedDigit())
         }
         .contentShape(Rectangle())
@@ -95,7 +95,7 @@ struct TempoSetupView: View {
             Spacer()
             Text("\(_selectedBpm.presentation) — \(_selectedBpm.rawValue) bpm")
                 .font(FontToken.headline.value)
-                .foregroundStyle(Theme.colors.text.tertiary.color)
+                .foregroundStyle(Theme.colors.text.secondary.color)
         }
     }
 }

@@ -124,7 +124,8 @@ struct MelodyNotesPresentationView: View {
     }
 
     private func _observePlayerEvents() async {
-        for await event in props.playerEventStream {
+        let stream = props.playerEventStream()
+        for await event in stream {
             switch event {
                 case .play(let index):
                     _playingNoteIndex = index

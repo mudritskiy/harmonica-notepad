@@ -7,81 +7,55 @@
 
 struct AppColors {
     struct Background {
-        let primary: ColorToken
-        let primaryTinted: ColorToken
-        let secondary: ColorToken
+        let page: ColorToken
+        let surface: ColorToken
+        let header: ColorToken
         let accent: ColorToken
-        let highlight: ColorToken
-        let draw: ColorToken
-        let blow: ColorToken
+        let play: ColorToken
+        let key: ColorToken
+        let bend: ColorToken
+        let nowPlaying: ColorToken
         let shadow: ColorToken
     }
 
     struct Text {
         let primary: ColorToken
         let secondary: ColorToken
-        let tertiary: ColorToken
-        let contrast: ColorToken
-        let contrastSecondary: ColorToken
-        let contrastTertiary: ColorToken
-        let accent: ColorToken
-        let highlight: ColorToken
-    }
-
-    struct Icon {
-        let primary: ColorToken
-        let secondary: ColorToken
-        let accent: ColorToken
-    }
-
-    struct SongList {
-        let backgroundSelected: ColorToken
-        let borderSelected: ColorToken
-        let textSelected: ColorToken
-        let background: ColorToken
+        let onAccent: ColorToken
+        let onPlay: ColorToken
+        let onNowPlaying: ColorToken
+        let blow: ColorToken
+        let draw: ColorToken
     }
 
     let background: Background
     let text: Text
-    let icon: Icon
-    let songList: SongList
+    let separator: ColorToken
 }
 
 extension AppColors {
-    static let `default` = AppColors(
-        background: Background(
-            primary: .from(light: \.neutral10, dark: \.neutral10),
-            primaryTinted: .from(light: \.neutral20, dark: \.neutral20),
-            secondary: .from(light: \.sand30, dark: \.sand30),
-            accent: .from(light: \.clay40, dark: \.clay40),
-            highlight: .from(light: \.slate50, dark: \.slate50),
-            draw: .from(light: \.draw, dark: \.draw),
-            blow: .from(light: \.blow, dark: \.blow),
-            shadow: .from(light: \.shadow, dark: \.shadow)
-        ),
-
-        text: Text(
-            primary: .from(light: \.lavaBlack90, dark: \.lavaBlack90),
-            secondary: .from(light: \.lavaBlack60, dark: \.lavaBlack60),
-            tertiary: .from(light: \.lavaBlack10, dark: \.lavaBlack10),
-            contrast: .from(light: \.lavaBlackPersistent90, dark: \.lavaBlackPersistent90),
-            contrastSecondary: .from(light: \.lavaBlackPersistent10, dark: \.lavaBlackPersistent30),
-            contrastTertiary: .from(light: \.lavaBlackPersistent10, dark: \.lavaBlackPersistent10),
-            accent: .from(light: \.slate50, dark: \.slate50),
-            highlight: .from(light: \.sand10, dark: \.sand10)
-        ),
-
-        icon: Icon(
-            primary: .from(light: \.lavaBlack90, dark: \.lavaBlack90),
-            secondary: .from(light: \.lavaBlack60, dark: \.lavaBlack60),
-            accent: .from(light: \.lavaBlackPersistent30, dark: \.lavaBlackPersistent30)
-        ),
-
-        songList: SongList(
-            backgroundSelected: .from(light: \.lavaBlackPersistent70, dark: \.neutral10),
-            borderSelected: .from(light: \.lavaBlackPersistent70, dark: \.lavaBlackPersistent70),
-            textSelected: .from(light: \.lavaBlackPersistent10, dark: \.lavaBlackPersistent70),
-            background: .from(light: \.neutral10, dark: \.neutral10)
+    init(palette: Palette) {
+        let background = Background(
+            page: ColorToken(palette, \.neutral.page),
+            surface: ColorToken(palette, \.neutral.surface),
+            header: ColorToken(palette, \.accent.tint),
+            accent: ColorToken(palette, \.accent.fill),
+            play: ColorToken(palette, \.warm.fill),
+            key: ColorToken(palette, \.accent.key),
+            bend: ColorToken(palette, \.accent.bend),
+            nowPlaying: ColorToken(palette, \.neutral.textPrimary),
+            shadow: ColorToken(palette, \.neutral.shadow)
         )
-    )
+        let text = Text(
+            primary: ColorToken(palette, \.neutral.textPrimary),
+            secondary: ColorToken(palette, \.neutral.textSecondary),
+            onAccent: ColorToken(palette, \.accent.onFill),
+            onPlay: ColorToken(palette, \.warm.onFill),
+            onNowPlaying: ColorToken(palette, \.neutral.surface),
+            blow: ColorToken(palette, \.accent.text),
+            draw: ColorToken(palette, \.warm.text)
+        )
+        let separator = ColorToken(palette, \.neutral.separator)
+        self.init(background: background, text: text, separator: separator)
+    }
 }

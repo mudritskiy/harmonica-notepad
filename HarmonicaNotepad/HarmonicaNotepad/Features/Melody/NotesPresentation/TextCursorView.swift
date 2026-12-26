@@ -11,7 +11,7 @@ struct TextCursorView: View {
     // MARK: - Properties
     @State private var _isVisible = true
 
-    private let _color: Color = Theme.colors.text.secondary.color
+    private let _color: Color = Theme.colors.text.primary.color
     private let _width: CGFloat = 2
     private let _height: CGFloat = 16
     private let _tailWidth: CGFloat = 6

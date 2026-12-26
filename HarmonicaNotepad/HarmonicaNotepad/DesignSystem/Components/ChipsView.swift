@@ -13,6 +13,7 @@ public struct ChipsView: View {
     private let _cornerRadius: CGFloat
     private let _backgroundColor: ColorToken
     private let _borderColor: ColorToken
+    private let _textColor: ColorToken
 
     // MARK: - Init
     public init(
@@ -23,8 +24,9 @@ public struct ChipsView: View {
         _cornerRadius = cornerRadius
         _backgroundColor = _props.isActive ?
             Theme.colors.background.accent :
-            Theme.colors.songList.background
-        _borderColor = Theme.colors.songList.borderSelected
+            Theme.colors.background.surface
+        _borderColor = Theme.colors.separator
+        _textColor = _props.isActive ? Theme.colors.text.onAccent : Theme.colors.text.primary
     }
 
     public var body: some View {
@@ -54,17 +56,17 @@ public struct ChipsView: View {
         ) {
             Text(_props.title)
                 .font(FontToken.body1.value)
-                .foregroundStyle(Theme.colors.text.secondary.color)
+                .foregroundStyle(_textColor.color)
             if let count = _props.count {
                 Text(String(count))
                     .font(FontToken.body1.value)
-                    .foregroundStyle(Theme.colors.text.secondary.color)
+                    .foregroundStyle(_textColor.color)
             }
             if _props.isAccessoryVisible {
                 Image(systemName: "xmark.circle.fill")
                     .font(.title2)
                     .fontWeight(.medium)
-                    .tint(Theme.colors.text.accent.color)
+                    .tint(Theme.colors.text.onAccent.color)
             }
         }
     }

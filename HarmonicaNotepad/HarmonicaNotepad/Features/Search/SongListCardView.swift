@@ -15,8 +15,8 @@ struct SongListCardView: View {
         CardContainer(
             cornerRadius: 12,
             borderWidth: 0,
-            backgroundColor: Theme.colors.background.accent.color,
-            borderColor: Theme.colors.background.primaryTinted.color
+            backgroundColor: Theme.colors.background.surface.color,
+            borderColor: Theme.colors.background.surface.color
         ) {
             _cardContentView()
         }
@@ -51,12 +51,12 @@ struct SongListCardView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(song.title)
                 .font(FontToken.body0.value)
-                .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+                .foregroundStyle(Theme.colors.text.primary.color)
                 .multilineTextAlignment(.leading)
             if !song.artist.isEmpty {
                 Text(song.artist)
                     .font(FontToken.body2.value)
-                    .foregroundStyle(Theme.colors.text.contrastSecondary.color)
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
         }
     }
@@ -64,7 +64,7 @@ struct SongListCardView: View {
     private func _chevronButton() -> some View {
         Button {} label: {
             Image(systemName: "chevron.right")
-                .foregroundStyle(Theme.colors.icon.secondary.color)
+                .foregroundStyle(Theme.colors.text.secondary.color)
                 .font(FontToken.body2.value)
                 .padding(.horizontal, 8)
         }

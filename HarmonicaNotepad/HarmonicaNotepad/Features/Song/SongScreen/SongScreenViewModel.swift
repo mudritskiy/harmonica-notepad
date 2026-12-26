@@ -34,7 +34,7 @@ final class SongScreenViewModel {
     var showAlert = false
     let listSelectionProps = AutoSizingBottomSheetProps(
         title: "Select lists",
-        backgroundColor: Theme.colors.background.primary,
+        backgroundColor: Theme.colors.background.page,
         dragIndicatorVisibility: .visible
     )
 
@@ -50,11 +50,11 @@ final class SongScreenViewModel {
     private(set) var listsWithSong: [SongsList] = []
     private(set) var listsWithSongWrappedItems: [WrappedTextListView.Item] = []
     private(set) var listsWithSongProps = WrappedTextListItemViewProps(
-        color: Theme.colors.songList.textSelected,
-        backgroundColor: Theme.colors.songList.backgroundSelected,
-        borderColor: Theme.colors.songList.borderSelected,
-        cornerRadius: 8,
-        insets: EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+        color: Theme.colors.text.primary,
+        backgroundColor: Theme.colors.background.surface,
+        borderColor: Theme.colors.separator,
+        cornerRadius: 16,
+        insets: EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14)
     )
 
     private(set) var alertInfo: AlertInfo = .empty

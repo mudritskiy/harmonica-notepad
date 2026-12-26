@@ -6,5 +6,5 @@
 //
 
 enum Theme {
-    static let colors = AppColors.default
+    static let colors = AppColors(palette: .d4d)
 }

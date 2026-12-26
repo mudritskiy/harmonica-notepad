@@ -19,7 +19,7 @@ struct MelodyEditScreenView: View {
 
     var body: some View {
         _contentView()
-            .background(Theme.colors.background.primary.color)
+            .background(Theme.colors.background.page.color)
             .toolbarVisibility(.hidden, for: .tabBar)
             .navigationBarBackButtonHidden()
             .toolbar { _toolbarContent() }
@@ -74,7 +74,7 @@ struct MelodyEditScreenView: View {
     private func _melodyNotesView() -> some View {
         let props = MelodyNotesPresentationViewProps(
             melodyRows: _viewModel.melodyRows,
-            playerEventStream: _viewModel.playerEventStream()
+            playerEventStream: _viewModel.playerEventStream
         )
         return MelodyNotesPresentationView(props: props, cursorIndex: $_viewModel.cursorIndex)
     }
@@ -89,17 +89,28 @@ struct MelodyEditScreenView: View {
         ToolbarItem(placement: .topBarLeading) {
             Button(action: _viewModel.onCancelTap) {
                 Text("Cancel")
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
+        }
+        ToolbarItem(placement: .principal) {
+            Text("Melody")
+                .font(FontToken.headline.value)
+                .foregroundStyle(Theme.colors.text.primary.color)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: _viewModel.onPasteTap) {
                 Image(systemName: "rectangle.portrait.badge.plus")
+                    .foregroundStyle(Theme.colors.text.primary.color)
             }
+            .accessibilityLabel("Paste")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: _viewModel.onApplyTap) {
                 Text("Apply")
+                    .foregroundStyle(Theme.colors.text.onAccent.color)
             }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.colors.background.accent.color)
         }
     }
 
