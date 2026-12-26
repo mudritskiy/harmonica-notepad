@@ -38,6 +38,7 @@ private struct ThemeShadowModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .compositingGroup()
             .shadow(
                 color: Theme.colors.background.shadow.color,
                 radius: props.radius
