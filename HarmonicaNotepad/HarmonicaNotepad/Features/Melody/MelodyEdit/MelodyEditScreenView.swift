@@ -50,20 +50,14 @@ struct MelodyEditScreenView: View {
     }
 
     private func _contentView() -> some View {
-        Group {
-            if let layoutViewProps = _viewModel.layoutViewProps, _isSideBySide(layoutViewProps) {
-                _sideBySideContentView(layoutViewProps)
-            } else {
-                _verticalContentView()
+        _editorView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGSize.self) { geometry in
+                geometry.size
+            } action: { size in
+                _contentSize = size
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: CGSize.self) { geometry in
-            geometry.size
-        } action: { size in
-            _contentSize = size
-        }
-        .animation(.snappy, value: _viewModel.layoutViewProps)
+            .animation(.snappy, value: _viewModel.layoutViewProps)
     }
 
     private func _isSideBySide(_ layoutViewProps: HarmonicaLayoutViewProps) -> Bool {
@@ -72,27 +66,28 @@ struct MelodyEditScreenView: View {
         return isLandscape && _contentSize.width >= requiredWidth
     }
 
-    private func _verticalContentView() -> some View {
-        VStack {
+    private func _editorView() -> some View {
+        let layoutViewProps = _viewModel.layoutViewProps
+        let isSideBySide = layoutViewProps.map(_isSideBySide) ?? false
+        let layout = isSideBySide ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 16)) : AnyLayout(VStackLayout())
+        let notesPadding: CGFloat = isSideBySide ? 0 : 16
+        let cardPadding: CGFloat = isSideBySide ? 0 : 8
+        let maxWidth: CGFloat = isSideBySide ? .infinity : 700
+        let editorPadding: CGFloat = isSideBySide ? 16 : 0
+        let cardWidth: CGFloat? = isSideBySide ? layoutViewProps?.cardWidth : nil
+        return layout {
             _notesAndMelodyToolbarView()
-                .padding(.horizontal, 16)
+                .padding(.horizontal, notesPadding)
 
-            if let layoutViewProps = _viewModel.layoutViewProps {
+            if let layoutViewProps {
                 HarmonicaLayoutView(props: layoutViewProps)
-                    .padding(.horizontal, 8)
-                    .padding(.top, 8)
+                    .frame(width: cardWidth)
+                    .padding(.horizontal, cardPadding)
+                    .padding(.top, cardPadding)
             }
         }
-        .readableWidth()
-    }
-
-    private func _sideBySideContentView(_ layoutViewProps: HarmonicaLayoutViewProps) -> some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            _notesAndMelodyToolbarView()
-            HarmonicaLayoutView(props: layoutViewProps)
-                .frame(width: layoutViewProps.cardWidth)
-        }
-        .padding(.horizontal, 16)
+        .readableWidth(maxWidth)
+        .padding(.horizontal, editorPadding)
     }
 
     private func _notesAndMelodyToolbarView() -> some View {

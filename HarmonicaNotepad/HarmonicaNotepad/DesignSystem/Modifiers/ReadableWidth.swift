@@ -8,8 +8,8 @@
 import SwiftUI
 
 extension View {
-    func readableWidth() -> some View {
-        frame(maxWidth: 700)
+    func readableWidth(_ maxWidth: CGFloat = 700) -> some View {
+        frame(maxWidth: maxWidth)
             .frame(maxWidth: .infinity)
     }
 }
