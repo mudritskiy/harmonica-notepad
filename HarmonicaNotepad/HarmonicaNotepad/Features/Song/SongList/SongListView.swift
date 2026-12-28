@@ -40,6 +40,7 @@ struct SongListView: View {
             }
         }
         .padding(.horizontal, 16)
+        .readableWidth()
     }
 
     private func _songButton(song: HarmonicaSong) -> some View {

@@ -54,6 +54,8 @@ struct SongsListsView: View {
                 .listRowBackground(list.isDefault ? Color.blue.opacity(0.1) : Color.clear)
             }
         }
+        .readableWidth()
+        .background(Color(.systemGroupedBackground))
     }
 
     private func _toolbarContent() -> some ToolbarContent {

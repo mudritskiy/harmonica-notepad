@@ -62,6 +62,8 @@ struct SongListDetailedView: View {
                 _songRowView(song: item.song, addedDate: item.addedDate)
             }
         }
+        .readableWidth()
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(_entries.first?.songsList?.name ?? "Song List")
         .toolbar {
             _toolbarContent()
