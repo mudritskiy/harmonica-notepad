@@ -5,6 +5,7 @@ struct SettingsView: View {
         List {
             NavigationLink("Backup & Restore", value: SongListRoute.backupRestore)
         }
+        .scrollContentBackground(.hidden)
         .readableWidth()
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Settings")

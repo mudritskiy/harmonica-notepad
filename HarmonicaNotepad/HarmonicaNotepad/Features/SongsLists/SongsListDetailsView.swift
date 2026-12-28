@@ -39,6 +39,7 @@ struct SongsListDetailsView: View {
                 Toggle("Set as default list", isOn: $_viewModel.isDefault)
             }
         }
+        .scrollContentBackground(.hidden)
         .readableWidth()
         .background(Color(.systemGroupedBackground))
     }
