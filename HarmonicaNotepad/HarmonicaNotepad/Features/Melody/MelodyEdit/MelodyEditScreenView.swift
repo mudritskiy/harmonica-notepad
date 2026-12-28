@@ -159,7 +159,6 @@ struct MelodyEditScreenView: View {
                     KeySetupView(key: _viewModel.key) { key in
                         _viewModel.onKeyChange(to: key)
                     }
-                    .presentationDetents([.medium])
                 case .layout:
                     HarmonicaLayoutConfigurationView(configuration: _viewModel.configuration)
                         .presentationDetents([.fraction(0.6)])
