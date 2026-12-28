@@ -11,6 +11,7 @@ struct MelodyEditScreenView: View {
     // MARK: - Properties
     @Bindable private var _viewModel: MelodyEditScreenViewModel
     @Environment(\.dismiss) private var _dismiss
+    @State private var _contentSize: CGSize = .zero
 
     // MARK: - Init
     init(viewModel: MelodyEditScreenViewModel) {
@@ -49,6 +50,29 @@ struct MelodyEditScreenView: View {
     }
 
     private func _contentView() -> some View {
+        Group {
+            if let layoutViewProps = _viewModel.layoutViewProps, _isSideBySide(layoutViewProps) {
+                _sideBySideContentView(layoutViewProps)
+            } else {
+                _verticalContentView()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGSize.self) { geometry in
+            geometry.size
+        } action: { size in
+            _contentSize = size
+        }
+        .animation(.snappy, value: _viewModel.layoutViewProps)
+    }
+
+    private func _isSideBySide(_ layoutViewProps: HarmonicaLayoutViewProps) -> Bool {
+        let isLandscape = _contentSize.width > _contentSize.height
+        let requiredWidth = 320 + layoutViewProps.cardWidth + 16 + 32
+        return isLandscape && _contentSize.width >= requiredWidth
+    }
+
+    private func _verticalContentView() -> some View {
         VStack {
             _notesAndMelodyToolbarView()
                 .padding(.horizontal, 16)
@@ -59,7 +83,16 @@ struct MelodyEditScreenView: View {
                     .padding(.top, 8)
             }
         }
-        .animation(.snappy, value: _viewModel.layoutViewProps)
+        .readableWidth()
+    }
+
+    private func _sideBySideContentView(_ layoutViewProps: HarmonicaLayoutViewProps) -> some View {
+        HStack(alignment: .bottom, spacing: 16) {
+            _notesAndMelodyToolbarView()
+            HarmonicaLayoutView(props: layoutViewProps)
+                .frame(width: layoutViewProps.cardWidth)
+        }
+        .padding(.horizontal, 16)
     }
 
     private func _notesAndMelodyToolbarView() -> some View {
