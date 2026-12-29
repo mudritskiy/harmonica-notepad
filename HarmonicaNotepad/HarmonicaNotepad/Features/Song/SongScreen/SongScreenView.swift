@@ -114,6 +114,7 @@ struct SongScreenView: View {
             _bottomToolbar()
         }
         .padding(.horizontal, 16)
+        .readableWidth()
         .background(Theme.colors.background.page.color)
     }
 

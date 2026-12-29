@@ -39,6 +39,9 @@ struct SongsListDetailsView: View {
                 Toggle("Set as default list", isOn: $_viewModel.isDefault)
             }
         }
+        .scrollContentBackground(.hidden)
+        .readableWidth()
+        .background(Color(.systemGroupedBackground))
     }
 
     private func _nameSection() -> some View {

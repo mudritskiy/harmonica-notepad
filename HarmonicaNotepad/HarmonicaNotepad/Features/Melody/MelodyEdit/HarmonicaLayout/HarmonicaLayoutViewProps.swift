@@ -16,6 +16,8 @@ struct HarmonicaLayoutViewProps: Equatable {
 
     let onNoteTap: (HarmonicaNote) -> Void
 
+    var cardWidth: CGFloat { CGFloat(notesGrid.holesRange.count) * (keySize.width + 4) + 20 }
+
     // MARK: - Init
     init(
         notesGrid: HarmonicaLayoutNotesGrid,

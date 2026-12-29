@@ -21,6 +21,9 @@ struct BackupRestoreView: View {
             _exportSection()
             _restoreSection()
         }
+        .scrollContentBackground(.hidden)
+        .readableWidth()
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("Backup & Restore")
         .onAppear {
             _viewModel.prepareExportFile()

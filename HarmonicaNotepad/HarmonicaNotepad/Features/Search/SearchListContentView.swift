@@ -47,6 +47,7 @@ struct SearchListContentView: View {
                     _songButton(song: song)
                 }
             }
+            .readableWidth()
         }
     }
 

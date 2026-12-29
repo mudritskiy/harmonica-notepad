@@ -11,6 +11,7 @@ import SwiftUI
 struct KeySetupView: View {
     // MARK: - Properties
     @State private var _selectedKey: Key
+    @State private var _fittingHeight: CGFloat = 0
 
     private let _onSelect: (Key) -> Void
     private let _allKeys: [Key] = Key.keysWithSharps
@@ -19,6 +20,8 @@ struct KeySetupView: View {
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
+
+    private var _detent: PresentationDetent { _fittingHeight > 0 ? .height(_fittingHeight) : .medium }
 
     // MARK: - Init
     init(key: Key, onSelect: @escaping (Key) -> Void) {
@@ -33,6 +36,7 @@ struct KeySetupView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { _toolbarContent() }
         }
+        .presentationDetents([_detent])
     }
 
     // MARK: - Private
@@ -47,6 +51,12 @@ struct KeySetupView: View {
                 _keysGrid()
                     .padding(.horizontal, 16)
             }
+            .padding(.bottom, 16)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentSize.height + geometry.contentInsets.top
+        } action: { _, height in
+            _fittingHeight = height
         }
     }
 
