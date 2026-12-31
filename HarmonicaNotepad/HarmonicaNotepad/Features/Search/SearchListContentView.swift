@@ -11,12 +11,16 @@ import SwiftUI
 struct SearchListContentView: View {
     // MARK: - Properties
     @Query private var _songs: [HarmonicaSong]
+    @Query private var _listEntries: [SongsListData]
+    @State private var _listSelectionSong: HarmonicaSong?
 
     private let _router: SearchListRouter
+    private let _songsListsService: SongsListsService
 
     // MARK: - Init
-    init(searchText: String, router: SearchListRouter) {
+    init(searchText: String, router: SearchListRouter, songsListsService: SongsListsService) {
         _router = router
+        _songsListsService = songsListsService
 
         let predicate = #Predicate<HarmonicaSong> { song in
             searchText.isEmpty ||
@@ -41,22 +45,44 @@ struct SearchListContentView: View {
 
     // MARK: - Private
     private var _contentView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(_songs) { song in
-                    _songButton(song: song)
-                }
+        let listNamesBySongId = _listEntries.listNamesBySongId()
+        return List {
+            ForEach(_songs) { song in
+                let listNames = listNamesBySongId[song.id] ?? []
+                _songRow(
+                    song: song,
+                    listNames: listNames
+                )
             }
-            .readableWidth()
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .readableWidth()
+        .songListSelectionSheet(
+            song: $_listSelectionSong,
+            songsListsService: _songsListsService
+        )
     }
 
-    private func _songButton(song: HarmonicaSong) -> some View {
+    private func _songRow(song: HarmonicaSong, listNames: [String]) -> some View {
         Button {
             _router.navigate(to: SearchListRoute.showSong(song))
         } label: {
-            SongListCardView(song: song)
-                .padding(.horizontal, 16)
+            SongCardView(
+                song: song,
+                listNames: listNames
+            )
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .songCardActions(
+            song: song,
+            removal: .delete,
+            songsListsService: _songsListsService
+        ) {
+            _listSelectionSong = song
         }
     }
 }

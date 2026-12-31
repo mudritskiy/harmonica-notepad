@@ -26,6 +26,7 @@ struct AppColors {
         let onNowPlaying: ColorToken
         let blow: ColorToken
         let draw: ColorToken
+        let favorite: ColorToken
     }
 
     let background: Background
@@ -53,7 +54,8 @@ extension AppColors {
             onPlay: ColorToken(palette, \.warm.onFill),
             onNowPlaying: ColorToken(palette, \.neutral.surface),
             blow: ColorToken(palette, \.accent.text),
-            draw: ColorToken(palette, \.warm.text)
+            draw: ColorToken(palette, \.warm.text),
+            favorite: ColorToken(palette, \.warm.fill)
         )
         let separator = ColorToken(palette, \.neutral.separator)
         self.init(background: background, text: text, separator: separator)

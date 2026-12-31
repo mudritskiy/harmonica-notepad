@@ -17,6 +17,7 @@ final class ContentTabsViewModel {
     let songScreenAssembly: SongScreenAssembly
     let backupRestoreAssembly: BackupRestoreAssembly
     let songsListDetailsAssembly: SongsListDetailsAssembly
+    let songsListsService: SongsListsService
 
     // MARK: - Init
     init(dependencies: AppDependencies) {
@@ -26,5 +27,6 @@ final class ContentTabsViewModel {
         songScreenAssembly = SongScreenAssembly(dependencies: dependencies)
         backupRestoreAssembly = BackupRestoreAssembly(dependencies: dependencies)
         songsListDetailsAssembly = SongsListDetailsAssembly(dependencies: dependencies)
+        songsListsService = dependencies.songsListsService
     }
 }

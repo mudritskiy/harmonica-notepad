@@ -20,7 +20,22 @@ struct SongListDetailedView: View {
     // MARK: - Properties
     @Environment(\.modelContext) private var _modelContext
     @Query private var _entries: [SongsListData]
+    @Query private var _allEntries: [SongsListData]
+    @Query private var _songsLists: [SongsList]
     @State private var _sortOption: SortOption = .addedDate
+    @State private var _listSelectionSong: HarmonicaSong?
+
+    private let _songsListId: SongsListId
+    private let _router: SongsListsRouter
+    private let _songsListsService: SongsListsService
+
+    private var _songsList: SongsList? { _songsLists.first }
+
+    private var _removal: SongCardRemoval {
+        guard let songsList = _songsList else { return .delete }
+
+        return .removeFromList(songsList)
+    }
 
     private var _songs: [HarmonicaSong] {
         let songIds = Set(_entries.map(\.songId))
@@ -51,44 +66,60 @@ struct SongListDetailedView: View {
     }
 
     // MARK: - Init
-    init(songsListId: SongsListId) {
+    init(songsListId: SongsListId, router: SongsListsRouter, songsListsService: SongsListsService) {
+        _songsListId = songsListId
+        _router = router
+        _songsListsService = songsListsService
         let predicate = #Predicate<SongsListData> { $0.songsList?.id == songsListId }
         __entries = Query(filter: predicate, sort: \.addedDate, order: .reverse)
+        __songsLists = Query(filter: #Predicate<SongsList> { $0.id == songsListId })
     }
 
     var body: some View {
-        List {
+        let listNamesBySongId = _allEntries.listNamesBySongId(excluding: _songsListId)
+        return List {
             ForEach(_sortedItems, id: \.song.id) { item in
-                _songRowView(song: item.song, addedDate: item.addedDate)
+                let listNames = listNamesBySongId[item.song.id] ?? []
+                _songRow(
+                    song: item.song,
+                    listNames: listNames
+                )
             }
         }
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .readableWidth()
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle(_entries.first?.songsList?.name ?? "Song List")
+        .songListSelectionSheet(
+            song: $_listSelectionSong,
+            songsListsService: _songsListsService
+        )
+        .background(Theme.colors.background.page.color)
+        .navigationTitle(_songsList?.name ?? "Song List")
         .toolbar {
             _toolbarContent()
         }
     }
 
     // MARK: - Private
-    private func _songRowView(song: HarmonicaSong, addedDate: Date) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(song.title)
-                .font(.headline)
-            _songDetailsView(artist: song.artist, addedDate: addedDate)
+    private func _songRow(song: HarmonicaSong, listNames: [String]) -> some View {
+        Button {
+            _router.navigate(to: SongsListsRoute.showSong(song))
+        } label: {
+            SongCardView(
+                song: song,
+                listNames: listNames
+            )
         }
-        .padding(.vertical, 4)
-    }
-
-    private func _songDetailsView(artist: String, addedDate: Date) -> some View {
-        HStack {
-            Text(artist)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(addedDate, style: .relative)
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .songCardActions(
+            song: song,
+            removal: _removal,
+            songsListsService: _songsListsService
+        ) {
+            _listSelectionSong = song
         }
     }
 

@@ -100,6 +100,19 @@ final class SongsListsServiceImpl: SongsListsService {
         }
     }
 
+    func deleteSong(_ song: HarmonicaSong, in context: ModelContext) {
+        removeFromAllLists(
+            song.id,
+            in: context
+        )
+        context.delete(song)
+        do {
+            try context.save()
+        } catch {
+            assertionFailure("Delete failed for \(song.id): \(error)")
+        }
+    }
+
     // MARK: - Private
     private func _fetch(by songId: SongId, in context: ModelContext) -> [SongsListData] {
         let descriptor = FetchDescriptor<SongsListData>(predicate: #Predicate { $0.songId == songId })

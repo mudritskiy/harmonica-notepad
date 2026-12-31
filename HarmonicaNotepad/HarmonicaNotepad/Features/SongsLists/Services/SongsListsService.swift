@@ -17,4 +17,5 @@ protocol SongsListsService {
     func remove(by songId: SongId, in context: ModelContext)
     func removeSong(_ songId: SongId, from songsList: SongsList, in context: ModelContext)
     func removeFromAllLists(_ songId: SongId, in context: ModelContext)
+    func deleteSong(_ song: HarmonicaSong, in context: ModelContext)
 }

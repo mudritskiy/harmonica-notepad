@@ -66,6 +66,13 @@ struct ContentTabsView: View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
             SongsListsView(songsListDetailsAssembly: _viewModel.songsListDetailsAssembly)
+                .modifier(
+                    SongsListsTabDestinations(
+                        songScreenAssembly: _viewModel.songScreenAssembly,
+                        songsListsService: _viewModel.songsListsService,
+                        router: router
+                    )
+                )
         }
     }
 
@@ -79,8 +86,11 @@ struct ContentTabsView: View {
     private func _searchTabView(router: SearchListRouter) -> some View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
-            SearchListView(router: router)
-                .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly, router: router))
+            SearchListView(
+                router: router,
+                songsListsService: _viewModel.songsListsService
+            )
+            .modifier(SearchTabDestinations(songScreenAssembly: _viewModel.songScreenAssembly, router: router))
         }
     }
 

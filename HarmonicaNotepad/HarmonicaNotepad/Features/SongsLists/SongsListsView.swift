@@ -15,6 +15,7 @@ struct SongsListsView: View {
     // MARK: - Properties
     @Query(sort: \SongsList.name) private var _songsLists: [SongsList]
     @State private var _sortOption: SongsListsSortOption = .name
+    @State private var _isNewListPresented = false
 
     private var _sortedLists: [SongsList] {
         switch _sortOption {
@@ -33,22 +34,21 @@ struct SongsListsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            _listView()
-                .navigationTitle("My Harmonica Lists")
-                .toolbar {
-                    _toolbarContent()
-                }
-        }
+        _listView()
+            .navigationTitle("My Harmonica Lists")
+            .toolbar {
+                _toolbarContent()
+            }
+            .sheet(isPresented: $_isNewListPresented) {
+                _newListView()
+            }
     }
 
     // MARK: - Private
     private func _listView() -> some View {
         List {
             ForEach(_sortedLists) { list in
-                NavigationLink(
-                    destination: SongListDetailedView(songsListId: list.id)
-                ) {
+                NavigationLink(value: SongsListsRoute.showList(list.id)) {
                     SongsListRowView(songsList: list)
                 }
                 .listRowBackground(list.isDefault ? Color.blue.opacity(0.1) : Color.clear)
@@ -61,18 +61,25 @@ struct SongsListsView: View {
 
     private func _toolbarContent() -> some ToolbarContent {
         ToolbarItemGroup(placement: .navigationBarTrailing) {
-            _addListLink()
+            _addListButton()
             _sortMenu()
         }
     }
 
-    private func _addListLink() -> some View {
-        let viewModel = _songsListDetailsAssembly.makeViewModel(songsList: nil)
-        return NavigationLink(destination: SongsListDetailsView(viewModel: viewModel)) {
+    private func _addListButton() -> some View {
+        Button {
+            _isNewListPresented = true
+        } label: {
             Image(systemName: "plus")
                 .font(.title2)
                 .fontWeight(.semibold)
         }
+        .accessibilityLabel("New List")
+    }
+
+    private func _newListView() -> some View {
+        let viewModel = _songsListDetailsAssembly.makeViewModel(songsList: nil)
+        return SongsListDetailsView(viewModel: viewModel)
     }
 
     private func _sortMenu() -> some View {

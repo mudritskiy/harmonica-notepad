@@ -12,19 +12,25 @@ struct SearchListView: View {
     @State private var _searchText = String.empty
 
     private let _router: SearchListRouter
+    private let _songsListsService: SongsListsService
 
     // MARK: - Init
-    init(router: SearchListRouter) {
+    init(router: SearchListRouter, songsListsService: SongsListsService) {
         _router = router
+        _songsListsService = songsListsService
     }
 
     var body: some View {
-        SearchListContentView(searchText: _searchText, router: _router)
-            .background(Theme.colors.background.page.color)
-            .searchable(
-                text: $_searchText,
-                placement: .navigationBarDrawer,
-                prompt: "Search harmonica songs"
-            )
+        SearchListContentView(
+            searchText: _searchText,
+            router: _router,
+            songsListsService: _songsListsService
+        )
+        .background(Theme.colors.background.page.color)
+        .searchable(
+            text: $_searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search harmonica songs"
+        )
     }
 }
