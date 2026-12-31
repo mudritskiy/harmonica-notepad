@@ -12,6 +12,7 @@ public enum FontToken: Sendable {
     private enum Weight {
         case regular
         case medium
+        case semibold
         case bold
     }
 
@@ -23,6 +24,10 @@ public enum FontToken: Sendable {
     case body0
     case body1
     case body2
+    case bodyEmphasized
+    case calloutEmphasized
+    case subheadline
+    case captionEmphasized
     case caption
     case button
 
@@ -52,6 +57,10 @@ public enum FontToken: Sendable {
             case .body0: FontInfo(.body, font: _font(.regular, 18))
             case .body1: FontInfo(.body, font: _font(.regular, 16))
             case .body2: FontInfo(.body, font: _font(.regular, 14))
+            case .bodyEmphasized: FontInfo(.body, font: _font(.semibold, 17))
+            case .calloutEmphasized: FontInfo(.callout, font: _font(.semibold, 16))
+            case .subheadline: FontInfo(.subheadline, font: _font(.regular, 15))
+            case .captionEmphasized: FontInfo(.caption1, font: _font(.semibold, 12))
             case .caption: FontInfo(.caption1, font: _font(.regular, 12))
             case .button: FontInfo(.callout, font: _font(.medium, 16))
         }
@@ -61,6 +70,7 @@ public enum FontToken: Sendable {
         let uiWeight: UIFont.Weight = switch weight {
             case .regular: .regular
             case .medium: .medium
+            case .semibold: .semibold
             case .bold: .bold
         }
         return UIFont.systemFont(ofSize: size, weight: uiWeight)

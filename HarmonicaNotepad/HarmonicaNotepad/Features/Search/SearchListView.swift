@@ -23,7 +23,7 @@ struct SearchListView: View {
             .background(Theme.colors.background.page.color)
             .searchable(
                 text: $_searchText,
-                placement: .navigationBarDrawer,
+                placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Search harmonica songs"
             )
     }

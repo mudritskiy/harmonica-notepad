@@ -11,6 +11,7 @@ import SwiftUI
 struct SearchListContentView: View {
     // MARK: - Properties
     @Query private var _songs: [HarmonicaSong]
+    @Query private var _listEntries: [SongsListData]
 
     private let _router: SearchListRouter
 
@@ -41,22 +42,26 @@ struct SearchListContentView: View {
 
     // MARK: - Private
     private var _contentView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(_songs) { song in
-                    _songButton(song: song)
-                }
+        let listNamesBySongId = _listEntries.listNamesBySongId()
+        return List {
+            ForEach(_songs) { song in
+                _songRow(song: song, listNames: listNamesBySongId[song.id] ?? [])
             }
-            .readableWidth()
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .readableWidth()
     }
 
-    private func _songButton(song: HarmonicaSong) -> some View {
+    private func _songRow(song: HarmonicaSong, listNames: [String]) -> some View {
         Button {
             _router.navigate(to: SearchListRoute.showSong(song))
         } label: {
-            SongListCardView(song: song)
-                .padding(.horizontal, 16)
+            SongCardView(song: song, listNames: listNames)
         }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 }
