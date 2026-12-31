@@ -66,6 +66,13 @@ struct ContentTabsView: View {
         @Bindable var router = router
         return NavigationStack(path: $router.path) {
             SongsListsView(songsListDetailsAssembly: _viewModel.songsListDetailsAssembly)
+                .modifier(
+                    SongsListsTabDestinations(
+                        songScreenAssembly: _viewModel.songScreenAssembly,
+                        songsListsService: _viewModel.songsListsService,
+                        router: router
+                    )
+                )
         }
     }
 
