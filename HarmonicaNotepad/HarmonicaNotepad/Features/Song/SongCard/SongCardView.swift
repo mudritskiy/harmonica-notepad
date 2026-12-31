@@ -9,11 +9,10 @@ import SwiftUI
 
 struct SongCardView: View {
     // MARK: - Properties
-    static let cornerRadius: CGFloat = 16
-
     private let _song: HarmonicaSong
     private let _listNames: [String]
     private let _visibleListsLimit = 2
+    private let _cornerRadius: CGFloat = 16
 
     // MARK: - Init
     init(song: HarmonicaSong, listNames: [String]) {
@@ -31,9 +30,15 @@ struct SongCardView: View {
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.colors.background.surface.color, in: RoundedRectangle(cornerRadius: Self.cornerRadius))
+        .background(
+            Theme.colors.background.surface.color,
+            in: RoundedRectangle(cornerRadius: _cornerRadius)
+        )
         .themeShadow()
-        .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
+        .contentShape(
+            [.interaction, .contextMenuPreview],
+            RoundedRectangle(cornerRadius: _cornerRadius)
+        )
     }
 
     // MARK: - Private
@@ -99,6 +104,9 @@ struct SongCardView: View {
             .lineLimit(1)
             .padding(.horizontal, 8)
             .frame(height: 22)
-            .background(Theme.colors.background.header.color, in: Capsule())
+            .background(
+                Theme.colors.background.header.color,
+                in: Capsule()
+            )
     }
 }

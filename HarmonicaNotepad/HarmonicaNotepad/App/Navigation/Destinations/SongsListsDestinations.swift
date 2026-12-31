@@ -50,7 +50,11 @@ struct SongsListsDestinations: ViewModifier {
                             songsListsService: songsListsService
                         )
                     case .showSong(let song):
-                        SongScreenView(viewModel: songScreenAssembly.makeViewModel(song: song, router: router))
+                        let viewModel = songScreenAssembly.makeViewModel(
+                            song: song,
+                            router: router
+                        )
+                        SongScreenView(viewModel: viewModel)
                 }
             }
     }

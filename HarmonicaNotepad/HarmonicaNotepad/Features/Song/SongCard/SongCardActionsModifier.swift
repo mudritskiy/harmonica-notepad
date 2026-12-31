@@ -83,14 +83,16 @@ private struct SongCardActionsModifier: ViewModifier {
                 _removalButton()
                     .tint(.red)
             }
-            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: SongCardView.cornerRadius))
             .contextMenu {
                 _favoriteButton()
                 _addToListButton()
                 Divider()
                 _removalButton(role: .destructive)
             }
-            .alertInfo(isPresented: $_isAlertPresented, _alertInfo)
+            .alertInfo(
+                isPresented: $_isAlertPresented,
+                _alertInfo
+            )
     }
 
     // MARK: - Private
@@ -101,7 +103,10 @@ private struct SongCardActionsModifier: ViewModifier {
             _song.isFavorite.toggle()
             try? _modelContext.save()
         } label: {
-            Label(title, systemImage: imageName)
+            Label(
+                title,
+                systemImage: imageName
+            )
         }
     }
 
@@ -117,16 +122,26 @@ private struct SongCardActionsModifier: ViewModifier {
         Button(role: role) {
             _isAlertPresented = true
         } label: {
-            Label(_removalTitle, systemImage: _removalImageName)
+            Label(
+                _removalTitle,
+                systemImage: _removalImageName
+            )
         }
     }
 
     private func _deleteSong() {
-        _songsListsService.deleteSong(_song, in: _modelContext)
+        _songsListsService.deleteSong(
+            _song,
+            in: _modelContext
+        )
     }
 
     private func _removeSong(from songsList: SongsList) {
-        _songsListsService.removeSong(_song.id, from: songsList, in: _modelContext)
+        _songsListsService.removeSong(
+            _song.id,
+            from: songsList,
+            in: _modelContext
+        )
     }
 }
 

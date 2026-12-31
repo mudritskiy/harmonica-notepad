@@ -21,12 +21,16 @@ struct SearchListView: View {
     }
 
     var body: some View {
-        SearchListContentView(searchText: _searchText, router: _router, songsListsService: _songsListsService)
-            .background(Theme.colors.background.page.color)
-            .searchable(
-                text: $_searchText,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search harmonica songs"
-            )
+        SearchListContentView(
+            searchText: _searchText,
+            router: _router,
+            songsListsService: _songsListsService
+        )
+        .background(Theme.colors.background.page.color)
+        .searchable(
+            text: $_searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search harmonica songs"
+        )
     }
 }

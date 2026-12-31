@@ -45,10 +45,18 @@ private struct SongListSelectionSheetModifier: ViewModifier {
                 ListSelectionView(
                     songId: songId,
                     onSelectedListTap: { songsList in
-                        _songsListsService.removeSong(songId, from: songsList, in: _modelContext)
+                        _songsListsService.removeSong(
+                            songId,
+                            from: songsList,
+                            in: _modelContext
+                        )
                     },
                     onAvailableListTap: { songsList in
-                        _songsListsService.add(songId, to: songsList.id, in: _modelContext)
+                        _songsListsService.add(
+                            songId,
+                            to: songsList.id,
+                            in: _modelContext
+                        )
                     }
                 )
                 .padding(.all, 16)
@@ -60,6 +68,11 @@ private struct SongListSelectionSheetModifier: ViewModifier {
 
 extension View {
     func songListSelectionSheet(song: Binding<HarmonicaSong?>, songsListsService: SongsListsService) -> some View {
-        modifier(SongListSelectionSheetModifier(song: song, songsListsService: songsListsService))
+        modifier(
+            SongListSelectionSheetModifier(
+                song: song,
+                songsListsService: songsListsService
+            )
+        )
     }
 }

@@ -79,13 +79,20 @@ struct SongListDetailedView: View {
         let listNamesBySongId = _allEntries.listNamesBySongId(excluding: _songsListId)
         return List {
             ForEach(_sortedItems, id: \.song.id) { item in
-                _songRow(song: item.song, listNames: listNamesBySongId[item.song.id] ?? [])
+                let listNames = listNamesBySongId[item.song.id] ?? []
+                _songRow(
+                    song: item.song,
+                    listNames: listNames
+                )
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .readableWidth()
-        .songListSelectionSheet(song: $_listSelectionSong, songsListsService: _songsListsService)
+        .songListSelectionSheet(
+            song: $_listSelectionSong,
+            songsListsService: _songsListsService
+        )
         .background(Theme.colors.background.page.color)
         .navigationTitle(_songsList?.name ?? "Song List")
         .toolbar {
@@ -98,13 +105,20 @@ struct SongListDetailedView: View {
         Button {
             _router.navigate(to: SongsListsRoute.showSong(song))
         } label: {
-            SongCardView(song: song, listNames: listNames)
+            SongCardView(
+                song: song,
+                listNames: listNames
+            )
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .songCardActions(song: song, removal: _removal, songsListsService: _songsListsService) {
+        .songCardActions(
+            song: song,
+            removal: _removal,
+            songsListsService: _songsListsService
+        ) {
             _listSelectionSong = song
         }
     }

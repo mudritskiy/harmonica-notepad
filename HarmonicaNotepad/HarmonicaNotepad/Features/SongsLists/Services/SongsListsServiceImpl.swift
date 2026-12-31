@@ -101,7 +101,10 @@ final class SongsListsServiceImpl: SongsListsService {
     }
 
     func deleteSong(_ song: HarmonicaSong, in context: ModelContext) {
-        removeFromAllLists(song.id, in: context)
+        removeFromAllLists(
+            song.id,
+            in: context
+        )
         context.delete(song)
         do {
             try context.save()

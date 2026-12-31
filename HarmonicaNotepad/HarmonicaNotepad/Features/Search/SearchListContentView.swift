@@ -48,26 +48,40 @@ struct SearchListContentView: View {
         let listNamesBySongId = _listEntries.listNamesBySongId()
         return List {
             ForEach(_songs) { song in
-                _songRow(song: song, listNames: listNamesBySongId[song.id] ?? [])
+                let listNames = listNamesBySongId[song.id] ?? []
+                _songRow(
+                    song: song,
+                    listNames: listNames
+                )
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .readableWidth()
-        .songListSelectionSheet(song: $_listSelectionSong, songsListsService: _songsListsService)
+        .songListSelectionSheet(
+            song: $_listSelectionSong,
+            songsListsService: _songsListsService
+        )
     }
 
     private func _songRow(song: HarmonicaSong, listNames: [String]) -> some View {
         Button {
             _router.navigate(to: SearchListRoute.showSong(song))
         } label: {
-            SongCardView(song: song, listNames: listNames)
+            SongCardView(
+                song: song,
+                listNames: listNames
+            )
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .songCardActions(song: song, removal: .delete, songsListsService: _songsListsService) {
+        .songCardActions(
+            song: song,
+            removal: .delete,
+            songsListsService: _songsListsService
+        ) {
             _listSelectionSong = song
         }
     }

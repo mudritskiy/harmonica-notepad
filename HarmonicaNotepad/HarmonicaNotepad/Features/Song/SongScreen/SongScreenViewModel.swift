@@ -212,7 +212,10 @@ final class SongScreenViewModel {
                 AlertButton("Confirm", role: .destructive) { [weak self] in
                     guard let self else { return }
 
-                    _listsService.deleteSong(song, in: _modelContext)
+                    _listsService.deleteSong(
+                        song,
+                        in: _modelContext
+                    )
                     completion()
                 },
                 AlertButton("Cancel", role: .cancel) { [weak self] in
