@@ -12,12 +12,15 @@ struct SearchListContentView: View {
     // MARK: - Properties
     @Query private var _songs: [HarmonicaSong]
     @Query private var _listEntries: [SongsListData]
+    @State private var _listSelectionSong: HarmonicaSong?
 
     private let _router: SearchListRouter
+    private let _songsListsService: SongsListsService
 
     // MARK: - Init
-    init(searchText: String, router: SearchListRouter) {
+    init(searchText: String, router: SearchListRouter, songsListsService: SongsListsService) {
         _router = router
+        _songsListsService = songsListsService
 
         let predicate = #Predicate<HarmonicaSong> { song in
             searchText.isEmpty ||
@@ -51,6 +54,7 @@ struct SearchListContentView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .readableWidth()
+        .songListSelectionSheet(song: $_listSelectionSong, songsListsService: _songsListsService)
     }
 
     private func _songRow(song: HarmonicaSong, listNames: [String]) -> some View {
@@ -63,5 +67,8 @@ struct SearchListContentView: View {
         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .songCardActions(song: song, removal: .delete, songsListsService: _songsListsService) {
+            _listSelectionSong = song
+        }
     }
 }
